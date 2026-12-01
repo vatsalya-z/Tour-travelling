@@ -1,22 +1,40 @@
+import React from "react";
 import type { Metadata } from "next";
 import BlogPageClient from "./BlogPageClient";
+import JsonLd from "@/components/seo/JsonLd";
+import { STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Travel Blog & Destination Guides | TourTripHolidays",
-  description:
-    "Explore inspiring travel stories, detailed domestic itineraries, state guides, and insider tips across all 28 states of India with TourTripHolidays.",
-  openGraph: {
-    title: "Travel Blog & Destination Guides | TourTripHolidays",
-    description:
-      "Explore inspiring travel stories, detailed domestic itineraries, state guides, and insider tips across all 28 states of India with TourTripHolidays.",
-    url: "https://tourtripholidays.com/blog",
-    siteName: "TourTripHolidays",
-    locale: "en_US",
-    type: "website",
-  },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: STATIC_PAGE_METADATA.blog.title,
+  useAbsoluteTitle: true,
+  description: STATIC_PAGE_METADATA.blog.description,
+  path: STATIC_PAGE_METADATA.blog.path,
+  keywords: STATIC_PAGE_METADATA.blog.keywords,
+  ogImage: STATIC_PAGE_METADATA.blog.ogImage,
+  ogImageAlt: STATIC_PAGE_METADATA.blog.ogImageAlt,
+});
 
 export default function BlogPage() {
-  return <BlogPageClient />;
-}
+  const schemas = [
+    buildWebPageSchema({
+      type: "CollectionPage",
+      title: STATIC_PAGE_METADATA.blog.title,
+      description: STATIC_PAGE_METADATA.blog.description,
+      path: "/blog",
+      image: STATIC_PAGE_METADATA.blog.ogImage,
+    }),
+    buildBreadcrumbSchema([
+      { name: "Home", href: "/" },
+      { name: "Travel Blog", href: "/blog" },
+    ]),
+  ];
 
+  return (
+    <>
+      <JsonLd data={schemas} />
+      <BlogPageClient />
+    </>
+  );
+}

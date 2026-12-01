@@ -1,0 +1,1301 @@
+"use client";
+
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import {
+  Compass,
+  MapPin,
+  Clock,
+  ArrowRight,
+  RefreshCw,
+  AlertCircle,
+  Search,
+  Sparkles,
+  X,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  BedDouble,
+  Utensils,
+  Car,
+  Check,
+  RotateCcw,
+} from "lucide-react";
+import TopBar from "@/components/shared/TopBar";
+import Header from "@/components/shared/Header";
+import Footer from "@/components/shared/Footer";
+import RelatedArticles from "@/components/seo/RelatedArticles";
+import { getRelatedGuidesForDestination } from "@/lib/seo/internalLinks";
+import dynamic from "next/dynamic";
+import FloatingContact from "@/components/shared/FloatingContact";
+import MobileBottomBar from "@/components/shared/MobileBottomBar";
+import { Tour } from "@/types/tour";
+import { formatCurrency } from "@/lib/utils";
+import { EnquiryPackageInfo } from "@/types/lead";
+
+const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
+  ssr: false,
+});
+
+type DestinationFilterKey = "all" | "kashmir" | "odisha" | "rajasthan";
+type SortOption =
+  | "popular"
+  | "price-asc"
+  | "price-desc"
+  | "duration-asc"
+  | "duration-desc"
+  | "newest";
+
+function TourPackagesContent() {
+  const searchParams = useSearchParams();
+
+  const [tours, setTours] = useState<Tour[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filters State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDestination, setSelectedDestination] = useState<DestinationFilterKey>("all");
+  const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Modal State
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedTourName, setSelectedTourName] = useState("");
+  const [selectedPackageInfo, setSelectedPackageInfo] = useState<EnquiryPackageInfo | undefined>(undefined);
+
+  // Fetch Tours on Mount
+  const fetchTours = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Public GET /api/tours returns published packages
+      const res = await fetch("/api/tours?limit=100");
+      const json = await res.json();
+
+      if (json.success && Array.isArray(json.data)) {
+        setTours(json.data);
+      } else {
+        throw new Error(json.error || json.message || "Failed to load packages.");
+      }
+    } catch (err: unknown) {
+      console.error("Error fetching packages:", err);
+      setError(err instanceof Error ? err.message : "Failed to load tour packages.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTours();
+  }, [fetchTours]);
+
+  // Sync Search / Destination param changes from URL
+  useEffect(() => {
+    const rawParam =
+      searchParams.get("search") ||
+      searchParams.get("destination") ||
+      searchParams.get("state") ||
+      searchParams.get("dest") ||
+      "";
+
+    if (!rawParam) return;
+
+    const lower = rawParam.toLowerCase().trim();
+    if (lower.includes("kashmir") || lower.includes("srinagar") || lower.includes("gulmarg")) {
+      setSelectedDestination("kashmir");
+    } else if (
+      lower.includes("odisha") ||
+      lower.includes("odissa") ||
+      lower.includes("orissa") ||
+      lower.includes("puri") ||
+      lower.includes("konark")
+    ) {
+      setSelectedDestination("odisha");
+    } else if (
+      lower.includes("rajasthan") ||
+      lower.includes("jaipur") ||
+      lower.includes("udaipur") ||
+      lower.includes("jodhpur")
+    ) {
+      setSelectedDestination("rajasthan");
+    } else {
+      setSearchQuery(rawParam);
+    }
+  }, [searchParams]);
+
+  // Destination Match Helpers
+  const isKashmir = useCallback((t: Tour) => {
+    const d = (t.destination?.name || "").toLowerCase();
+    const s = (t.state || "").toLowerCase();
+    const n = t.name.toLowerCase();
+    return (
+      d.includes("kashmir") ||
+      s.includes("kashmir") ||
+      n.includes("kashmir") ||
+      n.includes("srinagar") ||
+      n.includes("gulmarg") ||
+      n.includes("pahalgam")
+    );
+  }, []);
+
+  const isOdisha = useCallback((t: Tour) => {
+    const d = (t.destination?.name || "").toLowerCase();
+    const s = (t.state || "").toLowerCase();
+    const n = t.name.toLowerCase();
+    return (
+      d.includes("odisha") ||
+      d.includes("odissa") ||
+      d.includes("orissa") ||
+      s.includes("odisha") ||
+      s.includes("odissa") ||
+      s.includes("orissa") ||
+      n.includes("odisha") ||
+      n.includes("odissa") ||
+      n.includes("puri") ||
+      n.includes("konark") ||
+      n.includes("bhubaneswar") ||
+      n.includes("chilika")
+    );
+  }, []);
+
+  const isRajasthan = useCallback((t: Tour) => {
+    const d = (t.destination?.name || "").toLowerCase();
+    const s = (t.state || "").toLowerCase();
+    const n = t.name.toLowerCase();
+    return (
+      d.includes("rajasthan") ||
+      s.includes("rajasthan") ||
+      n.includes("rajasthan") ||
+      n.includes("jaipur") ||
+      n.includes("udaipur") ||
+      n.includes("jodhpur") ||
+      n.includes("jaisalmer") ||
+      n.includes("pushkar")
+    );
+  }, []);
+
+  // Published tours list
+  const publishedTours = useMemo(() => {
+    return tours.filter((t) => t.status === "published");
+  }, [tours]);
+
+  // Destination counts based on actual published records
+  const allCount = publishedTours.length;
+  const kashmirCount = useMemo(() => publishedTours.filter(isKashmir).length, [publishedTours, isKashmir]);
+  const odishaCount = useMemo(() => publishedTours.filter(isOdisha).length, [publishedTours, isOdisha]);
+  const rajasthanCount = useMemo(() => publishedTours.filter(isRajasthan).length, [publishedTours, isRajasthan]);
+
+  // Dynamic price bounds based on loaded tours
+  const priceBounds = useMemo(() => {
+    if (publishedTours.length === 0) return { min: 5000, max: 50000 };
+    const prices = publishedTours.map((t) => t.discounted_price || t.price || 0).filter((p) => p > 0);
+    if (prices.length === 0) return { min: 5000, max: 50000 };
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    return { min, max: Math.max(max, min + 1000) };
+  }, [publishedTours]);
+
+  const currentMaxPrice = maxPrice !== null ? maxPrice : priceBounds.max;
+
+  // Duration Filter Options with live counts
+  const durationOptions = useMemo(() => {
+    const count1_3 = publishedTours.filter((t) => t.days <= 3).length;
+    const count4_6 = publishedTours.filter((t) => t.days >= 4 && t.days <= 6).length;
+    const count7_10 = publishedTours.filter((t) => t.days >= 7 && t.days <= 10).length;
+    const count10Plus = publishedTours.filter((t) => t.days > 10).length;
+
+    return [
+      { id: "1-3", label: "1 - 3 Days", count: count1_3 },
+      { id: "4-6", label: "4 - 6 Days", count: count4_6 },
+      { id: "7-10", label: "7 - 10 Days", count: count7_10 },
+      { id: "10+", label: "10+ Days", count: count10Plus },
+    ];
+  }, [publishedTours]);
+
+  const toggleDuration = (id: string) => {
+    setSelectedDurations((prev) =>
+      prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]
+    );
+  };
+
+  // Check if any filters are actively applied
+  const hasActiveFilters = useMemo(() => {
+    return (
+      selectedDestination !== "all" ||
+      selectedDurations.length > 0 ||
+      (maxPrice !== null && maxPrice < priceBounds.max) ||
+      searchQuery.trim().length > 0
+    );
+  }, [selectedDestination, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (selectedDestination !== "all") count += 1;
+    if (selectedDurations.length > 0) count += selectedDurations.length;
+    if (maxPrice !== null && maxPrice < priceBounds.max) count += 1;
+    if (searchQuery.trim().length > 0) count += 1;
+    return count;
+  }, [selectedDestination, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+
+  const handleResetFilters = () => {
+    setSelectedDestination("all");
+    setSelectedDurations([]);
+    setMaxPrice(null);
+    setSearchQuery("");
+  };
+
+  // Hero Configuration (Preserves user's custom location banners when filtered)
+  const heroConfig = useMemo(() => {
+    if (selectedDestination === "odisha") {
+      return {
+        locationKey: "odisha",
+        tag: "SOUL OF ODISHA · TEMPLE ARCHITECTURE, ART & NATURE",
+        title: "Discover the Soul of Odisha",
+        highlight: "Tour Packages",
+        description:
+          "Discover ancient Kalinga temple architecture, Konark Sun Temple, Raghurajpur artisan villages, Sambalpuri Ikat handlooms, Chilika wetland birds, and pristine golden beaches.",
+        image: "/images/packages/packages-hero-odisha.webp",
+        alt: "Realistic panoramic view of Odisha Konark Sun Temple and Heritage",
+        breadcrumb: "Odisha",
+        badgeStyle: "bg-amber-500/20 text-amber-200 border-amber-400/30",
+      };
+    }
+
+    if (selectedDestination === "kashmir") {
+      return {
+        locationKey: "kashmir",
+        tag: "PARADISE ON EARTH · SNOW-CAPPED PEAKS, SERENE LAKES & VALLEYS",
+        title: "Discover the Paradise on Earth",
+        highlight: "Kashmir Tour Packages",
+        description:
+          "Experience the timeless beauty of Kashmir, where nature paints its finest picture with Dal Lake shikaras, Gulmarg Gondola rides, and Pahalgam valleys.",
+        image: "/images/packages/packages-hero-kashmir.webp",
+        alt: "Discover the Paradise on Earth - Jammu & Kashmir Tour Packages",
+        breadcrumb: "Kashmir",
+        badgeStyle: "bg-sky-500/20 text-sky-200 border-sky-400/30",
+      };
+    }
+
+    if (selectedDestination === "rajasthan") {
+      return {
+        locationKey: "rajasthan",
+        tag: "LAND OF KINGS · HERITAGE, CULTURE & DESERT ADVENTURES",
+        title: "Experience the Royal Rajasthan",
+        highlight: "Tour Packages",
+        description:
+          "Explore the Land of Kings, where history meets unforgettable experiences with majestic palace forts, Thar desert safaris, and vibrant royal culture.",
+        image: "/images/packages/packages-hero-rajasthan.webp",
+        alt: "Experience the Royal Rajasthan - Tour Trip Holidays",
+        breadcrumb: "Rajasthan",
+        badgeStyle: "bg-amber-500/20 text-amber-200 border-amber-400/30",
+      };
+    }
+
+    // Default Full-width Hero for "All Destinations"
+    return {
+      locationKey: "india",
+      tag: "HANDCRAFTED DOMESTIC HOLIDAYS · 28 STATES OF INDIA",
+      title: "Explore Our Tour Packages",
+      highlight: "Incredible India",
+      description:
+        "Discover hand-crafted holiday packages across Incredible India. Verified hotels, private transfers, expert local guides, and guaranteed best prices.",
+      image: "/images/packages/himachal-luxury-cover.jpg",
+      alt: "Explore Our Tour Packages - Tour Trip Holidays",
+      breadcrumb: null,
+      badgeStyle: "bg-white/10 text-slate-200 border-white/15",
+    };
+  }, [selectedDestination]);
+
+  // Main Filtered & Sorted Tours
+  const filteredTours = useMemo(() => {
+    return publishedTours
+      .filter((tour) => {
+        // 1. Destination Filter (Strictly: Kashmir, Odisha, Rajasthan, or All)
+        if (selectedDestination === "kashmir" && !isKashmir(tour)) return false;
+        if (selectedDestination === "odisha" && !isOdisha(tour)) return false;
+        if (selectedDestination === "rajasthan" && !isRajasthan(tour)) return false;
+
+        // 2. Duration Filter
+        if (selectedDurations.length > 0) {
+          const days = tour.days;
+          const matchDuration = selectedDurations.some((d) => {
+            if (d === "1-3") return days <= 3;
+            if (d === "4-6") return days >= 4 && days <= 6;
+            if (d === "7-10") return days >= 7 && days <= 10;
+            if (d === "10+") return days > 10;
+            return false;
+          });
+          if (!matchDuration) return false;
+        }
+
+        // 3. Price Filter
+        if (maxPrice !== null) {
+          const price = tour.discounted_price || tour.price || 0;
+          if (price > maxPrice) return false;
+        }
+
+        // 4. Text Search Query
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const destName = (tour.destination?.name || tour.state || "").toLowerCase();
+          const tourName = tour.name.toLowerCase();
+          const route = (tour.route || "").toLowerCase();
+          const desc = (tour.short_description || "").toLowerCase();
+
+          const matches =
+            tourName.includes(q) ||
+            destName.includes(q) ||
+            route.includes(q) ||
+            desc.includes(q);
+
+          if (!matches) return false;
+        }
+
+        return true;
+      })
+      .sort((a, b) => {
+        const priceA = a.discounted_price || a.price || 0;
+        const priceB = b.discounted_price || b.price || 0;
+
+        if (sortBy === "price-asc") return priceA - priceB;
+        if (sortBy === "price-desc") return priceB - priceA;
+        if (sortBy === "duration-asc") return a.days - b.days;
+        if (sortBy === "duration-desc") return b.days - a.days;
+        if (sortBy === "newest") {
+          return new Date(b.created_at || "").getTime() - new Date(a.created_at || "").getTime();
+        }
+        // "popular"
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return new Date(b.created_at || "").getTime() - new Date(a.created_at || "").getTime();
+      });
+  }, [
+    publishedTours,
+    selectedDestination,
+    selectedDurations,
+    maxPrice,
+    searchQuery,
+    sortBy,
+    isKashmir,
+    isOdisha,
+    isRajasthan,
+  ]);
+
+  const handleOpenEnquiry = (tourName: string, ctaSource: string = "Tour Listing Page") => {
+    setSelectedTourName(tourName);
+    const matchedTour = tours.find((t) => t.name === tourName);
+    if (matchedTour) {
+      setSelectedPackageInfo({
+        tourId: matchedTour.id,
+        tourName: matchedTour.name,
+        tourSlug: matchedTour.slug,
+        destinationId: matchedTour.destination_id || null,
+        destinationName: matchedTour.destination?.name || matchedTour.state || "India",
+        packagePrice: matchedTour.discounted_price || matchedTour.price || null,
+        packageImage: matchedTour.cover_image || null,
+        packageUrl:
+          typeof window !== "undefined"
+            ? `${window.location.origin}/tours/${matchedTour.slug}`
+            : `https://tourtripholidays.com/tours/${matchedTour.slug}`,
+        sourcePage: "/packages",
+        sourceCta: ctaSource,
+      });
+    } else {
+      setSelectedPackageInfo(undefined);
+    }
+    setModalOpen(true);
+  };
+
+  // Render Left Filter Sidebar Component (Reused on desktop and inside mobile drawer)
+  const renderFilterSidebar = () => (
+    <div className="bg-white rounded-2xl border border-[#E5EAF1] p-5 shadow-xs space-y-6">
+      {/* Header: Filters title + Reset button */}
+      <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF1]">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="w-4 h-4 text-[#082B50]" />
+          <h3 className="font-extrabold text-base text-[#082B50] font-display">Filters</h3>
+        </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#F15A24] hover:text-[#d94815] transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset All</span>
+          </button>
+        )}
+      </div>
+
+      {/* 1. Destination / Category (Strictly Kashmir, Odisha, Rajasthan + All) */}
+      <div>
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#082B50] mb-3 flex items-center justify-between">
+          <span>Destination</span>
+          <span className="text-[10px] font-semibold text-slate-400">Published Only</span>
+        </h4>
+        <div className="space-y-1.5">
+          {/* All Destinations */}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedDestination("all");
+              if (mobileFilterOpen) setMobileFilterOpen(false);
+            }}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              selectedDestination === "all"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  selectedDestination === "all" ? "bg-[#F15A24]" : "bg-slate-300"
+                }`}
+              />
+              <span>All Destinations</span>
+            </div>
+            <span
+              className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                selectedDestination === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {allCount}
+            </span>
+          </button>
+
+          {/* Kashmir */}
+          {kashmirCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDestination("kashmir");
+                if (mobileFilterOpen) setMobileFilterOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                selectedDestination === "kashmir"
+                  ? "bg-[#082B50] text-white shadow-xs"
+                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    selectedDestination === "kashmir" ? "bg-[#F15A24]" : "bg-slate-300"
+                  }`}
+                />
+                <span>Kashmir</span>
+              </div>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  selectedDestination === "kashmir"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {kashmirCount}
+              </span>
+            </button>
+          )}
+
+          {/* Odisha */}
+          {odishaCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDestination("odisha");
+                if (mobileFilterOpen) setMobileFilterOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                selectedDestination === "odisha"
+                  ? "bg-[#082B50] text-white shadow-xs"
+                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    selectedDestination === "odisha" ? "bg-[#F15A24]" : "bg-slate-300"
+                  }`}
+                />
+                <span>Odisha</span>
+              </div>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  selectedDestination === "odisha"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {odishaCount}
+              </span>
+            </button>
+          )}
+
+          {/* Rajasthan */}
+          {rajasthanCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDestination("rajasthan");
+                if (mobileFilterOpen) setMobileFilterOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                selectedDestination === "rajasthan"
+                  ? "bg-[#082B50] text-white shadow-xs"
+                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    selectedDestination === "rajasthan" ? "bg-[#F15A24]" : "bg-slate-300"
+                  }`}
+                />
+                <span>Rajasthan</span>
+              </div>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  selectedDestination === "rajasthan"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {rajasthanCount}
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Duration Filter */}
+      <div className="pt-4 border-t border-[#E5EAF1]">
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#082B50] mb-3">
+          Duration
+        </h4>
+        <div className="space-y-2.5">
+          {durationOptions.map((opt) => (
+            <label
+              key={opt.id}
+              className="flex items-center justify-between text-xs font-medium text-slate-700 hover:text-[#082B50] cursor-pointer select-none"
+            >
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={selectedDurations.includes(opt.id)}
+                  onChange={() => toggleDuration(opt.id)}
+                  className="w-4 h-4 rounded-sm border-[#E5EAF1] text-[#F15A24] focus:ring-[#F15A24]/20 cursor-pointer accent-[#F15A24]"
+                />
+                <span>{opt.label}</span>
+              </div>
+              <span className="text-[11px] text-slate-400 font-semibold">({opt.count})</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Price Range Filter */}
+      <div className="pt-4 border-t border-[#E5EAF1]">
+        <div className="flex items-center justify-between mb-2">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#082B50]">
+            Price Range
+          </h4>
+          <span className="text-xs font-black text-[#F15A24]">
+            Up to {formatCurrency(currentMaxPrice)}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={priceBounds.min}
+          max={priceBounds.max}
+          step={500}
+          value={currentMaxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-[#F15A24] cursor-pointer"
+        />
+        <div className="flex justify-between text-[11px] text-slate-400 font-semibold mt-1">
+          <span>{formatCurrency(priceBounds.min)}</span>
+          <span>{formatCurrency(priceBounds.max)}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Render Package Card (Grid View & List View compatible)
+  const renderTourCard = (tour: Tour) => {
+    const hasPrice = typeof tour.price === "number" && tour.price > 0;
+    const displayPrice = tour.discounted_price || tour.price || 0;
+    const originalPrice = tour.price || 0;
+    const hasDiscount =
+      tour.discounted_price &&
+      tour.discounted_price > 0 &&
+      tour.discounted_price < originalPrice;
+    const destName = tour.destination?.name || tour.state || "Incredible India";
+
+    if (viewMode === "list") {
+      return (
+        <article
+          key={tour.id}
+          className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col md:flex-row overflow-hidden group"
+        >
+          {/* List Image */}
+          <div className="relative aspect-[16/10] md:w-80 md:aspect-auto shrink-0 bg-slate-100 overflow-hidden">
+            {tour.cover_image ? (
+              <Image
+                src={tour.cover_image}
+                alt={tour.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 320px"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                unoptimized={tour.cover_image.startsWith("http") && !tour.cover_image.includes("supabase.co") && !tour.cover_image.includes("unsplash.com")}
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                <Compass className="w-10 h-10 text-[#082B50]" />
+              </div>
+            )}
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#082B50]/85 backdrop-blur-md text-white text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs">
+              <Clock className="w-3 h-3 text-[#F15A24]" />
+              <span>{tour.days}D / {tour.nights}N</span>
+            </div>
+            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#082B50] text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs border border-white/60">
+              <MapPin className="w-3 h-3 text-[#F15A24] shrink-0" />
+              <span className="truncate max-w-[120px]">{destName}</span>
+            </div>
+          </div>
+
+          {/* List Body */}
+          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h2 className="font-extrabold text-[#082B50] text-base sm:text-lg group-hover:text-[#F15A24] transition-colors leading-snug">
+                {tour.name}
+              </h2>
+              <p className="text-xs text-slate-500 line-clamp-1 mt-1 font-medium flex items-center gap-1">
+                <Compass className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">{tour.route || tour.short_description || `${tour.days} Days Handcrafted Tour Package`}</span>
+              </p>
+
+              {/* Amenity / Feature Badges */}
+              <div className="flex items-center gap-2 mt-3 text-[11px] text-slate-600 font-medium">
+                <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E5EAF1]">
+                  <BedDouble className="w-3.5 h-3.5 text-[#082B50]" />
+                  <span>Hotel Stay</span>
+                </span>
+                <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E5EAF1]">
+                  <Utensils className="w-3.5 h-3.5 text-[#F15A24]" />
+                  <span>Meals</span>
+                </span>
+                <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#E5EAF1]">
+                  <Car className="w-3.5 h-3.5 text-[#082B50]" />
+                  <span>Private Cab</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Price & Action */}
+            <div className="pt-3 border-t border-[#E5EAF1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                {hasPrice ? (
+                  <div>
+                    <span className="text-[11px] text-slate-400 font-medium block">Starting from</span>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-lg font-black text-[#082B50]">
+                        {formatCurrency(displayPrice)}
+                      </span>
+                      {hasDiscount && (
+                        <span className="text-xs text-slate-400 line-through">
+                          {formatCurrency(originalPrice)}
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-500 font-medium">/ person</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-xs font-semibold text-[#082B50]">
+                    <span>Customized Itinerary</span>
+                    <span className="block text-[10px] text-emerald-600 font-medium">Best Price Guaranteed</span>
+                  </div>
+                )}
+              </div>
+
+              <Link
+                href={`/tours/${tour.slug}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer min-h-[44px]"
+              >
+                <span>View Details</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </article>
+      );
+    }
+
+    // Default Grid View (Reference Image Section 02 Card Layout)
+    return (
+      <article
+        key={tour.id}
+        className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full"
+      >
+        {/* Card Cover Image with Metadata Badges */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden flex-shrink-0 bg-slate-100 rounded-t-2xl">
+          {tour.cover_image ? (
+            <Image
+              src={tour.cover_image}
+              alt={tour.name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              unoptimized={tour.cover_image.startsWith("http") && !tour.cover_image.includes("supabase.co") && !tour.cover_image.includes("unsplash.com")}
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#082B50]/5 via-orange-500/5 to-slate-100 p-3 text-center">
+              <Compass className="w-8 h-8 text-[#082B50] mb-1" />
+              <span className="text-xs font-bold text-[#082B50] line-clamp-1">{tour.name}</span>
+            </div>
+          )}
+
+          {/* Top Left: Duration Badge */}
+          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-2 sm:px-2.5 py-1 rounded-full bg-[#082B50]/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs">
+            <Clock className="w-3 h-3 text-[#F15A24]" />
+            <span>{tour.days}D / {tour.nights}N</span>
+          </div>
+
+          {/* Top Right: Destination Badge */}
+          <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2 sm:px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#082B50] text-[10px] sm:text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs border border-white/60">
+            <MapPin className="w-3 h-3 text-[#F15A24] shrink-0" />
+            <span className="truncate max-w-[110px] sm:max-w-[130px]">{destName}</span>
+          </div>
+        </div>
+
+        {/* Card Details & Features */}
+        <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="font-extrabold text-[#082B50] text-sm sm:text-base group-hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug min-h-[38px] sm:min-h-[44px]">
+              {tour.name}
+            </h2>
+
+            {/* Travel Route / Subtitle snippet */}
+            <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-1 font-medium flex items-center gap-1">
+              <Compass className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">{tour.route || tour.short_description || `${tour.days} Days Handcrafted Tour Package`}</span>
+            </p>
+
+            {/* Feature Icons Row (Hotel, Meals, Transfer) matching UI Kit Section 02 */}
+            <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100 text-[10px] sm:text-[11px] text-slate-600 font-medium flex-wrap">
+              <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2 py-0.5 rounded-md border border-[#E5EAF1]">
+                <BedDouble className="w-3 h-3 text-[#082B50]" />
+                <span>Hotel</span>
+              </span>
+              <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2 py-0.5 rounded-md border border-[#E5EAF1]">
+                <Utensils className="w-3 h-3 text-[#F15A24]" />
+                <span>Meals</span>
+              </span>
+              <span className="inline-flex items-center gap-1 bg-[#F8FAFC] px-2 py-0.5 rounded-md border border-[#E5EAF1]">
+                <Car className="w-3 h-3 text-[#082B50]" />
+                <span>Transfer</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Price & Action Row */}
+          <div className="pt-3 border-t border-[#E5EAF1] space-y-2.5">
+            <div className="flex items-baseline justify-between">
+              {hasPrice ? (
+                <div>
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block">Starting from</span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-sm sm:text-base font-black text-[#082B50]">
+                      {formatCurrency(displayPrice)}
+                    </span>
+                    {hasDiscount && (
+                      <span className="text-[10px] sm:text-xs text-slate-400 line-through ml-1">
+                        {formatCurrency(originalPrice)}
+                      </span>
+                    )}
+                    <span className="text-[10px] sm:text-xs text-slate-500 font-medium">/ person</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[11px] sm:text-xs font-semibold text-[#082B50]">
+                  <span>Customized Itinerary</span>
+                  <span className="block text-[10px] text-emerald-600 font-medium">Best Price Guaranteed</span>
+                </div>
+              )}
+            </div>
+
+            <Link
+              href={`/tours/${tour.slug}`}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98]"
+            >
+              <span>View Details</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <>
+      {/* ===================================================================
+          1. FULL-WIDTH HERO SECTION
+          - Dynamic: displays destination graphic when filtered by Kashmir/Odisha/Rajasthan
+          - Displays panoramic travel photography when viewing all destinations
+          =================================================================== */}
+      <section className="relative w-full overflow-hidden bg-[#082B50] text-white">
+        {heroConfig.locationKey === "odisha" ||
+        heroConfig.locationKey === "kashmir" ||
+        heroConfig.locationKey === "rajasthan" ? (
+          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1] overflow-hidden select-none">
+            <Image
+              src={heroConfig.image}
+              alt={heroConfig.alt}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center w-full h-full"
+            />
+            <div className="sr-only">
+              <h1>{heroConfig.title} - {heroConfig.highlight}</h1>
+              <p>{heroConfig.description}</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="absolute inset-0 z-0 select-none overflow-hidden">
+              <Image
+                key={heroConfig.image}
+                src={heroConfig.image}
+                alt={heroConfig.alt}
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center w-full h-full transition-all duration-700 ease-in-out"
+              />
+              <div className="absolute inset-0 bg-black/45" />
+            </div>
+
+            <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-24 flex flex-col justify-center items-center text-center">
+              {/* Breadcrumb pill */}
+              <div className="hidden sm:flex items-center justify-center gap-2 mb-4">
+                <nav
+                  aria-label="Breadcrumb"
+                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-slate-200"
+                >
+                  <Link href="/" className="hover:text-[#F15A24] transition-colors font-medium">
+                    Home
+                  </Link>
+                  <span className="text-slate-400 text-xs">/</span>
+                  <span className="text-[#F15A24] font-semibold">Tour Packages</span>
+                </nav>
+              </div>
+
+              {/* Tag Badge */}
+              <div
+                className={`inline-flex items-center px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 border backdrop-blur-md shadow-xs ${heroConfig.badgeStyle}`}
+              >
+                <span>{heroConfig.tag}</span>
+              </div>
+
+              {/* Headline */}
+              <h1 className="text-2xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl">
+                {heroConfig.title}{" "}
+                <span className="text-[#F15A24] block sm:inline">{heroConfig.highlight}</span>
+              </h1>
+
+              {/* Sub-headline */}
+              <p className="text-xs sm:text-base md:text-lg text-slate-100 mt-3 max-w-3xl leading-relaxed font-normal">
+                {heroConfig.description}
+              </p>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* ===================================================================
+          2. MAIN CONTENT AREA (Section 02 Reference Layout)
+          - Left: Clean Filter Sidebar
+          - Right: Controls Header Toolbar + 4-Column Responsive Card Grid
+          =================================================================== */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="flex flex-col lg:flex-row gap-7 items-start">
+          {/* ---------------- LEFT SIDEBAR (Desktop) ---------------- */}
+          <aside className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-20">
+            {renderFilterSidebar()}
+          </aside>
+
+          {/* ---------------- RIGHT PACKAGE LISTING AREA ---------------- */}
+          <main className="flex-1 min-w-0 w-full">
+            {/* Header Controls Toolbar (Search, Sort, View Toggle, Result Count) */}
+            <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3.5 sm:p-4 shadow-xs mb-6">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                {/* Search input */}
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Search packages, destinations..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-9 py-2.5 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] placeholder-slate-400 focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#082B50]/20 focus:border-[#082B50] font-medium transition-all"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                      title="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Right controls */}
+                <div className="flex items-center justify-between md:justify-end gap-2.5 flex-wrap">
+                  {/* Mobile Filter Button */}
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#082B50] text-white text-xs font-bold shadow-xs cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Filters</span>
+                    {activeFilterCount > 0 && (
+                      <span className="w-4 h-4 rounded-full bg-[#F15A24] text-white text-[10px] flex items-center justify-center font-bold">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Matching Package Count */}
+                  <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
+                    Showing <strong className="text-[#082B50]">{filteredTours.length}</strong>{" "}
+                    {filteredTours.length === 1 ? "package" : "packages"}
+                  </span>
+
+                  {/* Sort Dropdown */}
+                  <div className="relative">
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as any)}
+                      className="pl-3 pr-8 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] font-bold focus:outline-hidden focus:bg-white focus:border-[#082B50] cursor-pointer"
+                    >
+                      <option value="popular">Sort: Popular</option>
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                      <option value="duration-asc">Duration: Short to Long</option>
+                      <option value="duration-desc">Duration: Long to Short</option>
+                      <option value="newest">Sort: Newest</option>
+                    </select>
+                  </div>
+
+                  {/* View Mode Switcher (Grid / List) */}
+                  <div className="hidden sm:flex items-center bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("grid")}
+                      aria-label="Grid View"
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        viewMode === "grid"
+                          ? "bg-white text-[#082B50] shadow-xs"
+                          : "text-slate-400 hover:text-slate-600"
+                      }`}
+                    >
+                      <LayoutGrid className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("list")}
+                      aria-label="List View"
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        viewMode === "list"
+                          ? "bg-white text-[#082B50] shadow-xs"
+                          : "text-slate-400 hover:text-slate-600"
+                      }`}
+                    >
+                      <List className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Active Filter Badges Strip */}
+              {hasActiveFilters && (
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 flex-wrap">
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Active Filters:
+                  </span>
+                  {selectedDestination !== "all" && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]">
+                      <span>Destination: {selectedDestination.toUpperCase()}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDestination("all")}
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                  {selectedDurations.map((d) => (
+                    <span
+                      key={d}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]"
+                    >
+                      <span>
+                        {durationOptions.find((opt) => opt.id === d)?.label || d}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleDuration(d)}
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                  {maxPrice !== null && maxPrice < priceBounds.max && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]">
+                      <span>Max Price: {formatCurrency(maxPrice)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setMaxPrice(null)}
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                  {searchQuery && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]">
+                      <span>Keyword: {searchQuery}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 1. LOADING STATE */}
+            {loading && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="bg-white rounded-2xl border border-[#E5EAF1] overflow-hidden shadow-xs animate-pulse flex flex-col"
+                  >
+                    <div className="aspect-[16/10] w-full bg-slate-200" />
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <div className="h-4 w-20 bg-slate-200 rounded-full" />
+                          <div className="h-4 w-16 bg-slate-200 rounded-full" />
+                        </div>
+                        <div className="h-5 bg-slate-200 rounded-md w-4/5" />
+                        <div className="h-3.5 bg-slate-200 rounded-md w-3/5" />
+                      </div>
+                      <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
+                        <div className="h-5 w-24 bg-slate-200 rounded-md" />
+                        <div className="h-8 w-24 bg-slate-200 rounded-xl" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 2. ERROR STATE */}
+            {!loading && error && (
+              <div className="py-20 text-center max-w-md mx-auto bg-white rounded-2xl border border-red-200 p-8 shadow-xs">
+                <div className="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="w-7 h-7 text-red-500" />
+                </div>
+                <h3 className="text-base font-bold text-[#082B50] font-display">
+                  Unable to Load Tour Packages
+                </h3>
+                <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed mb-5">
+                  {error}
+                </p>
+                <button
+                  type="button"
+                  onClick={fetchTours}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F15A24] hover:bg-[#d94815] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+              </div>
+            )}
+
+            {/* 3. EMPTY STATE */}
+            {!loading && !error && filteredTours.length === 0 && (
+              <div className="py-20 text-center max-w-md mx-auto bg-white rounded-2xl border border-[#E5EAF1] p-8 shadow-xs">
+                <div className="w-14 h-14 rounded-full bg-[#EAF6FC] text-[#082B50] flex items-center justify-center mx-auto mb-4">
+                  <Compass className="w-7 h-7 text-[#082B50]" />
+                </div>
+                <h3 className="text-base font-bold text-[#082B50] font-display">
+                  No Matching Packages Found
+                </h3>
+                <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                  We couldn&apos;t find any tour packages matching your active filters. Try broadening your criteria or resetting filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#082B50] text-white text-xs font-bold hover:bg-[#123F68] transition-colors cursor-pointer shadow-xs"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset All Filters</span>
+                </button>
+              </div>
+            )}
+
+            {/* 4. SUCCESS STATE: 4-Column Responsive Grid on Desktop */}
+            {!loading && !error && filteredTours.length > 0 && (
+              <div
+                className={
+                  viewMode === "grid"
+                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6"
+                    : "space-y-4"
+                }
+              >
+                {filteredTours.map((tour) => renderTourCard(tour))}
+              </div>
+            )}
+
+            {/* Custom Trip Planner CTA Bar */}
+            {!loading && !error && filteredTours.length > 0 && (
+              <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#082B50] via-[#123F68] to-[#082B50] text-white flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg border border-[#082B50]/30">
+                <div className="text-center sm:text-left">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#F15A24] text-white text-[11px] font-bold uppercase tracking-wider mb-2">
+                    <Sparkles className="w-3 h-3 text-white" />
+                    <span>Personalized Holidays</span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-black font-display tracking-tight">
+                    Can&apos;t find your ideal package?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-xl">
+                    Our travel specialists will design a personalized itinerary tailored to your dates, preferences, and group size.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenEnquiry("Custom Trip", "All Packages Bottom CTA")}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer shrink-0 min-h-[46px]"
+                >
+                  <span>Plan Custom Trip</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          3. MOBILE FILTER SLIDE-OVER DRAWER
+          =================================================================== */}
+      {mobileFilterOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            onClick={() => setMobileFilterOpen(false)}
+          />
+
+          {/* Slide-over panel */}
+          <div className="relative w-full max-w-xs sm:max-w-sm bg-[#F8FAFC] h-full shadow-2xl flex flex-col justify-between z-10 overflow-y-auto">
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E5EAF1]">
+                <h3 className="font-extrabold text-base text-[#082B50] font-display">
+                  Filter Packages
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 flex items-center justify-center text-slate-700 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {renderFilterSidebar()}
+            </div>
+
+            <div className="p-4 border-t border-[#E5EAF1] bg-white sticky bottom-0 flex gap-2.5">
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="flex-1 py-2.5 px-3 rounded-xl border border-[#E5EAF1] text-[#082B50] text-xs font-bold hover:bg-slate-50 transition-colors"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-[#F15A24] text-white text-xs font-bold hover:bg-[#d94815] transition-colors shadow-xs"
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Enquiry Modal */}
+      <EnquiryModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        defaultDestination={selectedTourName}
+        packageInfo={selectedPackageInfo}
+      />
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      <MobileBottomBar onOpenEnquiry={() => handleOpenEnquiry("Custom Domestic Holiday")} />
+    </>
+  );
+}
+
+export default function TourPackagesPage() {
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-24 md:pb-0 font-sans text-[#172B4D]">
+      <TopBar />
+      <Header />
+      <main className="flex-1">
+        <Suspense
+          fallback={
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center text-xs text-[#64748B]">
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#F15A24]" />
+              Loading tour packages...
+            </div>
+          }
+        >
+          <TourPackagesContent />
+        </Suspense>
+        <RelatedArticles
+          heading="Destination Planning Guides & Seasonal Tips"
+          articles={getRelatedGuidesForDestination("kashmir")}
+        />
+      </main>
+      <Footer />
+      <FloatingContact />
+    </div>
+  );
+}

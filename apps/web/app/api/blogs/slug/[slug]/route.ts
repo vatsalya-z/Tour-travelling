@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { verifyAdminAuth } from "@/lib/supabase/auth-guard";
+import { DEFAULT_BLOGS } from "@/lib/blog-default-data";
 
 interface RouteParams {
   params: Promise<{
@@ -11,7 +12,7 @@ interface RouteParams {
 /**
  * GET /api/blogs/slug/[slug]
  * Public endpoint to fetch a single published blog by its URL slug.
- * Also returns related published articles.
+ * Falls back gracefully to DEFAULT_BLOGS when Supabase is offline or unconfigured.
  */
 export async function GET(request: Request, { params }: RouteParams) {
   try {
@@ -24,88 +25,72 @@ export async function GET(request: Request, { params }: RouteParams) {
       );
     }
 
+    const cleanSlug = slug.trim().toLowerCase();
     const { client } = getSupabaseApiClient();
-    if (!client) {
-      return NextResponse.json(
-        { success: false, error: "Database configuration not found" },
-        { status: 500 }
-      );
-    }
 
-    const cleanSlug = slug.trim();
+    if (client) {
+      try {
+        const { data: blog, error } = await client
+          .from("blogs")
+          .select("*")
+          .eq("slug", cleanSlug)
+          .maybeSingle();
 
-    // 1. Fetch the primary blog
-    const { data: blog, error } = await client
-      .from("blogs")
-      .select("*")
-      .eq("slug", cleanSlug)
-      .maybeSingle();
+        if (!error && blog) {
+          if (blog.status !== "PUBLISHED") {
+            const auth = await verifyAdminAuth(request);
+            if (!auth.isAdmin) {
+              return NextResponse.json(
+                { success: false, error: "This article is currently not published." },
+                { status: 404 }
+              );
+            }
+          }
 
-    if (error) {
-      if (error.code === "42P01") {
-        return NextResponse.json(
-          { success: false, error: "Blogs database table not initialized yet" },
-          { status: 404 }
-        );
+          let relatedBlogs: any[] = [];
+          const { data: relData } = await client
+            .from("blogs")
+            .select("id, title, slug, excerpt, featured_image, category, author_name, published_at")
+            .eq("status", "PUBLISHED")
+            .neq("id", blog.id)
+            .order("published_at", { ascending: false })
+            .limit(3);
+
+          relatedBlogs = relData || [];
+
+          return NextResponse.json({
+            success: true,
+            data: {
+              ...blog,
+              related: relatedBlogs,
+            },
+          });
+        }
+      } catch {
+        // Fallback to DEFAULT_BLOGS below
       }
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    if (!blog) {
+    const fallback = DEFAULT_BLOGS.find(
+      (b) => b.slug.toLowerCase() === cleanSlug && b.status === "PUBLISHED"
+    );
+
+    if (!fallback) {
       return NextResponse.json(
         { success: false, error: `Blog with slug '${cleanSlug}' was not found.` },
         { status: 404 }
       );
     }
 
-    // 2. Access control: Draft or Unpublished blogs can only be previewed by admins
-    if (blog.status !== "PUBLISHED") {
-      const auth = await verifyAdminAuth(request);
-      if (!auth.isAdmin) {
-        return NextResponse.json(
-          { success: false, error: "This article is currently not published." },
-          { status: 404 }
-        );
-      }
-    }
-
-    // 3. Fetch related published blogs
-    let relatedBlogs: any[] = [];
-    try {
-      let relQuery = client
-        .from("blogs")
-        .select("id, title, slug, excerpt, featured_image, category, author_name, published_at")
-        .eq("status", "PUBLISHED")
-        .neq("id", blog.id)
-        .order("published_at", { ascending: false })
-        .limit(3);
-
-      if (blog.category) {
-        relQuery = relQuery.eq("category", blog.category);
-      }
-
-      const { data: relData } = await relQuery;
-      relatedBlogs = relData || [];
-
-      // If category didn't have 3, fetch latest published blogs
-      if (relatedBlogs.length < 3) {
-        const { data: latestData } = await client
-          .from("blogs")
-          .select("id, title, slug, excerpt, featured_image, category, author_name, published_at")
-          .eq("status", "PUBLISHED")
-          .neq("id", blog.id)
-          .order("published_at", { ascending: false })
-          .limit(3);
-
-        relatedBlogs = latestData || [];
-      }
-    } catch {}
+    const related = DEFAULT_BLOGS.filter(
+      (b) => b.slug !== fallback.slug && b.status === "PUBLISHED"
+    ).slice(0, 3);
 
     return NextResponse.json({
       success: true,
       data: {
-        ...blog,
-        related: relatedBlogs,
+        ...fallback,
+        related,
       },
     });
   } catch (err: unknown) {
@@ -113,4 +98,3 @@ export async function GET(request: Request, { params }: RouteParams) {
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
-

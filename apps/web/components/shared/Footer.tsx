@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import { usePackageNavLinks } from "@/lib/package-nav";
 import {
   FaPhone,
   FaEnvelope,
@@ -25,13 +26,9 @@ export default function Footer() {
     { name: "Contact Us", href: "/#footer" },
   ];
 
+  const packageNavLinks = usePackageNavLinks();
   const popularDestinations = [
-    { name: "Kashmir Tour Packages", href: "/packages?search=kashmir" },
-    { name: "Odisha Tour Packages", href: "/packages?search=odisha" },
-    { name: "Himachal Tour Packages", href: "/packages?search=himachal" },
-    { name: "Kerala Tour Packages", href: "/packages?search=kerala" },
-    { name: "Rajasthan Tour Packages", href: "/packages?search=rajasthan" },
-    { name: "Goa Tour Packages", href: "/packages?search=goa" },
+    ...packageNavLinks.filter((l) => l.href !== "/packages"),
     { name: "All Destinations", href: "/#destinations" },
   ];
 

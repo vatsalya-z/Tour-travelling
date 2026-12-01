@@ -503,6 +503,18 @@ export default function LeadEnquiryModal({
         setSubmittedBookingId(json.data.id);
       }
 
+      if (typeof window !== "undefined") {
+        import("@/lib/seo/analytics").then(({ trackSeoConversion }) => {
+          trackSeoConversion("generate_lead", {
+            destination: displayTitle,
+            tour_slug: packageInfo?.tourSlug || undefined,
+            source_page: packageInfo?.sourcePage || window.location.pathname,
+            source_cta: packageInfo?.sourceCta || "LeadEnquiryModal",
+            group_type: formData.travelling_with,
+          });
+        });
+      }
+
       // Success -> move to Step 7
       setStep(7);
     } catch (err: unknown) {

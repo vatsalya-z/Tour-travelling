@@ -1,100 +1,51 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import HomePageClient from "./HomePageClient";
+import JsonLd from "@/components/seo/JsonLd";
+import FAQ from "@/components/seo/FAQ";
+import { HOMEPAGE_FAQS, STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildTourCatalogItemListSchema, buildWebPageSchema } from "@/lib/seo/schema";
+import { DEFAULT_TOURS } from "@/lib/tour-default-data";
 
-import React, { useState } from "react";
-import TopBar from "@/components/shared/TopBar";
-import Header from "@/components/shared/Header";
-import HeroSection from "@/components/home/HeroSection";
-import BenefitsStrip from "@/components/home/BenefitsStrip";
-import DestinationsSection from "@/components/home/DestinationsSection";
-import PopularPackages from "@/components/home/PopularPackages";
-import TravelInterests from "@/components/home/TravelInterests";
-import WhyChooseUs from "@/components/home/WhyChooseUs";
-import BlogSection from "@/components/home/BlogSection";
-import Testimonials from "@/components/home/Testimonials";
-import CTASection from "@/components/home/CTASection";
-import Newsletter from "@/components/home/Newsletter";
-import Footer from "@/components/shared/Footer";
-import EnquiryModal from "@/components/shared/EnquiryModal";
-import FloatingContact from "@/components/shared/FloatingContact";
-import MobileBottomBar from "@/components/shared/MobileBottomBar";
-import { EnquiryPackageInfo } from "@/types/lead";
+export const metadata: Metadata = buildPageMetadata({
+  title: STATIC_PAGE_METADATA.home.title,
+  useAbsoluteTitle: true,
+  description: STATIC_PAGE_METADATA.home.description,
+  path: STATIC_PAGE_METADATA.home.path,
+  keywords: STATIC_PAGE_METADATA.home.keywords,
+  ogImage: STATIC_PAGE_METADATA.home.ogImage,
+  ogImageAlt: STATIC_PAGE_METADATA.home.ogImageAlt,
+});
 
-export default function Home() {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedDestination, setSelectedDestination] = useState("Jammu & Kashmir");
-  const [packageInfo, setPackageInfo] = useState<EnquiryPackageInfo | undefined>(undefined);
+export default function HomePage() {
+  const publishedTours = DEFAULT_TOURS.filter((t) => t.status === "published");
 
-  const handleOpenEnquiry = (destinationOrInfo?: string | EnquiryPackageInfo) => {
-    if (typeof destinationOrInfo === "string") {
-      setSelectedDestination(destinationOrInfo);
-      setPackageInfo({
-        destinationName: destinationOrInfo,
-        sourcePage: "Homepage",
-        sourceCta: "General Enquiry CTA",
-      });
-    } else if (destinationOrInfo && typeof destinationOrInfo === "object") {
-      setSelectedDestination(destinationOrInfo.destinationName || destinationOrInfo.tourName || "Kashmir");
-      setPackageInfo(destinationOrInfo);
-    }
-    setModalOpen(true);
-  };
+  const homeSchemas = [
+    buildWebPageSchema({
+      type: "WebPage",
+      title: STATIC_PAGE_METADATA.home.title,
+      description: STATIC_PAGE_METADATA.home.description,
+      path: "/",
+      image: STATIC_PAGE_METADATA.home.ogImage,
+    }),
+    buildTourCatalogItemListSchema(publishedTours),
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white pb-20 md:pb-0">
-      {/* Section A: Top Information Bar */}
-      <TopBar />
-
-      {/* Section B: Main Navigation Header */}
-      <Header />
-
-      <main className="flex-1">
-        {/* Section C: Panoramic Hero Banner */}
-        <HeroSection onOpenEnquiry={() => handleOpenEnquiry("Jammu & Kashmir")} />
-
-        {/* Section D: Service Benefits Strip */}
-        <BenefitsStrip />
-
-        {/* Section E: Explore India – All 28 States */}
-        <DestinationsSection onSelectDestination={handleOpenEnquiry} />
-
-        {/* Section F: Popular Tour Packages */}
-        <PopularPackages />
-
-        {/* Section G: Travel by Interest */}
-        <TravelInterests onSelectInterest={handleOpenEnquiry} />
-
-        {/* Section H: Why Choose TourTripHolidays? */}
-        <WhyChooseUs />
-
-        {/* Section H2: Travel Stories & Blogs */}
-        <BlogSection />
-
-        {/* Section I: Customer Testimonials */}
-        <Testimonials />
-
-        {/* Section J: Call-To-Action Banner */}
-        <CTASection onOpenEnquiry={() => handleOpenEnquiry("Custom Domestic Holiday")} />
-
-        {/* Section K: Newsletter Section */}
-        <Newsletter />
-      </main>
-
-      {/* Section L: Dark Navy Footer */}
-      <Footer />
-
-      {/* Interactive Free Travel Plan / Enquiry Modal */}
-      <EnquiryModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        defaultDestination={selectedDestination}
-        packageInfo={packageInfo}
+    <>
+      <JsonLd data={homeSchemas} />
+      <HomePageClient
+        faqSlot={
+          <FAQ
+            badge="PLANNING YOUR INDIA HOLIDAY"
+            heading="Frequently Asked Questions About Our Domestic Tours"
+            subheading="Clear, direct answers on destinations, package inclusions, customization, and 24/7 traveler support."
+            items={HOMEPAGE_FAQS}
+            includeSchema={true}
+          />
+        }
       />
-
-      {/* Floating WhatsApp & Call Buttons (Desktop & Tablet) */}
-      <FloatingContact />
-
-      {/* Mobile Sticky Bottom Action Bar */}
-      <MobileBottomBar onOpenEnquiry={() => handleOpenEnquiry("Custom Holiday")} />
-    </div>
+    </>
   );
 }

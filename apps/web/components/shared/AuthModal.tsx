@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   X,
@@ -10,10 +11,10 @@ import {
   EyeOff,
   User,
   Phone,
-  ArrowRight,
+  Check,
+  Compass,
   AlertCircle,
   CheckCircle2,
-  Shield,
   Sparkles,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -39,9 +40,9 @@ export default function AuthModal({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -98,8 +99,10 @@ export default function AuthModal({
     e.preventDefault();
     handleReset();
 
-    if (!fullName.trim()) {
-      setErrorMsg("Please enter your full name.");
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+
+    if (!fullName) {
+      setErrorMsg("Please enter your name.");
       return;
     }
     if (!email.trim()) {
@@ -165,338 +168,385 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden border border-slate-100 max-h-[92vh] sm:max-h-[90vh] overflow-y-auto pb-safe animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+        className="relative w-full max-w-4xl bg-white rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden border border-[#DCEAF3] flex flex-col md:flex-row max-h-[94vh] md:max-h-[640px] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile Pull Handle */}
-        <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-2.5 mb-1 sm:hidden flex-shrink-0" />
+        {/* Left Column: Visual Showcase (Hidden on very small mobile, visible md:flex) */}
+        <div className="hidden md:flex md:w-[42%] relative overflow-hidden flex-col justify-between p-8 text-white min-h-[580px] shrink-0 select-none">
+          {/* Background Image */}
+          <Image
+            src="/images/auth/tour-travel-banner.jpg"
+            alt="Scenic Tour Travel Journey"
+            fill
+            sizes="(max-width: 768px) 100vw, 42vw"
+            priority
+            className="object-cover object-center scale-105"
+          />
 
-        {/* Header Ribbon */}
-        <div className="bg-[#082B50] px-5 sm:px-6 py-4 sm:py-5 text-white flex items-center justify-between relative mt-1 sm:mt-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#F15A24] flex items-center justify-center shadow-md">
-              <Shield className="w-5 h-5 text-white" />
+          {/* Website Navy Gradient Overlay */}
+
+          {/* Top Logo & Brand */}
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/25 shadow-sm">
+              <Compass className="w-6 h-6 text-[#F15A24]" />
             </div>
             <div>
-              <h3 className="font-extrabold text-lg text-white">
-                {mode === "login" ? "Welcome Back" : "Create Account"}
-              </h3>
-              <p className="text-xs text-slate-300">
-                {mode === "login"
-                  ? "Sign in to manage your holidays & tours"
-                  : "Join TourTripHolidays for custom vacation packages"}
-              </p>
+              <span className="font-extrabold tracking-wider text-white text-base block leading-none">
+                TOUR TRIP <span className="text-[#F15A24]">HOLIDAYS</span>
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-[#EAF6FC]/80 block mt-1 font-medium">
+                Luxury & Heritage Tours
+              </span>
             </div>
           </div>
+
+          {/* Center Content & Value Checkpoints */}
+          <div className="relative z-10 my-auto py-6">
+            <h3 className="text-2xl lg:text-3xl font-extrabold text-white leading-tight">
+              Your Dream Journey Starts Here
+            </h3>
+            <p className="text-xs sm:text-sm font-semibold text-[#F15A24] mt-2 mb-6">
+              An Award-Winning Travel Company of India
+            </p>
+
+            <div className="space-y-3.5">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 rounded-full bg-[#F15A24] flex items-center justify-center text-white shrink-0 shadow-sm">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-white/95">
+                  Instant booking confirmation
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 rounded-full bg-[#F15A24] flex items-center justify-center text-white shrink-0 shadow-sm">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-white/95">
+                  Exclusive member deals
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 rounded-full bg-[#F15A24] flex items-center justify-center text-white shrink-0 shadow-sm">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-white/95">
+                  Manage bookings in one place
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Copyright */}
+          <div className="relative z-10 text-[11px] text-[#EAF6FC]/70">
+            © 2026 TourTripHolidays.
+          </div>
+        </div>
+
+        {/* Right Column: Authentication Form */}
+        <div className="w-full md:w-[58%] bg-white p-6 sm:p-8 md:p-10 flex flex-col justify-between overflow-y-auto relative">
+          {/* Top-Right Circular Close Button */}
           <button
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-8 h-8 rounded-full bg-[#EAF6FC] hover:bg-[#d9effa] text-[#082B50] flex items-center justify-center transition-colors cursor-pointer z-20 border border-[#DCEAF3]/70"
           >
             <X className="w-4 h-4" />
           </button>
-        </div>
 
-        {/* Missing Supabase Warning Banner */}
-        {!isConfigured && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex items-start gap-2.5 text-xs text-amber-800">
-            <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          {/* Mobile Branded Header for small screens */}
+          <div className="md:hidden flex items-center gap-2.5 mb-5 pb-3 border-b border-[#DCEAF3] pr-10">
+            <div className="w-8 h-8 rounded-lg bg-[#082B50] flex items-center justify-center shadow-xs">
+              <Compass className="w-4 h-4 text-[#F15A24]" />
+            </div>
             <div>
-              <span className="font-bold">Supabase Setup Notice:</span> Add your
-              Supabase URL and Anon Key in <code className="bg-amber-100 px-1 py-0.5 rounded">.env.local</code> to enable live database authentication.
+              <span className="font-extrabold text-sm text-[#082B50] tracking-wide block leading-none">
+                TourTrip<span className="text-[#F15A24]">Holidays</span>
+              </span>
+              <span className="text-[10px] text-slate-400">Award-Winning Travel Company</span>
             </div>
           </div>
-        )}
 
-        {/* Tab Switcher */}
-        <div className="flex border-b border-slate-100 bg-slate-50/70 p-1.5 mx-6 mt-5 rounded-xl">
-          <button
-            type="button"
-            onClick={() => switchMode("login")}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
-              mode === "login"
-                ? "bg-white text-[#082B50] shadow-xs"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode("register")}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
-              mode === "register"
-                ? "bg-white text-[#082B50] shadow-xs"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Register
-          </button>
-        </div>
-
-        {/* Alerts */}
-        <div className="px-6 pt-4">
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600" />
-              <span>{errorMsg}</span>
+          <div>
+            {/* Header Title & Subtext */}
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#082B50]">
+                {mode === "login" ? "Welcome back!" : "Create Account"}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                {mode === "login"
+                  ? "Sign in to manage your holiday bookings"
+                  : "Sign up to start your holiday journey"}
+              </p>
             </div>
-          )}
 
-          {successMsg && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 flex items-start gap-2 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-600" />
-              <span>{successMsg}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Forms */}
-        <div className="p-6 pt-4">
-          {mode === "login" ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1.5">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
+            {/* Supabase Notice Banner if not configured */}
+            {!isConfigured && (
+              <div className="mb-4 bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-amber-800">
+                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">Supabase Notice:</span> Add your URL & Anon Key in{" "}
+                  <code className="bg-amber-100 px-1 py-0.5 rounded">.env.local</code> for live cloud database auth.
                 </div>
               </div>
+            )}
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-[#082B50]">
+            {/* Error & Success Alerts */}
+            {errorMsg && (
+              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {successMsg && (
+              <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 flex items-start gap-2 animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-600" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {/* Sign In Form */}
+            {mode === "login" ? (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                    Email Address
+                  </label>
+                  <div className="relative group">
+                    <Mail className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold text-[#082B50]">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      className="text-xs text-[#F15A24] hover:text-[#d94815] font-semibold hover:underline cursor-pointer transition-colors"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative group">
+                    <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="w-full pl-10 pr-10 py-2.5 sm:py-3 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#082B50] transition-colors cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Submit Button (Website Primary Action Button) */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#F15A24] hover:bg-[#d94815] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer pt-3 mt-2 active:scale-[0.99]"
+                >
+                  {loading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    "Sign In"
+                  )}
+                </button>
+              </form>
+            ) : (
+              /* Create Account (Sign Up) Form */
+              <form onSubmit={handleRegister} className="space-y-3 sm:space-y-3.5">
+                {/* First Name & Last Name 2-Column Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                      First Name
+                    </label>
+                    <div className="relative group">
+                      <User className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                      <input
+                        type="text"
+                        required
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="First name"
+                        className="w-full pl-10 pr-3 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                      Last Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="w-full px-3.5 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Email Address */}
+                <div>
+                  <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                    Email Address
+                  </label>
+                  <div className="relative group">
+                    <Mail className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full pl-10 pr-4 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Mobile Number with +91 Prefix Box */}
+                <div>
+                  <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                    Mobile Number
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="flex items-center justify-center px-3.5 py-2 sm:py-2.5 bg-[#EAF6FC] border border-[#DCEAF3] rounded-xl text-xs sm:text-sm font-bold text-[#082B50] select-none">
+                      +91
+                    </div>
+                    <div className="relative flex-1 group">
+                      <Phone className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                      <input
+                        type="tel"
+                        required
+                        value={mobileNumber}
+                        onChange={(e) => setMobileNumber(e.target.value)}
+                        placeholder="10-digit mobile number"
+                        className="w-full pl-10 pr-4 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Password */}
+                <div>
+                  <label className="block text-xs font-bold text-[#082B50] mb-1.5">
                     Password
                   </label>
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    className="text-xs text-[#F15A24] hover:underline font-medium"
-                  >
-                    Forgot Password?
-                  </button>
+                  <div className="relative group">
+                    <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Minimum 8 characters"
+                      className="w-full pl-10 pr-10 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#082B50] transition-colors cursor-pointer"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+
+                {/* Confirm Password */}
+                <div>
+                  <label className="block text-xs font-bold text-[#082B50] mb-1.5">
+                    Confirm Password
+                  </label>
+                  <div className="relative group">
+                    <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-[#F15A24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your password"
+                      className="w-full pl-10 pr-10 py-2 sm:py-2.5 text-sm bg-[#F8FAFC] border border-[#E5EAF1] hover:border-[#DCEAF3] rounded-xl focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#F15A24]/25 focus:border-[#F15A24] text-[#10264A] transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#082B50] transition-colors cursor-pointer"
+                      aria-label="Toggle confirm password visibility"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 select-none">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 text-[#F15A24] focus:ring-[#F15A24]"
-                  />
-                  <span>Remember me</span>
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#F15A24] hover:bg-[#d94815] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? (
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>Sign In</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-
-              <div className="pt-2">
+                {/* Submit Button (Website Primary Action Button) */}
                 <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(DEV_ADMIN_CREDENTIALS.email);
-                    setPassword(DEV_ADMIN_CREDENTIALS.password);
-                    devLogin();
-                    setSuccessMsg("Dev Administrator verified! Loading /admin...");
-                    setTimeout(() => {
-                      onClose();
-                      router.push("/admin");
-                    }, 500);
-                  }}
-                  className="w-full py-2 px-3 bg-[#EAF6FC] hover:bg-[#d5edfa] text-[#082B50] text-xs font-bold rounded-xl border border-[#082B50]/15 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#F15A24] hover:bg-[#d94815] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer pt-3 mt-2 active:scale-[0.99]"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#F15A24]" />
-                  <span>Fill with Dev & Direct Login</span>
+                  {loading ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    "Create Account"
+                  )}
                 </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Rahul Sharma"
-                    className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                </div>
-              </div>
+              </form>
+            )}
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="rahul@example.com"
-                    className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1">
-                  Mobile Number
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    required
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#082B50] mb-1">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showConfirmPassword ? "text" : "password"}
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    className="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#F15A24]/40 focus:border-[#F15A24] text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    aria-label="Toggle confirm password visibility"
-                  >
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full mt-2 bg-[#F15A24] hover:bg-[#d94815] text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? (
-                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>Create Free Account</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          {/* Switch Prompt */}
-          <div className="text-center mt-4 pt-3 border-t border-slate-100">
+          {/* Bottom Switcher & Dev Login */}
+          <div className="mt-6 pt-4 border-t border-[#DCEAF3] text-center space-y-2.5">
             {mode === "login" ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs sm:text-sm text-slate-600">
                 Don&apos;t have an account?{" "}
                 <button
                   type="button"
                   onClick={() => switchMode("register")}
-                  className="text-[#F15A24] font-bold hover:underline"
+                  className="text-[#F15A24] hover:text-[#d94815] font-bold hover:underline ml-1 cursor-pointer transition-colors"
                 >
-                  Create one now
+                  Sign up free
                 </button>
               </p>
             ) : (
-              <p className="text-xs text-slate-500">
-                Already registered?{" "}
+              <p className="text-xs sm:text-sm text-slate-600">
+                Already have an account?{" "}
                 <button
                   type="button"
                   onClick={() => switchMode("login")}
-                  className="text-[#F15A24] font-bold hover:underline"
+                  className="text-[#F15A24] hover:text-[#d94815] font-bold hover:underline ml-1 cursor-pointer transition-colors"
                 >
-                  Sign in here
+                  Sign In
                 </button>
               </p>
             )}
@@ -506,4 +556,3 @@ export default function AuthModal({
     </div>
   );
 }
-

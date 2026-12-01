@@ -1,5 +1,1 @@
-import { redirect } from "next/navigation";
-
-export default function ToursPage() {
-  redirect("/packages");
-}
+export { default, generateMetadata } from "../packages/page";

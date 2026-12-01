@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTourBySlug, getRelatedTours } from "@/lib/tour-service";
 import TourDetailClient from "./TourDetailClient";
+import JsonLd from "@/components/seo/JsonLd";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbSchema,
+  buildFAQSchema,
+  buildTourDetailSchema,
+} from "@/lib/seo/schema";
+import { getTourKeywordMapping } from "@/data/seo/keywordMap";
 
 interface TourPageProps {
   params: Promise<{
@@ -14,7 +22,7 @@ interface TourPageProps {
 
 /**
  * Dynamic SEO Metadata Generation for individual tour detail page.
- * Uses actual tour data from Supabase backend.
+ * Uses actual tour data from Supabase backend or verified catalog fallback.
  */
 export async function generateMetadata({ params, searchParams }: TourPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -23,64 +31,40 @@ export async function generateMetadata({ params, searchParams }: TourPageProps):
   const tour = await getTourBySlug(slug, isPreview);
 
   if (!tour || (!isPreview && tour.status !== "published")) {
-    return {
-      title: "Tour Package Not Found | TourTripHolidays",
+    return buildPageMetadata({
+      title: "Tour Package Not Found",
       description: "The requested tour package could not be found or is no longer available.",
-      robots: { index: false, follow: false },
-    };
+      path: `/tours/${slug}`,
+      noIndex: true,
+    });
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tourtripholidays.com";
-  const canonicalUrl = `${siteUrl}/tours/${tour.slug}`;
+  const kwMap = getTourKeywordMapping(tour);
   const title = tour.meta_title?.trim() || `${tour.name} | TourTripHolidays`;
   const description =
     tour.meta_description?.trim() ||
     tour.short_description?.trim() ||
     tour.description?.slice(0, 160).trim() ||
-    `Book ${tour.name} with TourTripHolidays. Verified hotels, private transfers, and customizable itinerary.`;
+    `Book ${tour.name} (${tour.nights}N/${tour.days}D) with TourTripHolidays. Verified hotels, private sightseeing transfers, and customizable itinerary.`;
 
-  const ogImage = tour.cover_image?.startsWith("http")
-    ? tour.cover_image
-    : tour.cover_image
-    ? `${siteUrl}${tour.cover_image}`
-    : `${siteUrl}/images/packages/kashmir-4n5d-cover.webp`;
+  const keywords = tour.meta_keywords
+    ? tour.meta_keywords.split(",").map((k) => k.trim()).filter(Boolean)
+    : [kwMap.primaryKeyword, ...kwMap.secondaryKeywords];
 
-  return {
+  return buildPageMetadata({
     title,
+    useAbsoluteTitle: true,
     description,
-    keywords: tour.meta_keywords || `${tour.name}, ${tour.destination?.name || tour.state || "India"} tour package, holiday`,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName: "TourTripHolidays",
-      locale: "en_IN",
-      type: "website",
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: tour.name,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
-  };
+    path: `/tours/${tour.slug}`,
+    keywords,
+    ogImage: tour.cover_image || "/images/packages/kashmir-4n5d-cover.webp",
+    ogImageAlt: `${tour.name} - ${tour.destination?.name || tour.state || "India"} Tour Package`,
+    noIndex: isPreview,
+  });
 }
 
 /**
  * Dynamic Tour Detail Page (Server Component).
- * Fetches tour package by slug from Supabase.
- * Returns 404 if tour doesn't exist or is unpublished/draft.
  */
 export default async function TourDetailPage({ params, searchParams }: TourPageProps) {
   const { slug } = await params;
@@ -88,114 +72,27 @@ export default async function TourDetailPage({ params, searchParams }: TourPageP
   const isPreview = sParams.preview === "true";
   const tour = await getTourBySlug(slug, isPreview);
 
-  // Return proper 404 if package does not exist or is unpublished
   if (!tour || (!isPreview && tour.status !== "published")) {
     notFound();
   }
 
-  // Fetch related published tours from same destination / state
-  const relatedTours = await getRelatedTours(tour, 3);
-
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tourtripholidays.com";
-  const tourUrl = `${siteUrl}/tours/${tour.slug}`;
+  const relatedTours = await getRelatedTours(tour, 4);
   const destName = tour.destination?.name || tour.state || "India";
 
-  // 1. TouristTrip Structured Data Schema
-  const touristTripSchema = {
-    "@context": "https://schema.org",
-    "@type": "TouristTrip",
-    name: tour.name,
-    description: tour.short_description || tour.description,
-    touristType: tour.category || "Family",
-    provider: {
-      "@type": "TravelAgency",
-      name: "TourTripHolidays",
-      url: siteUrl,
-    },
-    offers: {
-      "@type": "Offer",
-      price: tour.discounted_price || tour.price,
-      priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
-      url: tourUrl,
-    },
-    itinerary: Array.isArray(tour.itinerary)
-      ? tour.itinerary.map((day) => ({
-          "@type": "ItemList",
-          name: `Day ${day.day}: ${day.title}`,
-          description: day.description,
-        }))
-      : undefined,
-  };
-
-  // 2. BreadcrumbList Structured Data Schema
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: siteUrl,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Tour Packages",
-        item: `${siteUrl}/packages`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: destName,
-        item: `${siteUrl}/packages?search=${encodeURIComponent(destName)}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: tour.name,
-        item: tourUrl,
-      },
-    ],
-  };
-
-  // 3. FAQPage Structured Data Schema (generated only when valid FAQs exist)
-  const faqSchema =
-    Array.isArray(tour.faqs) && tour.faqs.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: tour.faqs.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: faq.answer,
-            },
-          })),
-        }
-      : null;
+  const schemas = [
+    buildTourDetailSchema(tour),
+    buildBreadcrumbSchema([
+      { name: "Home", href: "/" },
+      { name: "Tour Packages", href: "/packages" },
+      { name: destName, href: `/packages?search=${encodeURIComponent(destName)}` },
+      { name: tour.name, href: `/tours/${tour.slug}` },
+    ]),
+    Array.isArray(tour.faqs) && tour.faqs.length > 0 ? buildFAQSchema(tour.faqs) : null,
+  ];
 
   return (
     <>
-      {/* Inject Google Structured Data JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(touristTripSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
-
-      {/* Render Client Tour Detail Page */}
+      <JsonLd data={schemas} />
       <TourDetailClient tour={tour} relatedTours={relatedTours} />
     </>
   );

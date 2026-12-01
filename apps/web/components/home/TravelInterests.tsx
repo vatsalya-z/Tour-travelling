@@ -67,9 +67,8 @@ export default function TravelInterests({ onSelectInterest }: TravelInterestsPro
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Image
           src="/images/banners/travel-interests-banner.jpg"
-          alt="Taj Mahal & Rajasthan Fort Background - Travel by Interest"
+          alt="Taj Mahal and Rajasthan Fort panoramic backdrop - Travel by Interest across India"
           fill
-          priority
           sizes="100vw"
           className="object-cover object-center"
         />

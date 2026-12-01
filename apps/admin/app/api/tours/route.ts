@@ -438,6 +438,9 @@ export async function POST(request: Request) {
       meta_title,
       meta_description,
       meta_keywords,
+      route,
+      target_customers,
+      launch_priority,
       featured = false,
       status = "published",
     } = body;
@@ -775,17 +778,35 @@ export async function POST(request: Request) {
       meta_title: meta_title ? String(meta_title).trim() : null,
       meta_description: meta_description ? String(meta_description).trim() : null,
       meta_keywords: meta_keywords ? String(meta_keywords).trim() : null,
+      route: route ? String(route).trim() : null,
+      target_customers: target_customers ? String(target_customers).trim() : null,
+      launch_priority: launch_priority !== undefined && launch_priority !== null && launch_priority !== "" ? parseInt(String(launch_priority), 10) || null : null,
       featured: Boolean(featured),
       status: cleanStatus,
       created_by: authResult.userId, // Authenticated admin profile ID
     };
 
     // 7. Insert into public.tours
-    const { data: newTour, error: insertError } = await client
+    let insertResult = await client
       .from("tours")
       .insert(tourPayload)
       .select("*, destination:destinations(id, name, slug, state)")
       .single();
+
+    // Graceful fallback if migration 008 columns are not yet in remote DB schema
+    if (insertResult.error && (insertResult.error.message.includes("column") || insertResult.error.message.includes("schema cache"))) {
+      const fallbackPayload = { ...tourPayload };
+      delete (fallbackPayload as any).route;
+      delete (fallbackPayload as any).target_customers;
+      delete (fallbackPayload as any).launch_priority;
+      insertResult = await client
+        .from("tours")
+        .insert(fallbackPayload)
+        .select("*, destination:destinations(id, name, slug, state)")
+        .single();
+    }
+
+    const { data: newTour, error: insertError } = insertResult;
 
     if (insertError) {
       const isUniqueViolation = insertError.code === "23505";

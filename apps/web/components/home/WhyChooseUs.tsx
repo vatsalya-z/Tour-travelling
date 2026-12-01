@@ -81,7 +81,6 @@ export default function WhyChooseUs() {
                 fill
                 sizes="(max-width: 1024px) 100vw, 25vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                priority
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent pointer-events-none" />
             </div>

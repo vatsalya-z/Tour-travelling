@@ -1,19 +1,50 @@
 import React from "react";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { getAboutContent } from "@/lib/about-service";
 import AboutPageClient from "./AboutPageClient";
+import JsonLd from "@/components/seo/JsonLd";
+import { STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildBreadcrumbSchema,
+  buildFAQSchema,
+  buildWebPageSchema,
+} from "@/lib/seo/schema";
 
-export const revalidate = 0; // Always serve fresh data
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "About Us | TourTripHolidays",
-  description:
-    "Learn about TourTripHolidays, your trusted domestic travel specialist across India. Discover handcrafted tour packages, transparent pricing, and 24/7 dedicated assistance.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: STATIC_PAGE_METADATA.about.title,
+  useAbsoluteTitle: true,
+  description: STATIC_PAGE_METADATA.about.description,
+  path: STATIC_PAGE_METADATA.about.path,
+  keywords: STATIC_PAGE_METADATA.about.keywords,
+  ogImage: STATIC_PAGE_METADATA.about.ogImage,
+  ogImageAlt: STATIC_PAGE_METADATA.about.ogImageAlt,
+});
 
 export default async function AboutPage() {
   const content = await getAboutContent();
 
-  return <AboutPageClient initialContent={content} />;
-}
+  const schemas = [
+    buildWebPageSchema({
+      type: "AboutPage",
+      title: STATIC_PAGE_METADATA.about.title,
+      description: STATIC_PAGE_METADATA.about.description,
+      path: "/about",
+      image: content.hero.desktop_image || STATIC_PAGE_METADATA.about.ogImage,
+    }),
+    buildBreadcrumbSchema([
+      { name: "Home", href: "/" },
+      { name: "About Us", href: "/about" },
+    ]),
+    content.faqs?.items?.length ? buildFAQSchema(content.faqs.items) : null,
+  ];
 
+  return (
+    <>
+      <JsonLd data={schemas} />
+      <AboutPageClient initialContent={content} />
+    </>
+  );
+}

@@ -1,71 +1,87 @@
 import type { MetadataRoute } from "next";
-import { getAllPublishedTourSlugs } from "@/lib/tour-service";
-import { DEFAULT_BLOGS } from "@/lib/blog-default-data";
+import { SITE_CONFIG } from "@/data/seo/pageMetadata";
+import { DEFAULT_TOURS } from "@/lib/tour-default-data";
+import { getAllPublishedBlogs } from "@/lib/blog-service";
 import { getSupabaseApiClient } from "@/lib/supabase/api";
 
+/**
+ * Dynamic XML Sitemap containing strictly canonical, HTTP 200 indexable URLs.
+ * Excludes redirect aliases (/kashmir-tours, /odisha-tours, /rajasthan-tours, /tours),
+ * private dashboards (/my-enquiries), admin routes, drafts, and API routes.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tourtripholidays.com";
+  const siteUrl = SITE_CONFIG.url;
+  const fallbackDate = new Date("2026-11-26T10:00:00.000Z");
 
-  // Core Static Routes
+  // 1. Core Canonical Static Routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
-      lastModified: new Date(),
+      lastModified: fallbackDate,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${siteUrl}/packages`,
-      lastModified: new Date(),
+      lastModified: fallbackDate,
       changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/odisha-tours`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.95,
     },
     {
       url: `${siteUrl}/blog`,
-      lastModified: new Date(),
+      lastModified: fallbackDate,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.85,
+    },
+    {
+      url: `${siteUrl}/about`,
+      lastModified: fallbackDate,
+      changeFrequency: "monthly",
+      priority: 0.75,
     },
   ];
 
-  // Published Tour Packages Routes (Drafts are strictly excluded)
-  const tourSlugs = await getAllPublishedTourSlugs();
-  const tourRoutes: MetadataRoute.Sitemap = tourSlugs.map((slug) => ({
-    url: `${siteUrl}/tours/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.85,
-  }));
+  // 2. Published Tour Detail Routes (/tours/[slug]) with accurate timestamps
+  const tourMap = new Map<string, string>();
+  for (const t of DEFAULT_TOURS) {
+    if (t.status === "published" && t.slug) {
+      tourMap.set(t.slug, t.updated_at || t.created_at);
+    }
+  }
 
-  // Published Blog Posts Routes
-  let blogSlugs: string[] = DEFAULT_BLOGS.filter((b) => b.status === "PUBLISHED").map((b) => b.slug);
   try {
     const { client } = getSupabaseApiClient();
     if (client) {
-      const { data } = await client.from("blogs").select("slug").eq("status", "PUBLISHED");
-      if (data && data.length > 0) {
-        blogSlugs = data.map((b) => b.slug);
+      const { data } = await client
+        .from("tours")
+        .select("slug, updated_at, created_at")
+        .eq("status", "published");
+      if (Array.isArray(data)) {
+        for (const row of data) {
+          if (row.slug) {
+            tourMap.set(row.slug, row.updated_at || row.created_at || fallbackDate.toISOString());
+          }
+        }
       }
     }
   } catch (err) {
-    console.warn("Could not fetch blog slugs for sitemap:", err);
+    console.warn("[sitemap] Using default tours fallback:", err);
   }
 
-  const blogRoutes: MetadataRoute.Sitemap = blogSlugs.map((slug) => ({
-    url: `${siteUrl}/blog/${slug}`,
-    lastModified: new Date(),
+  const tourRoutes: MetadataRoute.Sitemap = Array.from(tourMap.entries()).map(
+    ([slug, updatedAt]) => ({
+      url: `${siteUrl}/tours/${slug}`,
+      lastModified: updatedAt ? new Date(updatedAt) : fallbackDate,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    })
+  );
+
+  // 3. Published Blog Article Routes (/blog/[slug])
+  const publishedBlogs = await getAllPublishedBlogs();
+  const blogRoutes: MetadataRoute.Sitemap = publishedBlogs.map((blog) => ({
+    url: `${siteUrl}/blog/${blog.slug}`,
+    lastModified: new Date(blog.updated_at || blog.published_at || blog.created_at),
     changeFrequency: "monthly",
     priority: 0.75,
   }));

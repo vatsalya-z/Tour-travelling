@@ -4,15 +4,22 @@ import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, Compass, BookOpen, RefreshCw, ArrowRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import TopBar from "@/components/shared/TopBar";
 import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
-import EnquiryModal from "@/components/shared/EnquiryModal";
 import FloatingContact from "@/components/shared/FloatingContact";
 import MobileBottomBar from "@/components/shared/MobileBottomBar";
 import BlogCard from "@/components/blog/BlogCard";
+import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import RelatedPages from "@/components/seo/RelatedPages";
+import { HUB_INTERNAL_LINKS } from "@/data/seo/internalLinkMap";
 import { Blog } from "@/types/blog";
 import { DEFAULT_BLOGS } from "@/lib/blog-default-data";
+
+const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
+  ssr: false,
+});
 
 export default function BlogPageClient() {
   const [blogs, setBlogs] = useState<Blog[]>(DEFAULT_BLOGS);
@@ -70,10 +77,17 @@ export default function BlogPageClient() {
       {/* TopBar & Navigation Header */}
       <TopBar />
       <Header />
+      <Breadcrumbs
+        includeSchema={false}
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Travel Blog", href: "/blog" },
+        ]}
+      />
 
       <main className="flex-1">
         {/* Blog Header / Hero Banner - 100% Full Width Panoramic */}
-        <section className="relative w-full min-h-[360px] sm:min-h-[460px] md:min-h-[520px] lg:min-h-[580px] flex items-center justify-center py-16 sm:py-24 md:py-28 lg:py-32 text-white overflow-hidden bg-[#082B50]">
+        <section className="relative w-full min-h-[300px] sm:min-h-[440px] md:min-h-[480px] lg:min-h-[520px] flex items-center justify-center py-12 sm:py-20 md:py-24 lg:py-28 text-white overflow-hidden bg-[#082B50]">
           {/* Background Image & High Contrast Gradient Overlay (100% Full Width Edge-to-Edge) */}
           <div className="absolute inset-0 w-full h-full">
             <Image
@@ -178,8 +192,8 @@ export default function BlogPageClient() {
                 )}
               </div>
             ) : (
-              /* Responsive Grid: 2 cards mobile, 2 cards tablet, 3 cards desktop */
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+              /* Responsive Grid: 1 card mobile, 2 cards tablet, 3 cards desktop */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                 {filtered.map((blog) => (
                   <BlogCard key={blog.id} blog={blog} />
                 ))}
@@ -198,6 +212,12 @@ export default function BlogPageClient() {
             </div>
           </div>
         </section>
+
+        <RelatedPages
+          heading="Turn Travel Stories into Customized Holidays"
+          subheading="Explore our handcrafted domestic tour packages across India's top mountain, heritage, and coastal states."
+          links={HUB_INTERNAL_LINKS.filter((item) => item.href !== "/blog")}
+        />
       </main>
 
       {/* Footer & Global Modals */}

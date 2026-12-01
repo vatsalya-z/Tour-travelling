@@ -36,12 +36,18 @@ import { FaWhatsapp } from "react-icons/fa6";
 import TopBar from "@/components/shared/TopBar";
 import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
-import EnquiryModal from "@/components/shared/EnquiryModal";
+import RelatedArticles from "@/components/seo/RelatedArticles";
+import { getRelatedGuidesForDestination } from "@/lib/seo/internalLinks";
+import dynamic from "next/dynamic";
 import FloatingContact from "@/components/shared/FloatingContact";
 import { Tour } from "@/types/tour";
 import { formatCurrency } from "@/lib/utils";
 import { getPackageGenuineImages } from "@/lib/tour-service";
 import { EnquiryPackageInfo } from "@/types/lead";
+
+const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
+  ssr: false,
+});
 
 interface TourDetailClientProps {
   tour: Tour;
@@ -138,6 +144,10 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
 
   // Extract travel route stops from itinerary or locations
   const routeStops = useMemo(() => {
+    if (tour.route && tour.route.trim()) {
+      return tour.route.split(/→|->/).map((s) => s.trim()).filter(Boolean);
+    }
+
     const stops: string[] = [];
     const seen = new Set<string>();
 
@@ -584,7 +594,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
           STICKY IN-PAGE SUB-NAVIGATION BAR
       ======================================================================== */}
       {isStickyNavVisible && (
-        <div className="hidden lg:block sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#DCEAF3] shadow-xs transition-all duration-300">
+        <div className="hidden lg:block sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5EAF1] shadow-xs transition-all duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14">
             <nav className="flex items-center gap-1 overflow-x-auto scrollbar-none py-1">
               <button
@@ -709,7 +719,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
         {/* ========================================================================
             1. BREADCRUMB NAVIGATION
         ======================================================================== */}
-        <div className="bg-white border-b border-[#DCEAF3]">
+        <div className="bg-white border-b border-[#E5EAF1]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
             <nav
               aria-label="Breadcrumb"
@@ -759,14 +769,14 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
         <section id="package-hero-section" className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 items-stretch mb-6 sm:mb-8">
             {/* ----------------- LEFT: IMAGE CAROUSEL CONTAINER (On mobile: order-2, on desktop: order-1) ----------------- */}
-            <div className="order-2 lg:order-1 relative w-full h-[260px] sm:h-[380px] lg:h-full lg:min-h-[480px] rounded-2xl overflow-hidden bg-slate-100 shadow-sm border border-[#DCEAF3] select-none group">
+            <div className="order-2 lg:order-1 relative w-full h-[260px] sm:h-[380px] lg:h-full lg:min-h-[480px] rounded-2xl overflow-hidden bg-slate-100 shadow-xs border border-[#E5EAF1] select-none group">
               {currentHeroImg ? (
                 <Image
                   src={currentHeroImg}
                   alt={`${tour.name} - Slide ${activeHeroImageIndex + 1}`}
                   fill
                   priority
-                  unoptimized={currentHeroImg.startsWith("http")}
+                  unoptimized={currentHeroImg.startsWith("http") && !currentHeroImg.includes("supabase.co") && !currentHeroImg.includes("unsplash.com")}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover transition-all duration-500 cursor-pointer"
                   onClick={() => handleOpenLightbox(activeHeroImageIndex)}
@@ -837,6 +847,12 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   <span className="rounded-full bg-[#082B50] text-white text-xs font-bold px-3 py-0.5">
                     {tour.nights}N/{tour.days}D
                   </span>
+
+                  {tour.target_customers && (
+                    <span className="rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-medium px-3 py-0.5 border border-[#DCEAF3]">
+                      Ideal for {tour.target_customers.split(",")[0].trim()}
+                    </span>
+                  )}
                 </div>
 
                 {/* H1 Main Heading */}
@@ -866,10 +882,10 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               {/* The White Booking Box (#booking-panel) (On mobile: order-3, below image) */}
               <div
                 id="booking-panel"
-                className="order-3 lg:order-none rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-3.5"
+                className="order-3 lg:order-none rounded-2xl border border-[#E5EAF1] bg-white p-5 sm:p-6 shadow-xs space-y-3.5"
               >
                 {/* Price & Specs Header Row */}
-                <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-start justify-between border-b border-[#E5EAF1] pb-3">
                   <div>
                     {originalPriceNum > 0 ? (
                       <>
@@ -913,14 +929,14 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   </div>
                 </div>
 
-                {/* Button 1: "Get Best Quote" */}
+                {/* Button 1: "Booking Form" */}
                 <button
                   type="button"
-                  onClick={() => handleOpenEnquiry("Hero Get Best Quote")}
+                  onClick={() => handleOpenEnquiry("Hero Booking Form")}
                   className="w-full rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white font-bold py-3 px-4 text-sm sm:text-base flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] cursor-pointer min-h-[48px]"
                 >
                   <MessageSquareText className="w-4 h-4 text-white" />
-                  <span>Get Best Quote</span>
+                  <span>Booking Form</span>
                 </button>
 
                 {/* Button 2: "Inquire on WhatsApp" */}
@@ -961,8 +977,8 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
           {/* ====================================================================
               TRIP SUMMARY STATS BAR
           ==================================================================== */}
-          <div className="bg-white rounded-2xl border border-[#DCEAF3] p-3.5 sm:p-4 shadow-2xs mb-8">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3.5 sm:p-4 shadow-xs mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center divide-y sm:divide-y-0 sm:divide-x divide-[#E5EAF1]">
               <div className="pt-2 sm:pt-0 sm:px-2 flex flex-col items-center justify-center">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Duration</span>
                 <span className="text-xs sm:text-sm font-extrabold text-[#082B50] mt-0.5">
@@ -1021,9 +1037,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               ================================================================ */}
               <section
                 id="overview"
-                className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24"
+                className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24"
               >
-                <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 text-center sm:text-left">
+                <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 text-center sm:text-left">
                   <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50]">
                     Package Overview
                   </h2>
@@ -1045,14 +1061,14 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
 
                 {/* Route Sequence Visualizer */}
                 {routeStops.length > 1 && (
-                  <div className="mt-5 pt-4 border-t border-slate-100 text-center sm:text-left">
+                  <div className="mt-5 pt-4 border-t border-[#E5EAF1] text-center sm:text-left">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#082B50] block mb-2">
                       Journey Route:
                     </span>
                     <div className="flex items-center justify-center sm:justify-start flex-wrap gap-1.5 sm:gap-2 text-xs font-semibold text-[#082B50]">
                       {routeStops.map((stop, sIdx) => (
                         <React.Fragment key={sIdx}>
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F5F8FC] border border-[#DCEAF3]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F5F8FC] border border-[#E5EAF1]">
                             <MapPin className="w-3 h-3 text-[#F15A24]" />
                             <span>{stop}</span>
                           </span>
@@ -1064,6 +1080,18 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                     </div>
                   </div>
                 )}
+
+                {/* Target Travellers / Ideal For */}
+                {tour.target_customers && (
+                  <div className="mt-4 pt-3.5 border-t border-[#E5EAF1] flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#082B50] flex-shrink-0">
+                      Ideal Travellers:
+                    </span>
+                    <span className="text-xs text-slate-700 bg-amber-50/80 text-amber-900 border border-amber-200/60 px-3 py-1 rounded-full font-medium">
+                      {tour.target_customers}
+                    </span>
+                  </div>
+                )}
               </section>
 
               {/* ================================================================
@@ -1072,9 +1100,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               {Array.isArray(tour.highlights) && tour.highlights.length > 0 && (
                 <section
                   id="highlights"
-                  className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24"
+                  className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24"
                 >
-                  <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
+                  <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
                     <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                       <Sparkles className="w-5 h-5 text-[#F15A24]" />
                       <span>Tour Highlights</span>
@@ -1085,7 +1113,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                     {tour.highlights.map((highlight, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 bg-[#EAF6FC]/50 hover:bg-[#EAF6FC]/80 p-3.5 rounded-xl border border-[#DCEAF3] transition-colors"
+                        className="flex items-start gap-2.5 bg-[#EAF6FC]/50 hover:bg-[#EAF6FC]/80 p-3.5 rounded-xl border border-[#E5EAF1] hover:border-[#082B50]/30 transition-all"
                       >
                         <div className="w-5 h-5 rounded-full bg-[#082B50] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs">
                           <Check className="w-3 h-3 text-white stroke-[3]" />
@@ -1105,9 +1133,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               {accommodations.length > 0 && (
                 <section
                   id="stays"
-                  className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24"
+                  className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24"
                 >
-                  <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
+                  <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
                     <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                       <BedDouble className="w-5 h-5 text-[#F15A24]" />
                       <span>Where you’ll stay</span>
@@ -1122,7 +1150,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                     {accommodations.map((acc, aIdx) => (
                       <div
                         key={aIdx}
-                        className="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-4 shadow-2xs hover:border-[#082B50]/30 transition-all flex flex-col justify-between"
+                        className="bg-white rounded-2xl border border-[#E5EAF1] p-3 sm:p-4 shadow-xs hover:border-[#082B50]/30 transition-all flex flex-col justify-between overflow-hidden"
                       >
                         <div>
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 mb-2">
@@ -1146,7 +1174,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                           )}
                         </div>
 
-                        <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-600">
+                        <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-[#E5EAF1] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-600">
                           <span className="inline-flex items-center gap-1 text-[#082B50] font-semibold text-[9px] sm:text-[11px] truncate">
                             <Utensils className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#F15A24] flex-shrink-0" />
                             <span className="truncate">{acc.meals ? `Meals: ${acc.meals}` : "MAP Plan Included"}</span>
@@ -1167,9 +1195,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               {Array.isArray(tour.itinerary) && tour.itinerary.length > 0 && (
                 <section
                   id="itinerary"
-                  className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24"
+                  className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24"
                 >
-                  <div className="flex flex-col sm:flex-row items-center sm:justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-slate-100 text-center sm:text-left">
+                  <div className="flex flex-col sm:flex-row items-center sm:justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-[#E5EAF1] text-center sm:text-left">
                     <div>
                       <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                         <Clock className="w-5 h-5 text-[#F15A24]" />
@@ -1190,7 +1218,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   </div>
 
                   {/* Horizontal Scrollable Day-Pill Selector (Active Day Changes Dynamically on Scroll) */}
-                  <div className="sticky top-14 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-2.5 bg-white/95 backdrop-blur-md border-y border-slate-100 mb-6 shadow-2xs">
+                  <div className="sticky top-14 z-20 -mx-5 sm:-mx-7 px-5 sm:px-7 py-2.5 bg-white/95 backdrop-blur-md border-y border-[#E5EAF1] mb-6 shadow-xs">
                     <div
                       ref={dayPillsContainerRef}
                       className="flex gap-2 overflow-x-auto scrollbar-none py-1 scroll-smooth"
@@ -1207,7 +1235,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                             onClick={() => scrollToDay(dIdx)}
                             className={`shrink-0 rounded-full border px-4 sm:px-5 py-1.5 text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${isCurrent
                               ? "border-[#082B50] bg-[#082B50] text-white shadow-xs scale-[1.02]"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-[#082B50]/40 hover:text-[#082B50]"
+                              : "border-[#E5EAF1] bg-white text-slate-700 hover:border-[#082B50]/40 hover:text-[#082B50]"
                               }`}
                           >
                             Day {dayNum}
@@ -1227,7 +1255,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                         <li
                           key={idx}
                           id={`day-${dayNumber}`}
-                          className="border border-slate-200 rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-200 bg-white shadow-2xs hover:border-slate-300 scroll-mt-36"
+                          className="border border-[#E5EAF1] rounded-2xl overflow-hidden transition-all duration-200 bg-white shadow-xs hover:border-[#082B50]/30 scroll-mt-36"
                         >
                           <button
                             type="button"
@@ -1264,11 +1292,11 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                           </button>
 
                           {isOpen && (
-                            <div className="p-4 sm:p-6 pt-0 border-t border-slate-100 bg-[#F5F8FC]/30 space-y-4">
+                            <div className="p-4 sm:p-6 pt-0 border-t border-[#E5EAF1] bg-[#F5F8FC]/30 space-y-4">
                               {dayItem.image && (
                                 <div
                                   onClick={() => handleOpenLightbox(0)}
-                                  className="relative aspect-[16/9] max-h-[300px] w-full rounded-xl overflow-hidden cursor-pointer group mt-4 border border-slate-200"
+                                  className="relative aspect-[16/9] max-h-[300px] w-full rounded-xl overflow-hidden cursor-pointer group mt-4 border border-[#E5EAF1]"
                                 >
                                   <Image
                                     src={dayItem.image}
@@ -1289,16 +1317,16 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                                 {dayItem.description}
                               </div>
 
-                              <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E5EAF1]">
                                 {dayItem.meals && (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#EAF6FC] text-[#082B50] border border-[#DCEAF3] px-3 py-1.5 rounded-lg">
+                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#EAF6FC] text-[#082B50] border border-[#E5EAF1] px-3 py-1.5 rounded-lg">
                                     <Utensils className="w-3.5 h-3.5 text-[#F15A24]" />
                                     <span>Meals: {dayItem.meals}</span>
                                   </span>
                                 )}
 
                                 {dayItem.accommodation && (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#EAF6FC] text-[#082B50] border border-[#DCEAF3] px-3 py-1.5 rounded-lg">
+                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#EAF6FC] text-[#082B50] border border-[#E5EAF1] px-3 py-1.5 rounded-lg">
                                     <BedDouble className="w-3.5 h-3.5 text-[#082B50]" />
                                     <span>Stay: {dayItem.accommodation}</span>
                                   </span>
@@ -1326,9 +1354,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               <section id="inclusions" className="scroll-mt-24 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                   {/* What's Included */}
-                  <div className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                  <div className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-6 shadow-xs flex flex-col justify-between hover:border-[#082B50]/20 transition-all">
                     <div>
-                      <div className="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2.5 mb-4 pb-3 border-b border-slate-100 text-center sm:text-left">
+                      <div className="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2.5 mb-4 pb-3 border-b border-[#E5EAF1] text-center sm:text-left">
                         <div className="w-8 h-8 rounded-xl bg-[#EAF6FC] text-[#082B50] flex items-center justify-center shadow-2xs">
                           <Check className="w-4 h-4 text-[#082B50] stroke-[3]" />
                         </div>
@@ -1360,9 +1388,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   </div>
 
                   {/* What's Not Included */}
-                  <div className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                  <div className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-6 shadow-xs flex flex-col justify-between hover:border-[#082B50]/20 transition-all">
                     <div>
-                      <div className="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2.5 mb-4 pb-3 border-b border-slate-100 text-center sm:text-left">
+                      <div className="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2.5 mb-4 pb-3 border-b border-[#E5EAF1] text-center sm:text-left">
                         <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shadow-2xs">
                           <X className="w-4 h-4 text-rose-600 stroke-[3]" />
                         </div>
@@ -1401,9 +1429,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               {Array.isArray(tour.faqs) && tour.faqs.length > 0 && (
                 <section
                   id="faqs"
-                  className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24"
+                  className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24"
                 >
-                  <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
+                  <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
                     <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                       <HelpCircle className="w-5 h-5 text-[#F15A24]" />
                       <span>{tour.name} — FAQs</span>
@@ -1419,7 +1447,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                       return (
                         <div
                           key={idx}
-                          className="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 bg-white shadow-2xs hover:border-[#082B50]/30"
+                          className="border border-[#E5EAF1] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-200 bg-white shadow-xs hover:border-[#082B50]/30"
                         >
                           <button
                             type="button"
@@ -1439,7 +1467,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                           </button>
 
                           {isOpen && (
-                            <div className="p-4 pt-0 border-t border-slate-100 bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                            <div className="p-4 pt-0 border-t border-[#E5EAF1] bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                               <p className="mt-2.5">{faq.answer}</p>
                             </div>
                           )}
@@ -1454,8 +1482,8 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
             {/* ---------------- RIGHT SIDEBAR COLUMN (1/3) ---------------- */}
             <div className="lg:col-span-1 space-y-5 sticky top-20">
               {/* Box 1: Package Specifications */}
-              <div id="details" className="rounded-2xl border border-[#DCEAF3] bg-white p-5 shadow-xs space-y-3.5 scroll-mt-24">
-                <h3 className="font-display font-bold text-base text-[#082B50] pb-2 border-b border-slate-100 flex items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
+              <div id="details" className="rounded-2xl border border-[#E5EAF1] bg-white p-5 shadow-xs space-y-3.5 scroll-mt-24">
+                <h3 className="font-display font-bold text-base text-[#082B50] pb-2 border-b border-[#E5EAF1] flex items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
                   <Info className="w-4 h-4 text-[#F15A24]" />
                   <span>Package Details</span>
                 </h3>
@@ -1517,7 +1545,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               </div>
 
               {/* Box 2: Trust & Assurance Guarantees */}
-              <div className="rounded-2xl border border-[#DCEAF3] bg-white p-5 space-y-3 text-xs text-slate-600 shadow-2xs">
+              <div className="rounded-2xl border border-[#E5EAF1] bg-white p-5 space-y-3 text-xs text-slate-600 shadow-xs">
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-[#082B50] flex-shrink-0" />
                   <span className="font-semibold text-[#082B50]">100% Handcrafted Itineraries</span>
@@ -1546,9 +1574,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
             {/* Travel Advisory & Essential Information (FAQ-Style Accordion) */}
             <section
               id="advisory"
-              className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24 space-y-4"
+              className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24 space-y-4"
             >
-              <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
+              <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
                 <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                   <AlertCircle className="w-5 h-5 text-[#F15A24]" />
                   <span>Travel Advisory & Essential Information</span>
@@ -1565,7 +1593,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   return (
                     <div
                       key={item.id}
-                      className="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 bg-white shadow-2xs hover:border-[#082B50]/30"
+                      className="border border-[#E5EAF1] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-200 bg-white shadow-xs hover:border-[#082B50]/30"
                     >
                       <button
                         type="button"
@@ -1585,7 +1613,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                       </button>
 
                       {isOpen && (
-                        <div className="p-4 pt-0 border-t border-slate-100 bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                        <div className="p-4 pt-0 border-t border-[#E5EAF1] bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                           <p className="mt-2.5">{item.content}</p>
                         </div>
                       )}
@@ -1598,9 +1626,9 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
             {/* Policies, Cancellation & Terms (FAQ-Style Accordion) */}
             <section
               id="policies"
-              className="bg-white rounded-2xl border border-[#DCEAF3] p-5 sm:p-7 shadow-xs scroll-mt-24 space-y-4"
+              className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-7 shadow-xs scroll-mt-24 space-y-4"
             >
-              <div className="border-b border-slate-100 pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
+              <div className="border-b border-[#E5EAF1] pb-3 sm:pb-4 mb-4 sm:mb-5 text-center sm:text-left">
                 <h2 className="font-display font-bold text-lg sm:text-xl text-[#082B50] flex items-center justify-center sm:justify-start gap-2">
                   <FileText className="w-5 h-5 text-[#F15A24]" />
                   <span>Policies, Cancellation & Terms</span>
@@ -1617,7 +1645,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                   return (
                     <div
                       key={policy.id}
-                      className="border border-slate-200 rounded-xl overflow-hidden transition-all duration-200 bg-white shadow-2xs hover:border-[#082B50]/30"
+                      className="border border-[#E5EAF1] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-200 bg-white shadow-xs hover:border-[#082B50]/30"
                     >
                       <button
                         type="button"
@@ -1637,7 +1665,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                       </button>
 
                       {isOpen && (
-                        <div className="p-4 pt-0 border-t border-slate-100 bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                        <div className="p-4 pt-0 border-t border-[#E5EAF1] bg-[#F5F8FC]/50 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                           <p className="mt-2.5">{policy.content}</p>
                         </div>
                       )}
@@ -1652,7 +1680,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
               4. RELATED TOUR PACKAGES ("Similar Holidays")
           ==================================================================== */}
           {relatedTours && relatedTours.length > 0 && (
-            <section className="mt-16 pt-12 border-t border-slate-200">
+            <section className="mt-16 pt-12 border-t border-[#E5EAF1]">
               <div className="flex flex-col sm:flex-row items-center sm:justify-between mb-8 gap-4 text-center sm:text-left">
                 <div>
                   <span className="text-xs font-bold text-[#F15A24] uppercase tracking-wider block">
@@ -1672,54 +1700,86 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {relatedTours.map((relTour) => (
-                  <article
-                    key={relTour.id}
-                    className="bg-white rounded-2xl border border-[#E5EAF1] shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden group"
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                      {relTour.cover_image ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={relTour.cover_image}
-                          alt={relTour.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                          <Compass className="w-8 h-8 text-[#082B50]" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                {relatedTours.map((relTour) => {
+                  const hasPrice = typeof relTour.price === "number" && relTour.price > 0;
+                  const displayPrice = relTour.discounted_price || relTour.price || 0;
+                  const dest = relTour.destination?.name || relTour.state || "Incredible India";
+
+                  return (
+                    <article
+                      key={relTour.id}
+                      className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full"
+                    >
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 flex-shrink-0 rounded-t-2xl">
+                        {relTour.cover_image ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={relTour.cover_image}
+                            alt={relTour.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                            <Compass className="w-8 h-8 text-[#082B50]" />
+                          </div>
+                        )}
+
+                        {/* Badges Over Image */}
+                        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#082B50]/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs">
+                          <Clock className="w-3 h-3 text-[#F15A24]" />
+                          <span>{relTour.days}D / {relTour.nights}N</span>
                         </div>
-                      )}
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                      <h3 className="font-extrabold text-[#082B50] text-sm sm:text-base group-hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug min-h-[44px]">
-                        {relTour.name}
-                      </h3>
-
-                      <div className="mt-2 pt-3 border-t border-[#E5EAF1] flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-xs text-slate-500 font-semibold block">
-                            {relTour.days}D / {relTour.nights}N
-                          </span>
-                          <span className="text-xs font-black text-[#082B50]">
-                            {formatCurrency(relTour.discounted_price || relTour.price)}
-                          </span>
+                        <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#082B50] text-[10px] sm:text-[11px] font-bold tracking-wide flex items-center gap-1 shadow-xs border border-white/60">
+                          <MapPin className="w-3 h-3 text-[#F15A24] shrink-0" />
+                          <span className="truncate max-w-[120px]">{dest}</span>
                         </div>
-
-                        <Link
-                          href={`/tours/${relTour.slug}`}
-                          className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-lg bg-[#082B50] hover:bg-[#F15A24] text-white text-xs font-bold transition-all shadow-xs group/btn cursor-pointer"
-                        >
-                          <span>View Details</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-white group-hover/btn:translate-x-0.5 transition-transform" />
-                        </Link>
                       </div>
-                    </div>
-                  </article>
-                ))}
+
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                          <h3 className="font-extrabold text-[#082B50] text-sm sm:text-base group-hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug min-h-[44px]">
+                            {relTour.name}
+                          </h3>
+                          <p className="text-xs text-slate-500 line-clamp-1 mt-1 font-medium flex items-center gap-1">
+                            <Compass className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{relTour.route || relTour.short_description || `${relTour.days} Days Tour`}</span>
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#E5EAF1] space-y-2.5">
+                          <div className="flex items-baseline justify-between">
+                            {hasPrice ? (
+                              <div>
+                                <span className="text-[10px] text-slate-400 font-medium block">Starting from</span>
+                                <div className="flex items-baseline gap-1">
+                                  <span className="text-sm sm:text-base font-black text-[#082B50]">
+                                    {formatCurrency(displayPrice)}
+                                  </span>
+                                  <span className="text-[10px] sm:text-xs text-slate-500 font-medium">/ person</span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="text-xs font-semibold text-[#082B50]">
+                                <span>Customized Itinerary</span>
+                                <span className="block text-[10px] text-emerald-600 font-medium">Best Price Guaranteed</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <Link
+                            href={`/tours/${relTour.slug}`}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98]"
+                          >
+                            <span>View Details</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -1727,7 +1787,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
           {/* ====================================================================
               5. BOTTOM INVITATION BANNER
           ==================================================================== */}
-          <section className="mt-16 bg-gradient-to-r from-[#082B50] via-[#123F68] to-[#082B50] rounded-3xl p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-xl">
+          <section className="mt-16 bg-gradient-to-r from-[#082B50] via-[#123F68] to-[#082B50] rounded-2xl sm:rounded-3xl border border-[#082B50]/30 p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-xl">
             <div className="relative z-10 max-w-2xl mx-auto">
               <span className="inline-block bg-[#F15A24] text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                 Handcrafted Holiday Experience
@@ -1751,6 +1811,12 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
             </div>
           </section>
         </div>
+
+        {/* Supporting Destination Travel Guides (Topical Silo Internal Links) */}
+        <RelatedArticles
+          heading={`Helpful ${destinationName} Travel Guides & Planning Tips`}
+          articles={getRelatedGuidesForDestination(destinationName)}
+        />
       </main>
 
       {/* Footer */}
@@ -1760,7 +1826,7 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
       <FloatingContact />
 
       {/* Mobile Sticky Bottom Action Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5EAF1] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
         <div>
           <span className="text-[10px] text-slate-400 uppercase font-bold block leading-tight">
             {originalPriceNum > 0 ? "Starting Price" : "Pricing"}

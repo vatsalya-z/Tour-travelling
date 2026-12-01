@@ -21,8 +21,11 @@ import {
   Phone,
 } from "lucide-react";
 import { FaWhatsapp, FaPhone } from "react-icons/fa6";
-import AuthModal from "./AuthModal";
+import dynamic from "next/dynamic";
 import { useAuth } from "@/features/auth/AuthContext";
+import { usePackageNavLinks } from "@/lib/package-nav";
+
+const AuthModal = dynamic(() => import("./AuthModal"), { ssr: false });
 
 export default function Header() {
   const pathname = usePathname();
@@ -77,18 +80,7 @@ export default function Header() {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  const packageLinks = [
-    { name: "All Tour Packages", href: "/packages" },
-    { name: "Odisha Tour Packages", href: "/packages?search=odisha" },
-    { name: "Kashmir Tour Packages", href: "/packages?search=kashmir" },
-    { name: "Himachal Tour Packages", href: "/packages?search=himachal" },
-    { name: "Kerala Tour Packages", href: "/packages?search=kerala" },
-    { name: "Rajasthan Tour Packages", href: "/packages?search=rajasthan" },
-    { name: "Goa Tour Packages", href: "/packages?search=goa" },
-    { name: "Golden Triangle Tours", href: "/packages?search=golden" },
-    { name: "Uttarakhand Hill Stations", href: "/packages?search=uttarakhand" },
-    { name: "North East Holidays", href: "/packages?search=north" },
-  ];
+  const packageLinks = usePackageNavLinks();
 
   const destinationLinks = [
     { name: "Jammu & Kashmir", href: "/#destinations" },

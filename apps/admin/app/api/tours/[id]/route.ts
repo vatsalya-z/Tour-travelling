@@ -591,6 +591,8 @@ export async function PUT(request: Request, context: RouteContext) {
       "meta_title",
       "meta_description",
       "meta_keywords",
+      "route",
+      "target_customers",
     ] as const;
 
     for (const field of directStringFields) {
@@ -600,17 +602,40 @@ export async function PUT(request: Request, context: RouteContext) {
       }
     }
 
+    if (body.launch_priority !== undefined) {
+      updatePayload.launch_priority =
+        body.launch_priority === null || body.launch_priority === ""
+          ? null
+          : parseInt(String(body.launch_priority), 10) || null;
+    }
+
     if (body.featured !== undefined) {
       updatePayload.featured = Boolean(body.featured);
     }
 
     // 6. Execute update on public.tours
-    const { data: updatedTour, error: updateError } = await client
+    let updateResult = await client
       .from("tours")
       .update(updatePayload)
       .eq("id", tourId)
       .select("*, destination:destinations(id, name, slug, state)")
       .single();
+
+    // Graceful fallback if migration 008 columns are not yet in remote DB schema
+    if (updateResult.error && (updateResult.error.message.includes("column") || updateResult.error.message.includes("schema cache"))) {
+      const fallbackPayload = { ...updatePayload };
+      delete (fallbackPayload as any).route;
+      delete (fallbackPayload as any).target_customers;
+      delete (fallbackPayload as any).launch_priority;
+      updateResult = await client
+        .from("tours")
+        .update(fallbackPayload)
+        .eq("id", tourId)
+        .select("*, destination:destinations(id, name, slug, state)")
+        .single();
+    }
+
+    const { data: updatedTour, error: updateError } = updateResult;
 
     if (updateError) {
       const isUniqueViolation = updateError.code === "23505";

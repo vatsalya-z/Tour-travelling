@@ -14,9 +14,9 @@ export const DEFAULT_TOURS: Tour[] = [
       slug: "jammu-and-kashmir",
       state: "Jammu & Kashmir",
       description: "Paradise on Earth with scenic Dal Lake, Gulmarg snow meadows, Sonamarg glaciers and Pahalgam valleys.",
-      cover_image: "/images/packages/kashmir-4n5d-cover.webp",
+      cover_image: "/images/packages/kashmir-luxury-cover.jpg",
       gallery_images: [
-        "/images/packages/kashmir-dal-lake-winter.webp",
+        "/images/packages/kashmir-luxury-cover.jpg",
         "/images/packages/kashmir-gulmarg-gondola-snow.webp",
         "/images/packages/kashmir-sonamarg-glacier-winter.webp",
         "/images/packages/kashmir-pahalgam-valley-winter.webp",
@@ -28,9 +28,9 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Jammu & Kashmir",
     category: "Himalayan Escapes",
     tour_type: "Private Tour",
-    cover_image: "/images/packages/kashmir-4n5d-cover.webp",
+    cover_image: "/images/packages/kashmir-luxury-cover.jpg",
     gallery_images: [
-      "/images/packages/kashmir-dal-lake-winter.webp",
+      "/images/packages/kashmir-luxury-cover.jpg",
       "/images/packages/kashmir-gulmarg-gondola-snow.webp",
       "/images/packages/kashmir-sonamarg-glacier-winter.webp",
       "/images/packages/kashmir-pahalgam-valley-winter.webp",
@@ -978,6 +978,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "8259a253-d43d-433e-80f2-392ea6583426",
     name: "Odisha Golden Triangle & Heritage Experience",
     slug: "odisha-golden-triangle-tour",
+    route: "Bhubaneswar → Puri → Konark → Bhubaneswar",
+    target_customers: "First-time visitors, cultural tourists, families",
+    launch_priority: 1,
     short_description: "Temples, Pattachitra, appliqué and the Puri–Konark coast in 5 days.",
     description: "A first-time-friendly journey through Odisha's heritage: ancient temple architecture, Konark, Pattachitra painting demonstrations, Pipili appliqué handicrafts, Odissi dance, traditional cuisine and Puri beach with local cultural experiences. Route: Bhubaneswar → Dhauli → Pipili → Raghurajpur → Puri → Konark.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -988,6 +991,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Cultural",
@@ -1059,6 +1111,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "ae83641e-8b99-49cc-9395-557de59f038f",
     name: "Odisha Art, Craft & Artisan Village Tour",
     slug: "odisha-art-craft-tour",
+    route: "Bhubaneswar → Dhauli → Pipili → Raghurajpur → Puri → Bhubaneswar",
+    target_customers: "Craft lovers, cultural enthusiasts, photographers",
+    launch_priority: 2,
     short_description: "Meet artisans, join hands-on craft workshops and shop directly from craft communities.",
     description: "Designed for art lovers, photographers, designers, collectors and creative travellers. Join a Pattachitra painting workshop and palm-leaf engraving, see Pipili appliqué, Cuttack silver filigree (Tarakasi) and Dokra metal craft, and meet artisans. Route: Bhubaneswar → Pipili → Raghurajpur → Puri → Cuttack → Dhenkanal.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -1069,6 +1124,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Art & Craft",
@@ -1141,6 +1245,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "6553eb85-d29e-4564-b4ce-65bbf0bdd2c0",
     name: "Odisha Handloom, Textile & Weaving Heritage Tour",
     slug: "odisha-textile-tour",
+    route: "Bhubaneswar → Nuapatna → Sambalpur → Bargarh → Barpali → Bhubaneswar",
+    target_customers: "Textile buyers, designers, research-oriented travellers",
+    launch_priority: 3,
     short_description: "Ikat, Sambalpuri and silk weaving with master weavers.",
     description: "For fashion designers, textile students, researchers and international shoppers. Explore Ikat tie-and-dye weaving, Sambalpuri textile traditions and silk and cotton weaving, meet master weavers, learn textile motifs and shop authentic handwoven textiles. Route: Bhubaneswar → Raghurajpur → Puri → Cuttack → Nuapatna → Maniabandha → Sambalpur → Bargarh.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -1151,6 +1258,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Textile & Handloom",
@@ -1224,6 +1380,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "fa747435-ef0d-4f43-aea8-9bf89df2a3b8",
     name: "Odisha Tribal Culture, Village & Nature Tour",
     slug: "odisha-tribal-tour",
+    route: "Bhubaneswar → Rayagada → Jeypore → Onukudelli → Kundli → Koraput → Bhubaneswar",
+    target_customers: "Anthropology enthusiasts, photographers, mature international travellers",
+    launch_priority: 4,
     short_description: "Tribal art, markets and Eastern Ghats landscapes – responsible cultural travel.",
     description: "A specialist responsible-tourism journey for anthropologists, photographers, researchers and cultural travellers: tribal art and handicrafts, weekly tribal markets (where operating days permit), Kotpad textile traditions, traditional food, village experiences, Eastern Ghats landscapes and respectful cultural interactions. Route: Bhubaneswar → Rayagada → Chatikona → Koraput → Deomali → Jeypore.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -1234,6 +1393,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Tribal & Nature",
@@ -1308,6 +1516,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "fabbbe94-8ee4-4d33-87a2-f6153cb12d95",
     name: "Odisha Wildlife, Wetland & Coastal Nature Tour",
     slug: "odisha-wildlife-tour",
+    route: "Bhubaneswar → Bhitarkanika → Mangalajodi → Chilika → Bhubaneswar",
+    target_customers: "Birdwatchers, nature lovers, photographers, wildlife enthusiasts",
+    launch_priority: 5,
     short_description: "Birds at Mangalajodi, Chilika dolphins and Bhitarkanika mangroves.",
     description: "For wildlife enthusiasts, birdwatchers, nature photographers and eco-tourists: birdwatching at Mangalajodi, Chilika Lake boat excursion, dolphin watching at Satapada (subject to sightings), mangrove boat safari at Bhitarkanika, nature photography and coastal village experiences. Route: Bhubaneswar → Mangalajodi → Chilika → Konark → Bhitarkanika.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -1318,6 +1529,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Wildlife & Nature",
@@ -1389,6 +1649,9 @@ export const DEFAULT_TOURS: Tour[] = [
     id: "34e2ab8b-92a0-4ffa-accd-c7d3ec6864c8",
     name: "Grand Odisha – Complete Culture, Art, Heritage & Nature Tour",
     slug: "complete-odisha-tour",
+    route: "Bhubaneswar → Konark → Puri → Chilika → Rayagada → Jeypore → Sambalpur → Bhitarkanika → Bhubaneswar",
+    target_customers: "In-depth cultural travellers, long-stay international tourists",
+    launch_priority: 6,
     short_description: "14-day premium journey across Odisha's temples, crafts, handlooms and wild coast.",
     description: "A premium long-stay journey for European travellers, cultural groups, art enthusiasts and private travellers: ancient temples, Pattachitra, appliqué, silver filigree and Dokra craft, Ikat and handloom experiences, artisan workshops, cultural performances, Chilika and Bhitarkanika nature, traditional Odia cuisine and village hospitality. Route: Bhubaneswar → Dhauli → Pipili → Raghurajpur → Puri → Konark → Cuttack → Nuapatna → Dhenkanal → Chilika → Bhitarkanika.",
     destination_id: "8b39ed61-8e77-4451-a236-e71616d7a325",
@@ -1399,6 +1662,55 @@ export const DEFAULT_TOURS: Tour[] = [
       state: "Odisha",
       description: "Discover the Soul of Odisha – Explore Ancient Temples, Artisan Villages, Traditional Handlooms, Tribal Culture and Natural Wonders.",
       status: "published",
+      attractions: [
+      {
+              "name": "Bhubaneswar",
+              "description": "Ancient temples (Lingaraj, Mukteshwar, Rajarani), Udayagiri & Khandagiri caves, state museum"
+      },
+      {
+              "name": "Puri",
+              "description": "Jagannath Temple heritage (outer viewing for non-Hindus), golden beach, craft emporia, spiritual atmosphere"
+      },
+      {
+              "name": "Konark",
+              "description": "UNESCO World Heritage Sun Temple, Chandrabhaga beach, stone carving workshops"
+      },
+      {
+              "name": "Raghurajpur",
+              "description": "Heritage crafts village, Pattachitra scroll painting, palm leaf engraving, Gotipua dance heritage"
+      },
+      {
+              "name": "Pipili",
+              "description": "Traditional appliqué craft village, artisan workshops, colourful market street"
+      },
+      {
+              "name": "Nuapatna & Maniabandha",
+              "description": "Traditional silk and cotton weaving, Khandua pata, Buddhist weaving community heritage"
+      },
+      {
+              "name": "Sambalpur & Bargarh",
+              "description": "Sambalpuri Ikat handloom traditions, weaver interactions, Sambalpuri folk culture"
+      },
+      {
+              "name": "Koraput & Rayagada",
+              "description": "Tribal heritage, scenic Eastern Ghats, weekly ethnic markets (subject to market days)"
+      },
+      {
+              "name": "Chilika Lake (Satapada & Barkul)",
+              "description": "Asia's largest brackish water lagoon, Irrawaddy dolphin spotting (subject to sightings), boating"
+      },
+      {
+              "name": "Mangalajodi",
+              "description": "Community-managed wetland bird sanctuary, prime winter migratory birdwatching (seasonal: Nov-Feb)"
+      },
+      {
+              "name": "Bhitarkanika National Park",
+              "description": "Mangrove eco-system, saltwater crocodiles, boat safaris, bird nesting sites (seasonal)"
+      }
+],
+      best_time_to_visit: "October to March (Winter months are best for weather, wildlife, migratory birds at Mangalajodi/Chilika, and festivals)",
+      meta_title: "Odisha Tour Packages | Heritage, Temples, Handlooms & Wildlife Tours",
+      meta_description: "Handcrafted Odisha tour packages from Bhubaneswar covering the Golden Triangle, Raghurajpur artisan crafts, Sambalpuri handlooms, tribal markets, Chilika Lake and Bhitarkanika mangroves.",
     },
     state: "Odisha",
     category: "Premium Cultural",
@@ -1476,5 +1788,94 @@ export const DEFAULT_TOURS: Tour[] = [
     status: "published",
     created_at: "2026-11-25T00:00:00Z",
     updated_at: "2026-11-25T00:00:00Z",
+  },
+  {
+    id: "07777777-7777-4777-8777-777777777777",
+    destination_id: "04444444-4444-4444-8444-444444444444",
+    destination: {
+      id: "04444444-4444-4444-8444-444444444444",
+      name: "Rajasthan",
+      slug: "rajasthan",
+      state: "Rajasthan",
+      description: "Land of Kings renowned for monumental hill forts, royal palaces, Thar desert dunes, and vibrant folk heritage.",
+      cover_image: "/images/packages/packages-hero-rajasthan.webp",
+      gallery_images: [
+        "/images/packages/packages-hero-rajasthan.webp",
+        "/images/packages/rajasthan.jpg",
+      ],
+      status: "published",
+      created_at: "2026-11-01T00:00:00Z",
+      updated_at: "2026-11-01T00:00:00Z",
+    },
+    name: "Royal Rajasthan Heritage & Forts Explorer: Jaipur, Jodhpur & Udaipur",
+    slug: "rajasthan-royal-heritage-tour",
+    state: "Rajasthan",
+    category: "Heritage",
+    tour_type: "Customized Tour",
+    cover_image: "/images/packages/packages-hero-rajasthan.webp",
+    gallery_images: [
+      "/images/packages/packages-hero-rajasthan.webp",
+      "/images/packages/rajasthan.jpg",
+    ],
+    price: 26999,
+    discounted_price: 21999,
+    days: 6,
+    nights: 5,
+    min_travellers: 1,
+    max_travellers: 15,
+    available_seats: 20,
+    start_date: null,
+    end_date: null,
+    tour_availability: "Available Year Round (October to March is ideal)",
+    pickup_location: "Jaipur",
+    drop_location: "Udaipur",
+    short_description: "Explore Jaipur's Amber Fort & City Palace, Jodhpur's Mehrangarh Fort, Pushkar lake, and romantic boat rides on Lake Pichola in Udaipur.",
+    description: "Immerse yourself in royal India on this handcrafted 6-day journey through Rajasthan. Marvel at the grand Amber Fort and Hawa Mahal in the Pink City of Jaipur, visit sacred Pushkar Lake, conquer the mighty cliff-top Mehrangarh Fort in Jodhpur, and conclude with romantic boat cruises on Lake Pichola in the City of Lakes, Udaipur.",
+    route: "Jaipur → Pushkar → Jodhpur → Udaipur",
+    highlights: [
+      "Marvel at the majestic Amber Fort, Hawa Mahal and City Palace in Jaipur",
+      "Visit the sacred Brahma Temple and holy Ghats at Pushkar",
+      "Explore the colossal Mehrangarh Fort and Jaswant Thada in the Blue City of Jodhpur",
+      "Sunset boat cruise on Lake Pichola overlooking Udaipur's Lake Palace",
+      "Traditional Rajasthani dinner with vibrant folk dances and Kalbeliya music",
+    ],
+    itinerary: [
+      { day: 1, title: "Arrival in Jaipur | Welcome to the Pink City", description: "Arrive at Jaipur airport/railway station, meet our representative and transfer to your heritage hotel. Evening visit to Birla Temple and colorful local bazaars." },
+      { day: 2, title: "Jaipur Sightseeing | Amber Fort, Hawa Mahal & City Palace", description: "Ascend to the hilltop Amber Fort. Visit the astronomical wonder Jantar Mantar, the iconic Hawa Mahal (Palace of Winds), and the royal City Palace museum." },
+      { day: 3, title: "Jaipur to Jodhpur via Holy Pushkar Lake", description: "Drive towards Jodhpur with an en-route stop at Pushkar. Visit the sacred Brahma Temple and holy Pushkar Lake. Continue to Jodhpur and check in to your hotel." },
+      { day: 4, title: "Jodhpur Sightseeing | Mehrangarh Fort & Journey to Udaipur", description: "Explore the invincible Mehrangarh Fort rising 400 feet above the city, and Jaswant Thada white marble memorial. Proceed south to Udaipur, the City of Lakes." },
+      { day: 5, title: "Udaipur Sightseeing | City Palace & Lake Pichola Cruise", description: "Tour the grand City Palace complex, Saheliyon-ki-Bari gardens, and Jagdish Temple. In the late afternoon, enjoy a picturesque sunset boat ride on Lake Pichola." },
+      { day: 6, title: "Departure from Udaipur with Royal Memories", description: "After breakfast, transfer to Udaipur Airport or Railway Station for your onward journey with unforgettable memories of Royal Rajasthan." },
+    ],
+    inclusions: [
+      "5 nights accommodation in verified 3/4-star heritage & boutique hotels",
+      "Daily breakfast at hotel",
+      "Private AC transport for all transfers and sightseeing",
+      "Professional English/Hindi speaking tour guide at major monuments",
+      "Sunset boat cruise on Lake Pichola in Udaipur",
+      "Toll taxes, parking, driver allowances and state permits",
+    ],
+    exclusions: [
+      "Airfare or train fare to Jaipur / from Udaipur",
+      "Monument entry fees and camera charges",
+      "Personal expenses, laundry, telephone calls and tips",
+      "Any meals not specified in inclusions",
+    ],
+    cancellation_policy: "Free cancellation up to 14 days prior to travel. 50% refund between 7-14 days. Non-refundable within 7 days of departure.",
+    payment_terms: "30% advance deposit to secure your booking. Remaining balance 7 days prior to departure.",
+    terms: "Standard company terms apply. Itinerary can be customized to suit your arrival/departure schedules.",
+    important_notes: "Comfortable walking shoes are recommended for fort explorations. Dress modestly when visiting sacred temples in Pushkar.",
+    faqs: [
+      { question: "What is the best time to visit Rajasthan?", answer: "The ideal season is October through March when the desert weather is pleasant and sunny." },
+      { question: "Can we add Jaisalmer desert camping to this package?", answer: "Yes, this package is 100% customizable. We can easily extend it by 2 nights for Jaisalmer desert camp and camel safari." },
+      { question: "Are airport transfers included?", answer: "Yes, private transfers from Jaipur airport on arrival and to Udaipur airport on departure are fully included." },
+    ],
+    meta_title: "Royal Rajasthan Tour Package 6 Days 5 Nights | TourTripHolidays",
+    meta_description: "Book 6-day Royal Rajasthan tour package covering Jaipur, Pushkar, Jodhpur and Udaipur with heritage hotels and private transfers.",
+    meta_keywords: "Rajasthan Tour Package, Jaipur Jodhpur Udaipur Tour, Royal Rajasthan Holiday, Rajasthan Heritage Tour",
+    featured: true,
+    status: "published",
+    created_at: "2026-11-26T00:00:00Z",
+    updated_at: "2026-11-26T00:00:00Z",
   },
 ];

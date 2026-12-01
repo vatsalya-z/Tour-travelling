@@ -55,6 +55,9 @@ export interface Tour {
   meta_title: string | null;
   meta_description: string | null;
   meta_keywords: string | null;
+  route?: string | null;
+  target_customers?: string | null;
+  launch_priority?: number | null;
   status: TourStatus;
   featured?: boolean;
   created_by?: string | null;

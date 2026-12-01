@@ -38,7 +38,7 @@ export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps)
     <>
       <nav
         aria-label="Mobile Bottom Navigation Bar"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 select-none bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(8,43,80,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 select-none bg-white/95 backdrop-blur-md border-t border-[#E5EAF1] shadow-[0_-4px_20px_rgba(8,43,80,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
         <div className="flex items-center justify-around h-14 max-w-md mx-auto px-2 relative">
           {/* 1. HOME */}

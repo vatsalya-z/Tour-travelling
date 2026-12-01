@@ -133,9 +133,14 @@ export async function GET(request: Request) {
 
     if (client) {
       try {
+        const fullParam = searchParams.get("full") === "true";
+        const blogCols = fullParam
+          ? "*"
+          : "id, title, slug, excerpt, featured_image, category, author_name, published_at, read_time, image_alt, focus_keyword, seo_title, seo_description, status, created_at, updated_at";
+
         let query = client
           .from("blogs")
-          .select("*", { count: "exact" })
+          .select(blogCols as any, { count: "exact" })
           .eq("status", "PUBLISHED")
           .order("published_at", { ascending: false, nullsFirst: false })
           .range(offset, offset + limit - 1);

@@ -1,6 +1,13 @@
+import { cache } from "react";
 import { Tour } from "@/types/tour";
 import { DEFAULT_TOURS } from "./tour-default-data";
 import { getSupabaseApiClient } from "./supabase/api";
+
+/**
+ * Summary columns needed for tour cards & related tours
+ */
+const CARD_SELECT_COLUMNS =
+  "id, name, slug, state, category, tour_type, duration_days, duration_nights, days, nights, price, discounted_price, cover_image, status, destination_id, destination:destinations(id, name, slug, state)";
 
 /**
  * Normalizes a tour object from database or default data
@@ -19,53 +26,56 @@ function normalizeTour(raw: any): Tour {
 }
 
 /**
- * Fetch a single tour by unique slug.
+ * Fetch a single tour by unique slug (deduplicated per request using React.cache).
  * By default strictly enforces published status.
  * Set allowDraft = true for admin previews.
  */
-export async function getTourBySlug(slug: string, allowDraft: boolean = false): Promise<Tour | null> {
-  if (!slug || typeof slug !== "string") return null;
-  const cleanSlug = slug.trim().toLowerCase();
+export const getTourBySlug = cache(
+  async function getTourBySlug(slug: string, allowDraft: boolean = false): Promise<Tour | null> {
+    if (!slug || typeof slug !== "string") return null;
+    const cleanSlug = slug.trim().toLowerCase();
 
-  try {
-    const { client } = getSupabaseApiClient();
+    try {
+      const { client } = getSupabaseApiClient();
 
-    if (client) {
-      let query = client
-        .from("tours")
-        .select("*, destination:destinations(*)")
-        .eq("slug", cleanSlug);
+      if (client) {
+        let query = client
+          .from("tours")
+          .select("*, destination:destinations(*)")
+          .eq("slug", cleanSlug);
 
-      if (!allowDraft) {
-        query = query.eq("status", "published");
+        if (!allowDraft) {
+          query = query.eq("status", "published");
+        }
+
+        const { data, error } = await query.maybeSingle();
+
+        if (!error && data) {
+          return normalizeTour(data);
+        }
       }
-
-      const { data, error } = await query.maybeSingle();
-
-      if (!error && data) {
-        return normalizeTour(data);
-      }
+    } catch (err) {
+      console.warn("Could not fetch tour from Supabase, checking default data:", err);
     }
-  } catch (err) {
-    console.warn("Could not fetch tour from Supabase, checking default data:", err);
+
+    // Fallback to local default data (if Supabase is unreachable or unconfigured)
+    const fallback = DEFAULT_TOURS.find((t) => {
+      const matchSlug = t.slug.toLowerCase() === cleanSlug;
+      return allowDraft ? matchSlug : matchSlug && t.status === "published";
+    });
+
+    return fallback ? normalizeTour(fallback) : null;
   }
-
-  // Fallback to local default data (if Supabase is unreachable or unconfigured)
-  const fallback = DEFAULT_TOURS.find((t) => {
-    const matchSlug = t.slug.toLowerCase() === cleanSlug;
-    return allowDraft ? matchSlug : matchSlug && t.status === "published";
-  });
-
-  return fallback ? normalizeTour(fallback) : null;
-}
+);
 
 /**
  * Fetch related published tours for a given tour.
  * Prioritizes tours from the same destination (destination_id or state),
  * then fills with other published tours up to the requested limit.
  * Excludes the current tour itself.
+ * Uses selective columns for performance.
  */
-export async function getRelatedTours(currentTour: Tour, limit: number = 3): Promise<Tour[]> {
+export async function getRelatedTours(currentTour: Tour, limit: number = 4): Promise<Tour[]> {
   const currentId = currentTour.id;
   const destinationId = currentTour.destination_id;
   const state = currentTour.state;
@@ -77,7 +87,7 @@ export async function getRelatedTours(currentTour: Tour, limit: number = 3): Pro
       // 1. Fetch from same destination
       let query = client
         .from("tours")
-        .select("*, destination:destinations(id, name, slug, state)")
+        .select(CARD_SELECT_COLUMNS)
         .eq("status", "published")
         .neq("id", currentId)
         .limit(limit);
@@ -102,7 +112,7 @@ export async function getRelatedTours(currentTour: Tour, limit: number = 3): Pro
 
       const { data: otherTours } = await client
         .from("tours")
-        .select("*, destination:destinations(id, name, slug, state)")
+        .select(CARD_SELECT_COLUMNS)
         .eq("status", "published")
         .limit(limit * 2);
 

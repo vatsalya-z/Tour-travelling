@@ -5,117 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Compass, ArrowRight } from "lucide-react";
 import { Blog } from "@/types/blog";
-
-const DEFAULT_BLOGS: Blog[] = [
-  {
-    id: "b1111111-1111-4111-8111-111111111111",
-    title: "Exploring the Magical Dal Lake and Snow Valleys of Kashmir",
-    slug: "exploring-dal-lake-snow-valleys-kashmir",
-    excerpt: "Glide on shikaras across serene Dal Lake, surrounded by floating gardens and snow-capped Himalayan peaks.",
-    content: "Exploring the Magical Dal Lake and Snow Valleys of Kashmir",
-    featured_image: "/images/blogs/kashmir-dal-lake.webp",
-    category: "Himalayan Escapes",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Shikara on Dal Lake Srinagar with snow mountains background Kashmir",
-    status: "PUBLISHED",
-    published_at: "2026-11-01T10:00:00.000Z",
-    created_at: "2026-11-01T10:00:00.000Z",
-    updated_at: "2026-11-01T10:00:00.000Z",
-  },
-  {
-    id: "b2222222-2222-4222-8222-222222222222",
-    title: "Cruising the Emerald Backwaters and Coconut Lagoons of Kerala",
-    slug: "cruising-emerald-backwaters-kerala",
-    excerpt: "Experience tranquil luxury on traditional houseboats drifting along palms-fringed backwaters of Alleppey.",
-    content: "Cruising the Emerald Backwaters and Coconut Lagoons of Kerala",
-    featured_image: "/images/blogs/kerala-backwaters.webp",
-    category: "Beach & Coastal",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Traditional houseboat gliding through Alleppey backwaters Kerala",
-    status: "PUBLISHED",
-    published_at: "2026-11-03T10:00:00.000Z",
-    created_at: "2026-11-03T10:00:00.000Z",
-    updated_at: "2026-11-03T10:00:00.000Z",
-  },
-  {
-    id: "b3333333-3333-4333-8333-333333333333",
-    title: "Royal Heritage: Magnificent Forts, Palaces & Desert Nights of Rajasthan",
-    slug: "royal-heritage-forts-palaces-rajasthan",
-    excerpt: "Step back into imperial history with grand sandstone citadels, intricate jharokhas, and desert culture.",
-    content: "Royal Heritage: Magnificent Forts, Palaces & Desert Nights of Rajasthan",
-    featured_image: "/images/blogs/rajasthan-royal-forts.webp",
-    category: "Heritage & Culture",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Grand Rajasthan fortress illuminated at golden hour sunset",
-    status: "PUBLISHED",
-    published_at: "2026-11-05T10:00:00.000Z",
-    created_at: "2026-11-05T10:00:00.000Z",
-    updated_at: "2026-11-05T10:00:00.000Z",
-  },
-  {
-    id: "b4444444-4444-4444-8444-444444444444",
-    title: "Unwinding in Himachal: Pine Forests, Mountain Passes & Serene Vistas",
-    slug: "unwinding-in-himachal-pine-forests-passes",
-    excerpt: "Breathe crisp mountain air among alpine pines, winding scenic roads, and tranquil Himalayan settlements.",
-    content: "Unwinding in Himachal: Pine Forests, Mountain Passes & Serene Vistas",
-    featured_image: "/images/blogs/himachal-snow-valleys.webp",
-    category: "Himalayan Escapes",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Evergreen pine forests and snow Himalayan peaks Himachal Pradesh",
-    status: "PUBLISHED",
-    published_at: "2026-11-07T10:00:00.000Z",
-    created_at: "2026-11-07T10:00:00.000Z",
-    updated_at: "2026-11-07T10:00:00.000Z",
-  },
-  {
-    id: "b5555555-5555-4555-8555-555555555555",
-    title: "Coastal Charm: Sun-Kissed Beaches, Historic Chapels & Sunsets in Goa",
-    slug: "coastal-charm-beaches-sunsets-goa",
-    excerpt: "Golden Arabian Sea shorelines, warm tropical breezes, Portuguese architecture, and coastal hospitality.",
-    content: "Coastal Charm: Sun-Kissed Beaches, Historic Chapels & Sunsets in Goa",
-    featured_image: "/images/blogs/goa-coastal-sunsets.webp",
-    category: "Beach & Coastal",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Tropical Goa coastline with palm trees and sunset glow",
-    status: "PUBLISHED",
-    published_at: "2026-11-09T10:00:00.000Z",
-    created_at: "2026-11-09T10:00:00.000Z",
-    updated_at: "2026-11-09T10:00:00.000Z",
-  },
-  {
-    id: "b6666666-6666-4666-8666-666666666666",
-    title: "Spiritual Serenity: Timeless Ghats and Sacred Evening Aarti in Varanasi",
-    slug: "spiritual-serenity-timeless-ghats-varanasi",
-    excerpt: "Witness centuries of living spiritual heritage along ancient riverbanks illuminated by twilight diya lamps.",
-    content: "Spiritual Serenity: Timeless Ghats and Sacred Evening Aarti in Varanasi",
-    featured_image: "/images/blogs/varanasi-ganges-ghats.webp",
-    category: "Spiritual Journeys",
-    author_name: "TourTripHolidays Editorial",
-    seo_title: null,
-    seo_description: null,
-    focus_keyword: null,
-    image_alt: "Evening Ganga Aarti and floating diya lamps on Varanasi ghats",
-    status: "PUBLISHED",
-    published_at: "2026-11-11T10:00:00.000Z",
-    created_at: "2026-11-11T10:00:00.000Z",
-    updated_at: "2026-11-11T10:00:00.000Z",
-  },
-];
+import { DEFAULT_BLOGS } from "@/lib/blog-default-data";
 
 export default function BlogSection() {
   const [blogs, setBlogs] = useState<Blog[]>(DEFAULT_BLOGS);
@@ -128,7 +18,7 @@ export default function BlogSection() {
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setBlogs(json.data.slice(0, 6));
         }
-      } catch (e) {
+      } catch {
         // Keep DEFAULT_BLOGS on any error
       }
     }
@@ -152,42 +42,48 @@ export default function BlogSection() {
           </p>
         </div>
 
-        {/* 6 Blog Cards Grid: Only Image & Heading */}
+        {/* 6 Blog Cards Grid: Direct Internal Links to /blog/[slug] */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6 lg:gap-8">
           {blogs.map((blog) => (
             <article
               key={blog.id}
               className="bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-[#DCEAF3] shadow-xs hover:border-[#F15A24]/50 hover:shadow-md transition-all duration-300 flex flex-col group select-none h-full"
             >
-              {/* Realistic Photo */}
-              <div className="relative w-full aspect-[16/9] bg-slate-100 overflow-hidden">
-                {blog.featured_image && (
-                  <Image
-                    src={blog.featured_image}
-                    alt={blog.image_alt || blog.title}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover object-center w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  />
-                )}
-                {blog.category && (
-                  <div className="absolute top-2 left-2 sm:top-3 sm:left-3.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#082B50] text-[10px] sm:text-xs font-bold border border-slate-200/80 shadow-xs max-w-[85%] truncate">
-                    {blog.category}
-                  </div>
-                )}
-              </div>
+              <Link
+                href={`/blog/${blog.slug}`}
+                className="flex flex-col h-full"
+                aria-label={`Read travel guide: ${blog.title}`}
+              >
+                {/* Realistic Photo */}
+                <div className="relative w-full aspect-[16/9] bg-slate-100 overflow-hidden">
+                  {blog.featured_image && (
+                    <Image
+                      src={blog.featured_image}
+                      alt={blog.image_alt || blog.title}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
+                  {blog.category && (
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#082B50] text-[10px] sm:text-xs font-bold border border-slate-200/80 shadow-xs max-w-[85%] truncate">
+                      {blog.category}
+                    </div>
+                  )}
+                </div>
 
-              {/* ONLY HEADING */}
-              <div className="p-3 sm:p-5 md:p-6 flex-1 flex flex-col justify-center">
-                <h3 className="text-xs sm:text-base md:text-lg font-bold sm:font-extrabold text-[#082B50] group-hover:text-[#F15A24] transition-colors leading-snug line-clamp-3">
-                  {blog.title}
-                </h3>
-              </div>
+                {/* Heading */}
+                <div className="p-3 sm:p-5 md:p-6 flex-1 flex flex-col justify-center">
+                  <h3 className="text-xs sm:text-base md:text-lg font-bold sm:font-extrabold text-[#082B50] group-hover:text-[#F15A24] transition-colors leading-snug line-clamp-3">
+                    {blog.title}
+                  </h3>
+                </div>
+              </Link>
             </article>
           ))}
         </div>
 
-        {/* Explore All Blogs CTA - Centered Below Section for both mobile & desktop */}
+        {/* Explore All Blogs CTA */}
         <div className="mt-10 sm:mt-12 text-center">
           <Link
             href="/blog"
@@ -201,4 +97,3 @@ export default function BlogSection() {
     </section>
   );
 }
-

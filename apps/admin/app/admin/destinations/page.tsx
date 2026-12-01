@@ -106,7 +106,11 @@ export default function DestinationsAdminPage() {
     setDescription(dest.description || "");
     setCoverImage(dest.cover_image || "");
     setBestTimeToVisit(dest.best_time_to_visit || "");
-    setAttractions(dest.attractions || []);
+    setAttractions(
+      Array.isArray(dest.attractions)
+        ? dest.attractions.map((a) => (typeof a === "string" ? a : a.name || ""))
+        : []
+    );
     setStatus(dest.status);
     setMetaTitle(dest.meta_title || "");
     setMetaDescription(dest.meta_description || "");
@@ -342,7 +346,7 @@ export default function DestinationsAdminPage() {
                           key={i}
                           className="text-[10px] bg-[#F5F8FC] border border-[#E5EAF1] text-[#082B50] font-medium px-2 py-0.5 rounded"
                         >
-                          {a}
+                          {typeof a === "string" ? a : (a as any).name}
                         </span>
                       ))}
                       {dest.attractions.length > 3 && (

@@ -58,7 +58,7 @@ export default function Testimonials() {
                   <div className="relative w-13 h-13 rounded-full overflow-hidden border-2 border-[#F15A24] flex-shrink-0 shadow-xs">
                     <Image
                       src={t.avatar}
-                      alt={t.name}
+                      alt={`${t.name} from ${t.city} - TourTripHolidays traveler`}
                       fill
                       sizes="52px"
                       className="object-cover"
