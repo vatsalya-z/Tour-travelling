@@ -57,8 +57,7 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
               aria-label="Plan Your Trip Today"
               className="block w-full h-full rounded-full focus:outline-none focus:ring-4 focus:ring-orange-400/70 group relative overflow-hidden"
             >
-              <span className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/20 transition-colors duration-200" />
-              <span className="absolute inset-0 rounded-full ring-2 ring-white/0 group-hover:ring-white/80 transition-all duration-300 scale-95 group-hover:scale-100" />
+
             </Link>
           )}
         </div>
@@ -83,40 +82,37 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
           className="object-cover object-[center_30%] w-full h-full transform scale-[1.01]"
         />
 
-        {/* Subtle Top Gradient for upper badge contrast */}
-        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#082B50]/80 via-[#082B50]/30 to-transparent pointer-events-none z-10" />
+        {/* Balanced Gradient Overlay for crystal-clear centered text & CTA readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#082B50]/40 via-[#082B50]/55 to-[#082B50]/75 pointer-events-none z-10" />
 
-        {/* Rich Bottom Gradient for crystal-clear heading, text & CTA readability */}
-        <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-[#082B50]/95 via-[#082B50]/75 via-45% to-transparent pointer-events-none z-10" />
-
-        {/* Real HTML Content Layer - Viewport-optimized layout */}
-        <div className="relative z-20 h-full flex flex-col justify-between p-4 xs:p-5 text-white">
-          {/* Top Content: Destination Pill / Badge */}
-          <div className="pt-2 animate-hero-fade">
+        {/* Real HTML Content Layer - Centered in Hero Image */}
+        <div className="relative z-20 h-full flex flex-col justify-center items-center text-center p-4 xs:p-5 gap-3 xs:gap-3.5 text-white">
+          {/* Destination Pill / Badge */}
+          <div className="animate-hero-fade flex justify-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/25 backdrop-blur-md text-white text-[10px] xs:text-[11px] font-bold uppercase tracking-wider border border-white/30 shadow-xs transition-colors">
               <Sparkles className="w-3.5 h-3.5 text-[#F15A24] shrink-0" />
               <span>Incredible India · All 28 States</span>
             </div>
           </div>
 
-          {/* Bottom Content: Headline, Description & Dual CTA Buttons */}
-          <div className="pb-3 xs:pb-4 w-full">
+          {/* Centered Content: Headline, Description & Dual CTA Buttons */}
+          <div className="w-full max-w-sm mx-auto">
             {/* Main Headline & Description */}
-            <div className="animate-hero-delay-1 space-y-1.5 xs:space-y-2 max-w-sm">
-              <h2 className="text-[clamp(1.5rem,6.2vw,2.15rem)] font-black font-display text-white leading-[1.18] tracking-tight drop-shadow-md">
+            <div className="animate-hero-delay-1 space-y-1.5 xs:space-y-2 text-center">
+              <h2 className="text-[clamp(1.6rem,6.5vw,2.2rem)] font-black font-display text-white leading-[1.18] tracking-tight drop-shadow-md">
                 Explore <span className="text-[#F15A24]">India</span>
                 <span className="block text-[clamp(1.05rem,4.4vw,1.35rem)] font-bold text-slate-100 mt-0.5">
                   with TourTripHolidays
                 </span>
               </h2>
 
-              <p className="text-[11px] xs:text-xs text-slate-200 font-medium leading-relaxed max-w-[310px] drop-shadow-xs">
+              <p className="text-[11px] xs:text-xs text-slate-100 font-medium leading-relaxed max-w-[310px] mx-auto drop-shadow-xs">
                 Handcrafted domestic tour packages across 28 states. Scenic hill stations, serene lakes & regal heritage.
               </p>
             </div>
 
             {/* Dual CTA Buttons (Primary Consultation + Secondary Packages Explorer) */}
-            <div className="animate-hero-delay-2 pt-3 w-full flex flex-col min-[380px]:flex-row gap-2.5">
+            <div className="animate-hero-delay-2 pt-3.5 w-full flex flex-col min-[380px]:flex-row justify-center gap-2.5">
               {/* Primary CTA Button */}
               {onOpenEnquiry ? (
                 <button

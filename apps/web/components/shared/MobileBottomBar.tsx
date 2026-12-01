@@ -6,10 +6,9 @@ import { usePathname } from "next/navigation";
 import {
   Compass,
   MapPin,
-  Calendar,
   FileText,
   User,
-  Sparkles,
+  Home,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import AuthModal from "./AuthModal";
@@ -18,7 +17,7 @@ interface MobileBottomBarProps {
   onOpenEnquiry?: () => void;
 }
 
-export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps) {
+export default function MobileBottomBar(_props: MobileBottomBarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -41,19 +40,16 @@ export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps)
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 select-none bg-white/95 backdrop-blur-md border-t border-[#E5EAF1] shadow-[0_-4px_20px_rgba(8,43,80,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
         <div className="flex items-center justify-around h-14 max-w-md mx-auto px-2 relative">
-          {/* 1. HOME */}
+          {/* 1. DESTINATIONS */}
           <Link
-            href="/"
-            aria-label="Home"
-            className={`flex-1 flex flex-col items-center justify-center min-h-[44px] py-1 transition-all active:scale-90 ${
-              isHomeActive ? "text-[#F15A24]" : "text-slate-500 hover:text-[#082B50]"
-            }`}
+            href="/#destinations"
+            aria-label="Destinations"
+            className="flex-1 flex flex-col items-center justify-center min-h-[44px] py-1 transition-all active:scale-90 text-slate-500 hover:text-[#082B50]"
           >
-            <Compass className={`w-5 h-5 ${isHomeActive ? "stroke-[2.5]" : "stroke-[1.8]"}`} />
-            <span className={`text-[10px] tracking-tight mt-0.5 ${isHomeActive ? "font-extrabold" : "font-semibold"}`}>
-              Home
+            <Compass className="w-5 h-5 stroke-[1.8]" />
+            <span className="text-[10px] font-semibold tracking-tight mt-0.5">
+              Destinations
             </span>
-            {isHomeActive && <span className="w-1 h-1 rounded-full bg-[#F15A24] mt-0.5" />}
           </Link>
 
           {/* 2. EXPLORE / PACKAGES */}
@@ -71,20 +67,29 @@ export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps)
             {isPackagesActive && <span className="w-1 h-1 rounded-full bg-[#F15A24] mt-0.5" />}
           </Link>
 
-          {/* 3. CENTER ELEVATED ACTION: ENQUIRE / PLAN TRIP */}
-          <div className="flex-1 flex justify-center relative">
-            <button
-              type="button"
-              onClick={onOpenEnquiry}
-              aria-label="Plan Custom Trip / Enquire"
-              className="absolute -top-4 w-12 h-12 rounded-full bg-gradient-to-tr from-[#F15A24] to-[#f57c50] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(241,90,36,0.45)] ring-4 ring-white active:scale-90 transition-all cursor-pointer"
+          {/* 3. CENTER ELEVATED ACTION: HOME */}
+          <Link
+            href="/"
+            aria-label="Home"
+            className="flex-1 flex flex-col items-center justify-end h-full pb-1 relative active:scale-90 transition-all"
+          >
+            <span
+              className={`absolute -top-4 w-11 h-11 rounded-full text-white flex items-center justify-center ring-4 ring-white transition-all ${
+                isHomeActive
+                  ? "bg-gradient-to-tr from-[#F15A24] to-[#f57c50] shadow-[0_6px_20px_rgba(241,90,36,0.45)]"
+                  : "bg-[#082B50] shadow-[0_6px_16px_rgba(8,43,80,0.28)] hover:bg-[#F15A24]"
+              }`}
             >
-              <Sparkles className="w-5 h-5 text-white" />
-            </button>
-            <span className="text-[10px] font-extrabold text-[#F15A24] mt-7 block">
-              Enquire
+              <Home className="w-5 h-5 text-white stroke-[2.2]" />
             </span>
-          </div>
+            <span
+              className={`text-[10px] tracking-tight leading-none ${
+                isHomeActive ? "font-extrabold text-[#F15A24]" : "font-semibold text-slate-600"
+              }`}
+            >
+              Home
+            </span>
+          </Link>
 
           {/* 4. MY ENQUIRIES */}
           <Link

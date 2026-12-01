@@ -160,9 +160,11 @@ export default function Header() {
             : "shadow-xs py-3 border-b border-slate-200/90"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          {/* Left: Official Brand Logo from Uploaded Image */}
-          <Logo variant="light" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+          {/* Logo: mobile pe center, sm+ pe left */}
+          <div className="absolute left-1/2 -translate-x-1/2 sm:static sm:translate-x-0">
+            <Logo variant="light" />
+          </div>
 
           {/* Center: Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-7 text-[15px] font-bold text-[#082B50]">
@@ -410,31 +412,8 @@ export default function Header() {
             )}
           </div>
 
-          {/* ===================================================================
-              Mobile App-Bar Actions:
-              - Direct Call shortcut
-              - Direct WhatsApp shortcut
-              - 44x44px Touch-friendly Hamburger Button
-              =================================================================== */}
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
-            <a
-              href="tel:+919876543210"
-              aria-label="Call +91 98765 43210"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EAF6FC] text-[#082B50] flex items-center justify-center hover:bg-[#DCEAF3] active:scale-95 transition-transform"
-            >
-              <Phone className="w-4 h-4 text-[#082B50]" />
-            </a>
-
-            <a
-              href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat on WhatsApp"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 active:scale-95 transition-transform"
-            >
-              <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
-            </a>
-
+          {/* Mobile: sirf Hamburger */}
+          <div className="flex items-center ml-auto sm:ml-0 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}

@@ -145,7 +145,7 @@ export default function Footer() {
 
               {/* Facebook */}
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/share/19rbZhHHFr/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -167,7 +167,7 @@ export default function Footer() {
 
               {/* YouTube */}
               <a
-                href="https://youtube.com"
+                href="https://youtube.com/@tourtripholidays?si=tWWZ-iPMbOpzKGRZ"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
@@ -176,16 +176,7 @@ export default function Footer() {
                 <FaYoutube className="w-3.5 h-3.5" />
               </a>
 
-              {/* LinkedIn */}
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-[#0A66C2] text-white flex items-center justify-center hover:opacity-90 hover:scale-110 active:scale-95 transition-all duration-200"
-              >
-                <FaLinkedinIn className="w-3.5 h-3.5" />
-              </a>
+              
             </div>
           </div>
         </div>
