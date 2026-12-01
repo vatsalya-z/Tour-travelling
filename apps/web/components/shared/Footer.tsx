@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Logo from "./Logo";
-import { usePackageNavLinks } from "@/lib/package-nav";
+import { FOOTER_PACKAGE_LINKS } from "@/lib/package-nav";
 import {
   FaPhone,
   FaEnvelope,
@@ -26,11 +26,7 @@ export default function Footer() {
     { name: "Contact Us", href: "/#footer" },
   ];
 
-  const packageNavLinks = usePackageNavLinks();
-  const popularDestinations = [
-    ...packageNavLinks.filter((l) => l.href !== "/packages"),
-    { name: "All Destinations", href: "/#destinations" },
-  ];
+  const popularDestinations = FOOTER_PACKAGE_LINKS;
 
   return (
     <footer id="footer" className="bg-[#082B50] text-white pt-14 pb-24 md:pb-8 border-t border-[#123F68]">

@@ -306,7 +306,7 @@ function TourPackagesContent() {
       highlight: "Incredible India",
       description:
         "Discover hand-crafted holiday packages across Incredible India. Verified hotels, private transfers, expert local guides, and guaranteed best prices.",
-      image: "/images/packages/himachal-luxury-cover.jpg",
+      image: "/images/hero/package-hero-section.png",
       alt: "Explore Our Tour Packages - Tour Trip Holidays",
       breadcrumb: null,
       badgeStyle: "bg-white/10 text-slate-200 border-white/15",
@@ -647,14 +647,13 @@ function TourPackagesContent() {
           key={tour.id}
           className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col md:flex-row overflow-hidden group"
         >
-          {/* List Image */}
           <div className="relative aspect-[16/10] md:w-80 md:aspect-auto shrink-0 bg-slate-100 overflow-hidden">
             {tour.cover_image ? (
               <Image
                 src={tour.cover_image}
                 alt={tour.name}
                 fill
-                sizes="(max-width: 768px) 100vw, 320px"
+                sizes="(max-width: 600px) 100vw, 320px"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                 unoptimized={tour.cover_image.startsWith("http") && !tour.cover_image.includes("supabase.co") && !tour.cover_image.includes("unsplash.com")}
               />
@@ -673,7 +672,6 @@ function TourPackagesContent() {
             </div>
           </div>
 
-          {/* List Body */}
           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
             <div>
               <h2 className="font-extrabold text-[#082B50] text-base sm:text-lg group-hover:text-[#F15A24] transition-colors leading-snug">
@@ -857,14 +855,15 @@ function TourPackagesContent() {
         {heroConfig.locationKey === "odisha" ||
         heroConfig.locationKey === "kashmir" ||
         heroConfig.locationKey === "rajasthan" ? (
-          <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1] overflow-hidden select-none">
+          <div className="relative w-full overflow-hidden select-none">
             <Image
               src={heroConfig.image}
               alt={heroConfig.alt}
-              fill
+              width={1920}
+              height={1080}
               priority
               sizes="100vw"
-              className="object-cover object-center w-full h-full"
+              className="w-full h-full  object-fit "
             />
             <div className="sr-only">
               <h1>{heroConfig.title} - {heroConfig.highlight}</h1>
@@ -872,7 +871,7 @@ function TourPackagesContent() {
             </div>
           </div>
         ) : (
-          <>
+          <div className="relative w-full aspect-[16/9] min-h-[260px] sm:min-h-[460px] lg:min-h-[500px] flex items-center justify-center overflow-hidden">
             <div className="absolute inset-0 z-0 select-none overflow-hidden">
               <Image
                 key={heroConfig.image}
@@ -881,45 +880,44 @@ function TourPackagesContent() {
                 fill
                 priority
                 sizes="100vw"
-                className="object-cover object-center w-full h-full transition-all duration-700 ease-in-out"
+                className="object-fit  w-full h-full transition-all duration-700 ease-in-out"
               />
-              <div className="absolute inset-0 bg-black/45" />
             </div>
 
-            <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-24 flex flex-col justify-center items-center text-center">
+            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12  sm:py-20 flex flex-col justify-center items-center text-center">
               {/* Breadcrumb pill */}
               <div className="hidden sm:flex items-center justify-center gap-2 mb-4">
                 <nav
                   aria-label="Breadcrumb"
-                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-slate-200"
+                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#082B50]/65 backdrop-blur-md border border-white/25 text-xs text-white shadow-sm"
                 >
                   <Link href="/" className="hover:text-[#F15A24] transition-colors font-medium">
                     Home
                   </Link>
-                  <span className="text-slate-400 text-xs">/</span>
+                  <span className="text-white/70 text-xs">/</span>
                   <span className="text-[#F15A24] font-semibold">Tour Packages</span>
                 </nav>
               </div>
 
               {/* Tag Badge */}
-              <div
-                className={`inline-flex items-center px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 border backdrop-blur-md shadow-xs ${heroConfig.badgeStyle}`}
-              >
+              <div className="inline-flex items-center px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 bg-[#082B50]/65 text-white border border-white/25 backdrop-blur-md shadow-sm">
                 <span>{heroConfig.tag}</span>
               </div>
 
               {/* Headline */}
-              <h1 className="text-2xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl">
+              <h1 className="text-2xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl drop-shadow-[0_3px_12px_rgba(0,0,0,0.7)]">
                 {heroConfig.title}{" "}
-                <span className="text-[#F15A24] block sm:inline">{heroConfig.highlight}</span>
+                <span className="text-[#F15A24] block sm:inline drop-shadow-[0_3px_12px_rgba(0,0,0,0.75)]">
+                  {heroConfig.highlight}
+                </span>
               </h1>
 
               {/* Sub-headline */}
-              <p className="text-xs sm:text-base md:text-lg text-slate-100 mt-3 max-w-3xl leading-relaxed font-normal">
+              <p className="text-xs sm:text-base md:text-lg text-white mt-3 max-w-3xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                 {heroConfig.description}
               </p>
             </div>
-          </>
+          </div>
         )}
       </section>
 

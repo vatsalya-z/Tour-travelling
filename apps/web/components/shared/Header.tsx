@@ -35,7 +35,42 @@ export default function Header() {
   const [destinationsOpen, setDestinationsOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [activeSearchParam, setActiveSearchParam] = useState("");
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const packagesTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const destinationsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openPackagesMenu = () => {
+    if (packagesTimeoutRef.current) {
+      clearTimeout(packagesTimeoutRef.current);
+      packagesTimeoutRef.current = null;
+    }
+    setDestinationsOpen(false);
+    setPackagesOpen(true);
+  };
+
+  const closePackagesMenu = () => {
+    if (packagesTimeoutRef.current) clearTimeout(packagesTimeoutRef.current);
+    packagesTimeoutRef.current = setTimeout(() => {
+      setPackagesOpen(false);
+    }, 150);
+  };
+
+  const openDestinationsMenu = () => {
+    if (destinationsTimeoutRef.current) {
+      clearTimeout(destinationsTimeoutRef.current);
+      destinationsTimeoutRef.current = null;
+    }
+    setPackagesOpen(false);
+    setDestinationsOpen(true);
+  };
+
+  const closeDestinationsMenu = () => {
+    if (destinationsTimeoutRef.current) clearTimeout(destinationsTimeoutRef.current);
+    destinationsTimeoutRef.current = setTimeout(() => {
+      setDestinationsOpen(false);
+    }, 150);
+  };
 
   const { user, profile, isAdmin, signOut } = useAuth();
 
@@ -60,6 +95,8 @@ export default function Header() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mousedown", handleClickOutside);
+      if (packagesTimeoutRef.current) clearTimeout(packagesTimeoutRef.current);
+      if (destinationsTimeoutRef.current) clearTimeout(destinationsTimeoutRef.current);
     };
   }, []);
 
@@ -75,10 +112,24 @@ export default function Header() {
     };
   }, [mobileMenuOpen]);
 
-  // Close mobile drawer on route change
+  // Close menus and sync query param on route change
   useEffect(() => {
     setMobileMenuOpen(false);
+    setPackagesOpen(false);
+    setDestinationsOpen(false);
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      setActiveSearchParam((sp.get("search") || sp.get("destination") || sp.get("state") || "").toLowerCase().trim());
+    }
   }, [pathname]);
+
+  const isPkgLinkActive = (href: string) => {
+    if (!pathname?.startsWith("/packages") && !pathname?.startsWith("/tours")) return false;
+    if (pathname !== "/packages" && pathname !== "/tours") return false;
+    if (href === "/packages") return !activeSearchParam;
+    const match = href.split("search=")[1];
+    return Boolean(match && activeSearchParam.includes(decodeURIComponent(match).toLowerCase()));
+  };
 
   const packageLinks = usePackageNavLinks();
 
@@ -130,15 +181,19 @@ export default function Header() {
             {/* Tour Packages Dropdown */}
             <div
               className="relative"
-              onMouseEnter={() => setPackagesOpen(true)}
-              onMouseLeave={() => setPackagesOpen(false)}
+              onMouseEnter={openPackagesMenu}
+              onMouseLeave={closePackagesMenu}
             >
               <Link
                 href="/packages"
-                className={`relative py-1 flex items-center gap-1 font-bold transition-colors ${
-                  isPackagesActive
-                    ? "text-[#F15A24] font-extrabold after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2.5px] after:bg-[#F15A24] after:rounded-full"
+                className={`relative py-2 flex items-center gap-1 font-bold transition-colors ${
+                  packagesOpen || isPackagesActive
+                    ? "text-[#F15A24]"
                     : "hover:text-[#F15A24]"
+                } ${
+                  isPackagesActive
+                    ? "font-extrabold after:content-[''] after:absolute after:bottom-0.5 after:left-0 after:w-full after:h-[2.5px] after:bg-[#F15A24] after:rounded-full"
+                    : ""
                 }`}
               >
                 <span>Tour Packages</span>
@@ -154,21 +209,41 @@ export default function Header() {
               </Link>
 
               {packagesOpen && (
-                <div className="absolute top-full left-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-100 py-2.5 z-50 animate-in fade-in duration-150">
-                  {packageLinks.map((pkg) => (
-                    <Link
-                      key={pkg.name}
-                      href={pkg.href}
-                      onClick={() => setPackagesOpen(false)}
-                      className={`block px-4 py-2 text-sm font-medium transition-colors ${
-                        pkg.href === "/packages" && pathname === "/packages"
-                          ? "bg-[#EAF6FC] text-[#F15A24] font-bold"
-                          : "text-[#10264A] hover:bg-[#EAF6FC] hover:text-[#F15A24]"
-                      }`}
-                    >
-                      {pkg.name}
-                    </Link>
-                  ))}
+                <div
+                  className="absolute top-full left-0 pt-2 z-50"
+                  onMouseEnter={openPackagesMenu}
+                  onMouseLeave={closePackagesMenu}
+                >
+                  <div className="min-w-[252px] w-max bg-white rounded-xl shadow-xl border border-slate-200/80 py-2 overflow-hidden">
+                    {packageLinks.map((pkg) => {
+                      const active = isPkgLinkActive(pkg.href);
+                      return (
+                        <Link
+                          key={pkg.name}
+                          href={pkg.href}
+                          onClick={() => {
+                            setPackagesOpen(false);
+                            const q = pkg.href.split("search=")[1] || "";
+                            setActiveSearchParam(decodeURIComponent(q).toLowerCase());
+                          }}
+                          className={`group flex items-center justify-between gap-4 px-4 py-2.5 text-sm whitespace-nowrap transition-all duration-150 ${
+                            active
+                              ? "bg-[#EAF6FC] text-[#F15A24] font-bold"
+                              : "text-[#10264A] font-medium hover:bg-[#EAF6FC] hover:text-[#F15A24]"
+                          }`}
+                        >
+                          <span>{pkg.name}</span>
+                          <ChevronRight
+                            className={`w-3.5 h-3.5 shrink-0 transition-all duration-150 ${
+                              active
+                                ? "opacity-100 text-[#F15A24] translate-x-0"
+                                : "opacity-0 -translate-x-1 text-[#F15A24] group-hover:opacity-100 group-hover:translate-x-0"
+                            }`}
+                          />
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -176,12 +251,14 @@ export default function Header() {
             {/* Destinations Dropdown */}
             <div
               className="relative"
-              onMouseEnter={() => setDestinationsOpen(true)}
-              onMouseLeave={() => setDestinationsOpen(false)}
+              onMouseEnter={openDestinationsMenu}
+              onMouseLeave={closeDestinationsMenu}
             >
               <a
                 href="/#destinations"
-                className="flex items-center gap-1 hover:text-[#F15A24] transition-colors py-1 cursor-pointer font-bold"
+                className={`flex items-center gap-1 transition-colors py-2 cursor-pointer font-bold ${
+                  destinationsOpen ? "text-[#F15A24]" : "hover:text-[#F15A24]"
+                }`}
               >
                 <span>Destinations</span>
                 <ChevronDown
@@ -192,17 +269,24 @@ export default function Header() {
               </a>
 
               {destinationsOpen && (
-                <div className="absolute top-full left-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-100 py-2.5 z-50 animate-in fade-in duration-150">
-                  {destinationLinks.map((dest) => (
-                    <a
-                      key={dest.name}
-                      href={dest.href}
-                      onClick={() => setDestinationsOpen(false)}
-                      className="block px-4 py-2 text-sm text-[#10264A] hover:bg-[#EAF6FC] hover:text-[#F15A24] font-medium transition-colors"
-                    >
-                      {dest.name}
-                    </a>
-                  ))}
+                <div
+                  className="absolute top-full left-0 pt-2 z-50"
+                  onMouseEnter={openDestinationsMenu}
+                  onMouseLeave={closeDestinationsMenu}
+                >
+                  <div className="min-w-[240px] w-max bg-white rounded-xl shadow-xl border border-slate-200/80 py-2 overflow-hidden">
+                    {destinationLinks.map((dest) => (
+                      <a
+                        key={dest.name}
+                        href={dest.href}
+                        onClick={() => setDestinationsOpen(false)}
+                        className="group flex items-center justify-between gap-4 px-4 py-2.5 text-sm text-[#10264A] font-medium whitespace-nowrap hover:bg-[#EAF6FC] hover:text-[#F15A24] transition-all duration-150"
+                      >
+                        <span>{dest.name}</span>
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-0 -translate-x-1 text-[#F15A24] group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -532,9 +616,13 @@ export default function Header() {
                       <Link
                         key={pkg.name}
                         href={pkg.href}
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          const q = pkg.href.split("search=")[1] || "";
+                          setActiveSearchParam(decodeURIComponent(q).toLowerCase());
+                        }}
                         className={`block py-2 text-xs font-semibold transition-colors ${
-                          pkg.href === "/packages" && pathname === "/packages"
+                          isPkgLinkActive(pkg.href)
                             ? "text-[#F15A24] font-bold"
                             : "text-slate-600 hover:text-[#F15A24]"
                         }`}
