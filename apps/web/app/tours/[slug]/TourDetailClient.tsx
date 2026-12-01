@@ -768,70 +768,100 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
         ======================================================================== */}
         <section id="package-hero-section" className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 items-stretch mb-6 sm:mb-8">
-            {/* ----------------- LEFT: IMAGE CAROUSEL CONTAINER (On mobile: order-2, on desktop: order-1) ----------------- */}
-            <div className="order-2 lg:order-1 relative w-full h-[260px] sm:h-[380px] lg:h-full lg:min-h-[480px] rounded-2xl overflow-hidden bg-slate-100 shadow-xs border border-[#E5EAF1] select-none group">
-              {currentHeroImg ? (
-                <Image
-                  src={currentHeroImg}
-                  alt={`${tour.name} - Slide ${activeHeroImageIndex + 1}`}
-                  fill
-                  priority
-                  unoptimized={currentHeroImg.startsWith("http") && !currentHeroImg.includes("supabase.co") && !currentHeroImg.includes("unsplash.com")}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover transition-all duration-500 cursor-pointer"
+            {/* ----------------- LEFT: IMAGE CAROUSEL + GALLERY THUMBNAIL STRIP (On mobile: order-2, on desktop: order-1) ----------------- */}
+            <div className="order-2 lg:order-1 flex flex-col gap-2.5 h-full">
+              <div className="relative w-full h-[250px] sm:h-[360px] lg:flex-1 lg:min-h-[400px] rounded-2xl overflow-hidden bg-slate-100 shadow-xs border border-[#E5EAF1] select-none group">
+                {currentHeroImg ? (
+                  <Image
+                    src={currentHeroImg}
+                    alt={`${tour.name} - Slide ${activeHeroImageIndex + 1}`}
+                    fill
+                    priority
+                    unoptimized={currentHeroImg.startsWith("http") && !currentHeroImg.includes("supabase.co") && !currentHeroImg.includes("unsplash.com")}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-all duration-500 cursor-pointer"
+                    onClick={() => handleOpenLightbox(activeHeroImageIndex)}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                    <Compass className="w-16 h-16 text-[#082B50]" />
+                  </div>
+                )}
+
+                {/* Top-Right Discount Badge */}
+                {originalPriceNum > 0 && hasDiscount && (
+                  <div className="absolute top-3.5 right-3.5 z-10">
+                    <span className="rounded-full bg-[#EF4444] text-white px-3 py-1 text-xs font-black shadow-md tracking-wide">
+                      -{discountPercent}% OFF
+                    </span>
+                  </div>
+                )}
+
+                {/* Left Carousel Arrow Button */}
+                {galleryImages.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={handlePrevHeroImage}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
+                  >
+                    <ChevronLeft className="w-5 h-5 text-slate-800" />
+                  </button>
+                )}
+
+                {/* Right Carousel Arrow Button */}
+                {galleryImages.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={handleNextHeroImage}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
+                  >
+                    <ChevronRight className="w-5 h-5 text-slate-800" />
+                  </button>
+                )}
+
+                {/* Bottom-Right Expand / Counter Pill (⛶ 1/5) */}
+                <button
+                  type="button"
                   onClick={() => handleOpenLightbox(activeHeroImageIndex)}
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                  <Compass className="w-16 h-16 text-[#082B50]" />
-                </div>
-              )}
-
-              {/* Top-Right Discount Badge */}
-              {originalPriceNum > 0 && hasDiscount && (
-                <div className="absolute top-3.5 right-3.5 z-10">
-                  <span className="rounded-full bg-[#EF4444] text-white px-3 py-1 text-xs font-black shadow-md tracking-wide">
-                    -{discountPercent}% OFF
+                  className="absolute bottom-3.5 right-3.5 z-10 rounded-md bg-black/75 hover:bg-black/90 text-white backdrop-blur-xs px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="View full screen photos"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 text-white" />
+                  <span>
+                    {activeHeroImageIndex + 1}/{galleryImages.length > 0 ? galleryImages.length : 1}
                   </span>
+                </button>
+              </div>
+
+              {/* Compact Interactive Gallery Strip */}
+              {galleryImages.length > 1 && (
+                <div className="grid grid-cols-5 gap-2">
+                  {galleryImages.slice(0, 5).map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveHeroImageIndex(idx)}
+                      aria-label={`View gallery photo ${idx + 1}`}
+                      className={`relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-100 ${
+                        activeHeroImageIndex === idx
+                          ? "border-[#F15A24] ring-2 ring-[#F15A24]/25 shadow-xs"
+                          : "border-transparent opacity-80 hover:opacity-100 hover:border-slate-300"
+                      }`}
+                    >
+                      <Image
+                        src={imgUrl}
+                        alt={`${tour.name} - Gallery ${idx + 1}`}
+                        fill
+                        unoptimized={imgUrl.startsWith("http") && !imgUrl.includes("supabase.co") && !imgUrl.includes("unsplash.com")}
+                        sizes="120px"
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
-
-              {/* Left Carousel Arrow Button */}
-              {galleryImages.length > 1 && (
-                <button
-                  type="button"
-                  aria-label="Previous photo"
-                  onClick={handlePrevHeroImage}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
-                >
-                  <ChevronLeft className="w-5 h-5 text-slate-800" />
-                </button>
-              )}
-
-              {/* Right Carousel Arrow Button */}
-              {galleryImages.length > 1 && (
-                <button
-                  type="button"
-                  aria-label="Next photo"
-                  onClick={handleNextHeroImage}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all cursor-pointer z-10 hover:scale-105 active:scale-95"
-                >
-                  <ChevronRight className="w-5 h-5 text-slate-800" />
-                </button>
-              )}
-
-              {/* Bottom-Right Expand / Counter Pill (⛶ 1/2) */}
-              <button
-                type="button"
-                onClick={() => handleOpenLightbox(activeHeroImageIndex)}
-                className="absolute bottom-3.5 right-3.5 z-10 rounded-md bg-black/75 hover:bg-black/90 text-white backdrop-blur-xs px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="View full screen photos"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-white" />
-                <span>
-                  {activeHeroImageIndex + 1}/{galleryImages.length > 0 ? galleryImages.length : 1}
-                </span>
-              </button>
             </div>
 
             {/* ----------------- RIGHT: TITLE, METADATA & BOOKING CARD (On mobile: contents, on desktop: flex) ----------------- */}

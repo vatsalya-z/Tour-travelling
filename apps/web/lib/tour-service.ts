@@ -7,7 +7,7 @@ import { getSupabaseApiClient } from "./supabase/api";
  * Summary columns needed for tour cards & related tours
  */
 const CARD_SELECT_COLUMNS =
-  "id, name, slug, state, category, tour_type, duration_days, duration_nights, days, nights, price, discounted_price, cover_image, status, destination_id, destination:destinations(id, name, slug, state)";
+  "id, name, slug, state, category, tour_type, days, nights, price, discounted_price, cover_image, status, destination_id, destination:destinations(id, name, slug, state)";
 
 /**
  * Normalizes a tour object from database or default data

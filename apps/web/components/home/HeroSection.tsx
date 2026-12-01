@@ -12,15 +12,11 @@ interface HeroSectionProps {
 export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
   return (
     <section className="relative w-full overflow-hidden bg-white">
-      {/* Hidden semantic heading for SEO & Accessibility */}
       <div className="sr-only">
         <h1>Explore India with TourTripHolidays</h1>
         <p>Domestic Tour Packages for All 28 States of India</p>
       </div>
 
-      {/* ===================================================================
-          1. DESKTOP VIEW (Screens >= 640px) - Strictly Unchanged
-          =================================================================== */}
       <div className="hidden sm:block relative w-full aspect-[2170/725]">
         <Image
           src="/images/hero/hero-desktop.webp"
@@ -63,16 +59,8 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* ===================================================================
-          2. ENHANCED MOBILE HERO SECTION (Screens < 640px)
-          - Viewport-aware responsive height with 100svh clamp (520px - 700px)
-          - High-definition portrait 9:16 Dal Lake & Himalayas photograph
-          - 100% real HTML typography, badges, and dual thumb-friendly CTAs
-          - Smooth GPU-accelerated entrance animations (respects prefers-reduced-motion)
-          - Optimized for 320px, 360px, 375px, 390px, and 430px mobile widths
-          =================================================================== */}
-      <div className="block sm:hidden relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[700px] overflow-hidden select-none">
-        {/* Optimized 9:16 Portrait WebP Image with smooth framing */}
+     
+      <div className="block sm:hidden relative w-full h-[525px] xs:h-[540px] min-[480px]:h-[585px] overflow-hidden select-none">
         <Image
           src="/images/hero/hero-mobile.webp"
           alt="Explore India with TourTripHolidays - Scenic Kashmir Dal Lake and Snow-Capped Himalayas"
@@ -82,12 +70,9 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
           className="object-cover object-[center_30%] w-full h-full transform scale-[1.01]"
         />
 
-        {/* Balanced Gradient Overlay for crystal-clear centered text & CTA readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#082B50]/40 via-[#082B50]/55 to-[#082B50]/75 pointer-events-none z-10" />
 
-        {/* Real HTML Content Layer - Centered in Hero Image */}
-        <div className="relative z-20 h-full flex flex-col justify-center items-center text-center p-4 xs:p-5 gap-3 xs:gap-3.5 text-white">
-          {/* Destination Pill / Badge */}
+        <div className="relative z-20 h-full flex flex-col justify-center items-center text-center px-5 py-6 gap-4 xs:gap-5 text-white">
           <div className="animate-hero-fade flex justify-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 hover:bg-white/25 backdrop-blur-md text-white text-[10px] xs:text-[11px] font-bold uppercase tracking-wider border border-white/30 shadow-xs transition-colors">
               <Sparkles className="w-3.5 h-3.5 text-[#F15A24] shrink-0" />
@@ -95,24 +80,22 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Centered Content: Headline, Description & Dual CTA Buttons */}
           <div className="w-full max-w-sm mx-auto">
             {/* Main Headline & Description */}
-            <div className="animate-hero-delay-1 space-y-1.5 xs:space-y-2 text-center">
-              <h2 className="text-[clamp(1.6rem,6.5vw,2.2rem)] font-black font-display text-white leading-[1.18] tracking-tight drop-shadow-md">
+            <div className="animate-hero-delay-1 space-y-3 xs:space-y-3.5 text-center">
+              <h2 className="text-[clamp(1.5rem,6vw,2rem)] font-black font-display text-white leading-[1.2] tracking-tight drop-shadow-md">
                 Explore <span className="text-[#F15A24]">India</span>
-                <span className="block text-[clamp(1.05rem,4.4vw,1.35rem)] font-bold text-slate-100 mt-0.5">
+                <span className="block text-[clamp(1rem,4.2vw,1.25rem)] font-bold text-slate-100 mt-1.5">
                   with TourTripHolidays
                 </span>
               </h2>
 
-              <p className="text-[11px] xs:text-xs text-slate-100 font-medium leading-relaxed max-w-[310px] mx-auto drop-shadow-xs">
+              <p className="text-xs text-slate-100 font-medium leading-relaxed max-w-[305px] mx-auto drop-shadow-xs">
                 Handcrafted domestic tour packages across 28 states. Scenic hill stations, serene lakes & regal heritage.
               </p>
             </div>
 
-            {/* Dual CTA Buttons (Primary Consultation + Secondary Packages Explorer) */}
-            <div className="animate-hero-delay-2 pt-3.5 w-full flex flex-col min-[380px]:flex-row justify-center gap-2.5">
+            <div className="animate-hero-delay-2 pt-5 w-full flex flex-col min-[340px]:flex-row justify-center gap-2.5">
               {/* Primary CTA Button */}
               {onOpenEnquiry ? (
                 <button
@@ -120,20 +103,20 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
                   onClick={onOpenEnquiry}
                   title="Plan Your Trip Today - Free Travel Consultation"
                   aria-label="Plan Your Trip Today"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#F15A24] hover:bg-[#d94815] active:scale-[0.98] text-white text-xs xs:text-sm font-bold shadow-lg shadow-orange-500/35 transition-all cursor-pointer border border-white/25 min-h-[44px]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#F15A24] hover:bg-[#d94815] active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-orange-500/35 transition-all cursor-pointer border border-white/25 min-h-[40px]"
                 >
                   <span>Plan Your Trip</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </button>
               ) : (
                 <Link
                   href="#packages"
                   title="Plan Your Trip Today"
                   aria-label="Plan Your Trip Today"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#F15A24] hover:bg-[#d94815] active:scale-[0.98] text-white text-xs xs:text-sm font-bold shadow-lg shadow-orange-500/35 transition-all cursor-pointer border border-white/25 min-h-[44px]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#F15A24] hover:bg-[#d94815] active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-orange-500/35 transition-all cursor-pointer border border-white/25 min-h-[40px]"
                 >
                   <span>Plan Your Trip</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </Link>
               )}
 
@@ -142,9 +125,9 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps) {
                 href="#packages"
                 title="Explore Tour Packages"
                 aria-label="Explore Tour Packages"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-[0.98] text-white text-xs xs:text-sm font-bold transition-all cursor-pointer border border-white/30 shadow-xs min-h-[44px]"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-[0.98] text-white text-xs font-bold transition-all cursor-pointer border border-white/30 shadow-xs min-h-[40px]"
               >
-                <Compass className="w-4 h-4 text-white shrink-0" />
+                <Compass className="w-3.5 h-3.5 text-white shrink-0" />
                 <span>Explore Tours</span>
               </Link>
             </div>

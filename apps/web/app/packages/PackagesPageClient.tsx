@@ -855,15 +855,14 @@ function TourPackagesContent() {
         {heroConfig.locationKey === "odisha" ||
         heroConfig.locationKey === "kashmir" ||
         heroConfig.locationKey === "rajasthan" ? (
-          <div className="relative w-full overflow-hidden select-none">
+          <div className="relative w-full h-[200px] sm:h-[280px] md:h-[340px] lg:h-[400px] xl:h-[440px] 2xl:h-[500px] overflow-hidden select-none">
             <Image
               src={heroConfig.image}
               alt={heroConfig.alt}
-              width={1920}
-              height={1080}
+              fill
               priority
               sizes="100vw"
-              className="w-full h-full  object-fit "
+              className="object-cover object-[center_42%]"
             />
             <div className="sr-only">
               <h1>{heroConfig.title} - {heroConfig.highlight}</h1>
@@ -871,7 +870,7 @@ function TourPackagesContent() {
             </div>
           </div>
         ) : (
-          <div className="relative w-full aspect-[16/9] min-h-[260px] sm:min-h-[460px] lg:min-h-[500px] flex items-center justify-center overflow-hidden">
+          <div className="relative w-full min-h-[240px] sm:h-[300px] md:h-[350px] lg:h-[400px] xl:h-[440px] flex items-center justify-center overflow-hidden">
             <div className="absolute inset-0 z-0 select-none overflow-hidden">
               <Image
                 key={heroConfig.image}
@@ -880,13 +879,14 @@ function TourPackagesContent() {
                 fill
                 priority
                 sizes="100vw"
-                className="object-fit  w-full h-full transition-all duration-700 ease-in-out"
+                className="object-cover object-center w-full h-full transition-all duration-700 ease-in-out"
               />
+              <div className="absolute inset-0 bg-[#082B50]/35" />
             </div>
 
-            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12  sm:py-20 flex flex-col justify-center items-center text-center">
+            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 flex flex-col justify-center items-center text-center">
               {/* Breadcrumb pill */}
-              <div className="hidden sm:flex items-center justify-center gap-2 mb-4">
+              <div className="hidden sm:flex items-center justify-center gap-2 mb-3">
                 <nav
                   aria-label="Breadcrumb"
                   className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#082B50]/65 backdrop-blur-md border border-white/25 text-xs text-white shadow-sm"
@@ -900,12 +900,12 @@ function TourPackagesContent() {
               </div>
 
               {/* Tag Badge */}
-              <div className="inline-flex items-center px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 bg-[#082B50]/65 text-white border border-white/25 backdrop-blur-md shadow-sm">
+              <div className="inline-flex items-center px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-3 bg-[#082B50]/65 text-white border border-white/25 backdrop-blur-md shadow-sm">
                 <span>{heroConfig.tag}</span>
               </div>
 
               {/* Headline */}
-              <h1 className="text-2xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl drop-shadow-[0_3px_12px_rgba(0,0,0,0.7)]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl drop-shadow-[0_3px_12px_rgba(0,0,0,0.7)]">
                 {heroConfig.title}{" "}
                 <span className="text-[#F15A24] block sm:inline drop-shadow-[0_3px_12px_rgba(0,0,0,0.75)]">
                   {heroConfig.highlight}
@@ -913,7 +913,7 @@ function TourPackagesContent() {
               </h1>
 
               {/* Sub-headline */}
-              <p className="text-xs sm:text-base md:text-lg text-white mt-3 max-w-3xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+              <p className="text-xs sm:text-sm md:text-base text-white mt-2.5 max-w-3xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                 {heroConfig.description}
               </p>
             </div>

@@ -22,6 +22,7 @@ import {
   MoreVertical,
   Check,
   X,
+  Sparkles,
 } from "lucide-react";
 import { createClient, getAdminBearerToken } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -308,7 +309,13 @@ export default function AdminToursPage() {
         </div>
 
         <div className="flex items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
-          
+          <Link
+            href="/admin/tours/ai-images"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
+          >
+            <Sparkles className="w-4 h-4 text-[#F04B16]" />
+            <span>Generate AI Images</span>
+          </Link>
 
           <Link
             href="/admin/tours/create"
@@ -567,7 +574,16 @@ export default function AdminToursPage() {
                   <div className="flex items-center justify-between gap-2 pt-1">
                     
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Link
+                        href={`/admin/tours/ai-images?tourId=${tour.id}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF4EE] border border-[#FDDCD0] text-[#F04B16] text-xs font-semibold hover:bg-[#fde6db]"
+                        title="Generate AI Images"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>AI Images</span>
+                      </Link>
+
                       <a
                         href={`${siteUrl}/tours/${tour.slug}`}
                         target="_blank"
@@ -731,6 +747,14 @@ export default function AdminToursPage() {
                     {/* Actions Menu */}
                     <td className="py-3 px-4 text-right whitespace-nowrap">
                       <div className="relative inline-flex items-center justify-end gap-1">
+                        <Link
+                          href={`/admin/tours/ai-images?tourId=${tour.id}`}
+                          className="p-1.5 rounded-md text-[#F04B16] hover:bg-[#FFF4EE] transition-colors"
+                          title="Generate AI Images"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                        </Link>
+
                         <a
                           href={`${siteUrl}/tours/${tour.slug}`}
                           target="_blank"

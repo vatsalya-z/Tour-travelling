@@ -55,7 +55,7 @@ export default function TopBar() {
           <div className="flex items-center gap-2 pl-2">
             {/* Facebook */}
             <a
-              href="https://facebook.com"
+                href="https://www.facebook.com/share/19rbZhHHFr/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
@@ -66,7 +66,7 @@ export default function TopBar() {
 
             {/* Instagram */}
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/tourtripholidays?cnvx=MWUzMXRkcGhiM3VicA=="
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -77,7 +77,7 @@ export default function TopBar() {
 
             {/* YouTube */}
             <a
-              href="https://youtube.com"
+                href="https://youtube.com/@tourtripholidays?si=tWWZ-iPMbOpzKGRZ"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"

@@ -340,21 +340,6 @@ export default function LeadEnquiryModal({
     }
   };
 
-  const handleQuickDemoLogin = async () => {
-    setAuthLoading(true);
-    setAuthError(null);
-    try {
-      const res = await login("dinesh13@gmail.com", "123456");
-      if (!res.success) {
-        setAuthError(res.error || "Demo login failed");
-      }
-    } catch (err: unknown) {
-      setAuthError(err instanceof Error ? err.message : "Demo login failed");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   // Validation errors for Step 1
   const [step1Errors, setStep1Errors] = useState<{
     customer_name?: string;
@@ -706,17 +691,6 @@ export default function LeadEnquiryModal({
                       </>
                     )}
                   </button>
-
-                  <div className="pt-2 border-t border-slate-100 text-center">
-                    <button
-                      type="button"
-                      onClick={handleQuickDemoLogin}
-                      disabled={authLoading}
-                      className="text-xs font-semibold text-[#082B50] hover:underline cursor-pointer"
-                    >
-                      ⚡ Quick 1-Click Customer Login (Rohan Sharma)
-                    </button>
-                  </div>
                 </form>
               ) : (
                 <form onSubmit={handleInModalRegister} className="space-y-3 pt-1">

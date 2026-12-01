@@ -156,7 +156,7 @@ export default function Footer() {
 
               {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/tourtripholidays?cnvx=MWUzMXRkcGhiM3VicA=="
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"

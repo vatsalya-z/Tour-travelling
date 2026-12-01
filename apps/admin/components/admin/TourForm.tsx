@@ -43,6 +43,7 @@ import { uploadTourImage } from "@/lib/supabase/storage";
 import { slugify, formatCurrency } from "@/lib/utils";
 import { Tour, TourItineraryDay, TourStatus, TourFAQ } from "@/types/tour";
 import { Destination } from "@/types/destination";
+import AiTourImageStudio from "./AiTourImageStudio";
 
 interface TourFormProps {
   initialData?: Tour | null;
@@ -83,6 +84,7 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [manualGalleryUrl, setManualGalleryUrl] = useState("");
+  const [aiStudioModalOpen, setAiStudioModalOpen] = useState(false);
 
   // 3. Destination & Category
   const [destinationId, setDestinationId] = useState(initialData?.destination_id || "");
@@ -1554,16 +1556,28 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
           {/* Main Media Upload Card */}
           <div className="bg-white rounded-2xl border border-[#E5EAF1] p-5 shadow-xs space-y-5">
             {/* Header: Package Images */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5EAF1]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5EAF1] gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-[#082B50]" />
                 <h3 className="font-extrabold text-sm sm:text-base text-[#082B50] font-display">
                   Package Images
                 </h3>
               </div>
-              <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                {coverImage ? 1 : 0} Cover • {galleryImages.length} Gallery
-              </span>
+              <div className="flex items-center gap-2">
+                {isEdit && initialData?.id && (
+                  <button
+                    type="button"
+                    onClick={() => setAiStudioModalOpen(true)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF4EE] hover:bg-[#fde6db] text-[#F04B16] border border-[#FDDCD0] text-[11px] font-bold cursor-pointer transition-colors"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Generate AI Images</span>
+                  </button>
+                )}
+                <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                  {coverImage ? 1 : 0} Cover • {galleryImages.length} Gallery
+                </span>
+              </div>
             </div>
 
             {/* 1. Main Cover Image */}
@@ -1846,6 +1860,30 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
           </div>
         </div>
       </div>
+      {/* AI Tour Image Studio Modal (Edit Mode) */}
+      {aiStudioModalOpen && isEdit && initialData?.id && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setAiStudioModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-6xl my-4 bg-[#F5F8FC] rounded-2xl p-4 sm:p-5 shadow-2xl border border-[#E5EAF1]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <AiTourImageStudio
+              initialTourId={initialData.id}
+              embeddedModal={true}
+              onCloseModal={() => setAiStudioModalOpen(false)}
+              onImagesApproved={({ cover_image, gallery_images }) => {
+                if (cover_image) setCoverImage(cover_image);
+                if (Array.isArray(gallery_images) && gallery_images.length > 0) {
+                  setGalleryImages(gallery_images);
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

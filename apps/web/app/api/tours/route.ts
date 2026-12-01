@@ -146,10 +146,10 @@ export async function GET(request: Request) {
     }
 
     // Optimize payload: select all columns for single tour or explicit full requests;
-    // select essential card/listing columns for tour catalogs to reduce JSON payload size by ~80%
+    // select essential card/listing columns for tour catalogs to reduce JSON payload size
     const selectColumns = fullParam || slugParam || requesterAuth.isAdmin
       ? "*, destination:destinations(id, name, slug, state)"
-      : "id, name, slug, short_description, destination_id, state, category, tour_type, duration_days, duration_nights, days, nights, price, discounted_price, cover_image, status, featured, rating, reviews_count, route, target_customers, launch_priority, created_at, updated_at, destination:destinations(id, name, slug, state)";
+      : "id, name, slug, short_description, destination_id, state, category, tour_type, days, nights, price, discounted_price, cover_image, gallery_images, status, featured, created_at, updated_at, destination:destinations(id, name, slug, state)";
 
     let query = client
       .from("tours")
