@@ -4,6 +4,10 @@ import { verifyAdminAuth, getRequesterAuth } from "@/lib/supabase/auth-guard";
 import { slugify } from "@/lib/utils";
 import { DEFAULT_TOURS } from "@/lib/tour-default-data";
 
+export const dynamic = "force-dynamic";
+
+const OPTIONAL_TOUR_COLUMNS = ["faqs", "route", "target_customers", "launch_priority"] as const;
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -22,6 +26,7 @@ function getFilteredDefaultTours(params: {
   state?: string | null;
   destination_id?: string | null;
   featured?: string | null;
+  slug?: string | null;
   statusParam?: string | null;
   sortBy?: string | null;
   isAdmin?: boolean;
@@ -31,6 +36,11 @@ function getFilteredDefaultTours(params: {
     list = list.filter((t) => t.status === "published");
   } else if (params.statusParam && params.statusParam !== "all") {
     list = list.filter((t) => t.status === params.statusParam);
+  }
+
+  if (params.slug) {
+    const cleanSlug = params.slug.trim().toLowerCase();
+    list = list.filter((t) => t.slug.toLowerCase() === cleanSlug);
   }
 
   if (params.destination_id) {
@@ -259,13 +269,14 @@ export async function GET(request: Request) {
         state,
         destination_id,
         featured,
+        slug: slugParam,
         statusParam,
         sortBy,
         isAdmin: requesterAuth.isAdmin,
       });
       total = fallbackList.length;
       toursData = fallbackList.slice(offset, offset + limit);
-    } else {
+    } else if (!slugParam) {
       // Merge any default tours (such as the new Kashmir winter tours) if not present in Supabase
       const existingSlugs = new Set(toursData.map((t: any) => t.slug));
       const filteredDefaults = getFilteredDefaultTours({
@@ -793,12 +804,38 @@ export async function POST(request: Request) {
       created_by: authResult.userId, // Authenticated admin profile ID
     };
 
-    // 7. Insert into public.tours
-    const { data: newTour, error: insertError } = await client
+    // 7. Insert into public.tours (retry stripping missing optional columns if remote schema lags behind)
+    let insertPayload: Record<string, unknown> = { ...tourPayload };
+    let insertResult = await client
       .from("tours")
-      .insert(tourPayload)
+      .insert(insertPayload)
       .select("*, destination:destinations(id, name, slug, state)")
       .single();
+
+    for (let attempt = 0; attempt < OPTIONAL_TOUR_COLUMNS.length && insertResult.error; attempt++) {
+      const errMsg = insertResult.error.message || "";
+      if (!errMsg.includes("column") && !errMsg.includes("schema cache")) break;
+
+      const mentionedCol = OPTIONAL_TOUR_COLUMNS.find((col) => errMsg.includes(col));
+      const nextPayload = { ...insertPayload };
+      if (mentionedCol && mentionedCol in nextPayload) {
+        delete nextPayload[mentionedCol];
+      } else {
+        for (const col of OPTIONAL_TOUR_COLUMNS) {
+          delete nextPayload[col];
+        }
+      }
+
+      if (Object.keys(nextPayload).length === Object.keys(insertPayload).length) break;
+      insertPayload = nextPayload;
+      insertResult = await client
+        .from("tours")
+        .insert(insertPayload)
+        .select("*, destination:destinations(id, name, slug, state)")
+        .single();
+    }
+
+    const { data: newTour, error: insertError } = insertResult;
 
     if (insertError) {
       const isUniqueViolation = insertError.code === "23505";

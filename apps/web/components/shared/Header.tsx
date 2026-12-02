@@ -133,17 +133,45 @@ export default function Header() {
 
   const packageLinks = usePackageNavLinks();
 
-  const destinationLinks = [
-    { name: "Jammu & Kashmir", href: "/#destinations" },
-    { name: "Himachal Pradesh", href: "/#destinations" },
-    { name: "Uttarakhand", href: "/#destinations" },
-    { name: "Rajasthan", href: "/#destinations" },
-    { name: "Kerala", href: "/#destinations" },
-    { name: "Goa", href: "/#destinations" },
-    { name: "Tamil Nadu", href: "/#destinations" },
-    { name: "Assam & North East", href: "/#destinations" },
-    { name: "View All 28 States", href: "/#destinations" },
+  const defaultDestinationLinks = [
+    { name: "Jammu & Kashmir", href: "/packages?search=kashmir" },
+    { name: "Himachal Pradesh", href: "/packages?search=himachal" },
+    { name: "Uttarakhand", href: "/packages?search=uttarakhand" },
+    { name: "Rajasthan", href: "/packages?search=rajasthan" },
+    { name: "Kerala", href: "/packages?search=kerala" },
+    { name: "Goa", href: "/packages?search=goa" },
+    { name: "Tamil Nadu", href: "/packages?search=tamil+nadu" },
+    { name: "Assam & North East", href: "/packages?search=assam" },
+    { name: "View All Destinations", href: "/destinations" },
   ];
+
+  const [destinationLinks, setDestinationLinks] = useState(defaultDestinationLinks);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDestinationsNav() {
+      try {
+        const res = await fetch("/api/destinations?status=published");
+        const json = await res.json();
+        if (!cancelled && res.ok && json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const live = json.data.slice(0, 8).map((d: { name: string; slug: string }) => ({
+            name: d.name,
+            href: `/destinations/${d.slug}`,
+          }));
+          setDestinationLinks([
+            ...live,
+            { name: "View All Destinations", href: "/destinations" },
+          ]);
+        }
+      } catch {
+        // Keep defaultDestinationLinks fallback
+      }
+    }
+    loadDestinationsNav();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Active page helpers for existing routes
   const isHomeActive = pathname === "/";
@@ -256,10 +284,12 @@ export default function Header() {
               onMouseEnter={openDestinationsMenu}
               onMouseLeave={closeDestinationsMenu}
             >
-              <a
-                href="/#destinations"
+              <Link
+                href="/destinations"
                 className={`flex items-center gap-1 transition-colors py-2 cursor-pointer font-bold ${
-                  destinationsOpen ? "text-[#F15A24]" : "hover:text-[#F15A24]"
+                  destinationsOpen || pathname?.startsWith("/destinations")
+                    ? "text-[#F15A24]"
+                    : "hover:text-[#F15A24]"
                 }`}
               >
                 <span>Destinations</span>
@@ -268,7 +298,7 @@ export default function Header() {
                     destinationsOpen ? "rotate-180 text-[#F15A24]" : "text-slate-500"
                   }`}
                 />
-              </a>
+              </Link>
 
               {destinationsOpen && (
                 <div
@@ -278,7 +308,7 @@ export default function Header() {
                 >
                   <div className="min-w-[240px] w-max bg-white rounded-xl shadow-xl border border-slate-200/80 py-2 overflow-hidden">
                     {destinationLinks.map((dest) => (
-                      <a
+                      <Link
                         key={dest.name}
                         href={dest.href}
                         onClick={() => setDestinationsOpen(false)}
@@ -286,7 +316,7 @@ export default function Header() {
                       >
                         <span>{dest.name}</span>
                         <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-0 -translate-x-1 text-[#F15A24] group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150" />
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -626,14 +656,14 @@ export default function Header() {
                 {destinationsOpen && (
                   <div className="pl-9 pr-2 py-1.5 space-y-1 bg-slate-50/60 rounded-b-xl border-l-2 border-[#F15A24]/40 ml-4 my-1">
                     {destinationLinks.map((dest) => (
-                      <a
+                      <Link
                         key={dest.name}
                         href={dest.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className="block py-2 text-xs text-slate-600 hover:text-[#F15A24] font-semibold transition-colors"
                       >
                         {dest.name}
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 )}

@@ -46,7 +46,6 @@ export default function AdminSidebar({
 
   const [websiteOpen, setWebsiteOpen] = useState(true);
 
-  // Keep website subfolder open if currently on a website page
   useEffect(() => {
     if (isWebsiteActive) {
       setWebsiteOpen(true);
@@ -151,7 +150,7 @@ export default function AdminSidebar({
       <div className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
         <div className="px-3 pb-2">
           {!collapsed && (
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">
+            <p className="admin-helper font-semibold text-[#64748B] uppercase tracking-wider">
               Management
             </p>
           )}
@@ -167,7 +166,7 @@ export default function AdminSidebar({
               key={item.name}
               href={item.href}
               onClick={onCloseMobile}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all group relative ${
+              className={`admin-sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group relative ${
                 active
                   ? "bg-[#FFF4EE] text-[#082B50] font-semibold border-l-3 border-[#F04B16]"
                   : "text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#172B4D]"
@@ -201,7 +200,7 @@ export default function AdminSidebar({
                 setWebsiteOpen(!websiteOpen);
               }
             }}
-            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all group cursor-pointer ${
+            className={`admin-sidebar-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all group cursor-pointer ${
               isWebsiteActive
                 ? "bg-[#FFF4EE] text-[#082B50] font-semibold border-l-3 border-[#F04B16]"
                 : "text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#172B4D]"
@@ -245,10 +244,10 @@ export default function AdminSidebar({
                     key={subItem.name}
                     href={subItem.href}
                     onClick={onCloseMobile}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all group ${
+                    className={`admin-label flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-all group ${
                       subItem.active
-                        ? "bg-[#FFF4EE] text-[#F04B16] font-bold shadow-2xs"
-                        : "text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#082B50] font-medium"
+                        ? "bg-[#FFF4EE] text-[#F04B16] font-semibold shadow-2xs"
+                        : "text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#082B50]"
                     }`}
                   >
                     <SubIcon
@@ -276,7 +275,7 @@ export default function AdminSidebar({
               key={item.name}
               href={item.href}
               onClick={onCloseMobile}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all group relative ${
+              className={`admin-sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group relative ${
                 active
                   ? "bg-[#FFF4EE] text-[#082B50] font-semibold border-l-3 border-[#F04B16]"
                   : "text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#172B4D]"
@@ -304,7 +303,7 @@ export default function AdminSidebar({
         <Link
           href="/"
           target="_blank"
-          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-[#64748B] hover:text-[#082B50] hover:bg-[#F0F5FA] transition-colors ${
+          className={`admin-sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-[#64748B] hover:text-[#082B50] hover:bg-[#F0F5FA] transition-colors ${
             collapsed ? "justify-center px-0" : ""
           }`}
           title={collapsed ? "View Public Website" : undefined}
@@ -318,7 +317,7 @@ export default function AdminSidebar({
             await signOut();
             router.push("/admin/login");
           }}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-[#DC4444] hover:bg-[#FEECEC] transition-colors cursor-pointer ${
+          className={`admin-sidebar-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#DC4444] hover:bg-[#FEECEC] transition-colors cursor-pointer ${
             collapsed ? "justify-center px-0" : ""
           }`}
           title={collapsed ? "Logout" : undefined}

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { Blog } from "@/types/blog";
 
+export const dynamic = "force-dynamic";
+
 const DEFAULT_BLOGS: Blog[] = [
   {
     id: "b1111111-1111-4111-8111-111111111111",

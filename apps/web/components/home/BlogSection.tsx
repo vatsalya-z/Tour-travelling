@@ -13,7 +13,7 @@ export default function BlogSection() {
   useEffect(() => {
     async function loadBlogs() {
       try {
-        const res = await fetch("/api/blogs?limit=6");
+        const res = await fetch("/api/blogs?limit=6", { cache: "no-store" });
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setBlogs(json.data.slice(0, 6));
@@ -61,6 +61,11 @@ export default function BlogSection() {
                       src={blog.featured_image}
                       alt={blog.image_alt || blog.title}
                       fill
+                      unoptimized={
+                        blog.featured_image.startsWith("http") &&
+                        !blog.featured_image.includes("supabase.co") &&
+                        !blog.featured_image.includes("unsplash.com")
+                      }
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover object-center w-full h-full group-hover:scale-105 transition-transform duration-500"
                     />

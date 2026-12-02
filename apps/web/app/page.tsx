@@ -6,7 +6,9 @@ import FAQ from "@/components/seo/FAQ";
 import { HOMEPAGE_FAQS, STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildTourCatalogItemListSchema, buildWebPageSchema } from "@/lib/seo/schema";
-import { DEFAULT_TOURS } from "@/lib/tour-default-data";
+import { getAllPublishedTours } from "@/lib/tour-service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: STATIC_PAGE_METADATA.home.title,
@@ -18,8 +20,8 @@ export const metadata: Metadata = buildPageMetadata({
   ogImageAlt: STATIC_PAGE_METADATA.home.ogImageAlt,
 });
 
-export default function HomePage() {
-  const publishedTours = DEFAULT_TOURS.filter((t) => t.status === "published");
+export default async function HomePage() {
+  const publishedTours = await getAllPublishedTours();
 
   const homeSchemas = [
     buildWebPageSchema({

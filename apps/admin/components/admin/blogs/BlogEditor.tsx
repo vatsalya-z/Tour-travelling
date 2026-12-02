@@ -12,10 +12,13 @@ import {
   Quote,
   Link as LinkIcon,
   Image as ImageIcon,
-  Code,
+  Table as TableIcon,
+  Sparkles,
+  Video,
   Eye,
   Edit3,
 } from "lucide-react";
+import { getSafeVideoEmbedUrl } from "@/lib/blog-toc";
 
 interface BlogEditorProps {
   value: string;
@@ -52,6 +55,20 @@ export default function BlogEditor({
     }, 0);
   };
 
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const sanitizeHref = (rawUrl: string) => {
+    const trimmed = rawUrl.trim();
+    if (/^(https?:\/\/|\/|#)/i.test(trimmed)) return escapeHtml(trimmed);
+    return "#";
+  };
+
   // Convert simple markdown to safe HTML for preview
   const renderPreview = (text: string) => {
     if (!text.trim()) {
@@ -62,25 +79,93 @@ export default function BlogEditor({
     let html = "";
     let inList = false;
     let listType = "";
+    let i = 0;
 
-    lines.forEach((line) => {
-      const trimmed = line.trim();
+    const closeList = () => {
+      if (inList) {
+        html += listType === "ul" ? "</ul>" : "</ol>";
+        inList = false;
+      }
+    };
+
+    while (i < lines.length) {
+      const trimmed = lines[i].trim();
+
+      // Markdown table
+      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+        closeList();
+        const tableRows: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+          tableRows.push(lines[i].trim());
+          i++;
+        }
+        if (tableRows.length >= 2 && /^\|[\s:|-]+\|$/.test(tableRows[1])) {
+          const headers = tableRows[0]
+            .slice(1, -1)
+            .split("|")
+            .map((c) => c.trim());
+          const bodyRows = tableRows.slice(2).map((row) =>
+            row
+              .slice(1, -1)
+              .split("|")
+              .map((c) => c.trim())
+          );
+          html += '<div class="my-4 overflow-x-auto rounded-lg border border-slate-200"><table class="w-full text-left text-xs border-collapse">';
+          html += '<thead class="bg-[#EAF6FC] text-[#082B50]"><tr>';
+          headers.forEach((h) => {
+            html += `<th class="px-3 py-2 font-bold border-b border-slate-200">${formatInline(h)}</th>`;
+          });
+          html += "</tr></thead><tbody>";
+          bodyRows.forEach((cells, rIdx) => {
+            html += `<tr class="${rIdx % 2 === 1 ? "bg-slate-50/70" : "bg-white"}">`;
+            cells.forEach((c) => {
+              html += `<td class="px-3 py-2 border-b border-slate-100 text-slate-700">${formatInline(c)}</td>`;
+            });
+            html += "</tr>";
+          });
+          html += "</tbody></table></div>";
+          continue;
+        } else {
+          // Not a valid separator row; render first row as paragraph and rewind
+          i -= tableRows.length - 1;
+        }
+      }
+
+      // Video embed @[video](url)
+      const videoMatch = trimmed.match(/^@\[video\]\((.*?)\)$/i);
+      if (videoMatch) {
+        closeList();
+        const embedUrl = getSafeVideoEmbedUrl(videoMatch[1]);
+        if (embedUrl) {
+          html += `<div class="my-4 aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900"><iframe src="${escapeHtml(embedUrl)}" class="w-full h-full" allowfullscreen loading="lazy" title="Video Preview"></iframe></div>`;
+        } else {
+          html += `<div class="my-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Invalid video URL: ${escapeHtml(videoMatch[1])}</div>`;
+        }
+        i++;
+        continue;
+      }
 
       if (trimmed.startsWith("### ")) {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
-        html += `<h3 class="text-lg font-bold text-[#082B50] mt-5 mb-2">${trimmed.substring(4)}</h3>`;
+        closeList();
+        html += `<h3 class="text-lg font-bold text-[#082B50] mt-5 mb-2">${formatInline(trimmed.substring(4))}</h3>`;
       } else if (trimmed.startsWith("## ")) {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
-        html += `<h2 class="text-xl font-bold text-[#082B50] mt-6 mb-2 border-b border-slate-100 pb-1">${trimmed.substring(3)}</h2>`;
+        closeList();
+        html += `<h2 class="text-xl font-bold text-[#082B50] mt-6 mb-2 border-b border-slate-100 pb-1">${formatInline(trimmed.substring(3))}</h2>`;
       } else if (trimmed.startsWith("# ")) {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
-        html += `<h1 class="text-2xl font-extrabold text-[#082B50] mt-7 mb-3">${trimmed.substring(2)}</h1>`;
+        closeList();
+        html += `<h1 class="text-2xl font-extrabold text-[#082B50] mt-7 mb-3">${formatInline(trimmed.substring(2))}</h1>`;
+      } else if (/^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING)\]\s*/i.test(trimmed)) {
+        closeList();
+        const calloutMatch = trimmed.match(/^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING)\]\s*(.*)$/i);
+        const label = (calloutMatch?.[1] || "NOTE").toUpperCase();
+        const bodyText = calloutMatch?.[2] || "";
+        html += `<div class="my-4 rounded-xl border border-[#DCEAF3] bg-[#EAF6FC]/70 p-4"><p class="text-[11px] font-bold uppercase tracking-wider text-[#082B50] mb-1">${escapeHtml(label)}</p><p class="text-sm text-[#1E3A5F] leading-relaxed">${formatInline(bodyText)}</p></div>`;
       } else if (trimmed.startsWith("> ")) {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
-        html += `<blockquote class="border-l-4 border-[#F04B16] pl-4 py-1 my-3 bg-[#FFF8F5] text-slate-700 italic rounded-r-lg">${trimmed.substring(2)}</blockquote>`;
+        closeList();
+        html += `<blockquote class="border-l-4 border-[#F04B16] pl-4 py-1 my-3 bg-[#FFF8F5] text-slate-700 italic rounded-r-lg">${formatInline(trimmed.substring(2))}</blockquote>`;
       } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
         if (!inList || listType !== "ul") {
-          if (inList) html += listType === "ul" ? "</ul>" : "</ol>";
+          closeList();
           html += '<ul class="list-disc pl-5 space-y-1 my-3 text-slate-700">';
           inList = true;
           listType = "ul";
@@ -88,36 +173,40 @@ export default function BlogEditor({
         html += `<li>${formatInline(trimmed.substring(2))}</li>`;
       } else if (/^\d+\.\s/.test(trimmed)) {
         if (!inList || listType !== "ol") {
-          if (inList) html += listType === "ul" ? "</ul>" : "</ol>";
+          closeList();
           html += '<ol class="list-decimal pl-5 space-y-1 my-3 text-slate-700">';
           inList = true;
           listType = "ol";
         }
         html += `<li>${formatInline(trimmed.replace(/^\d+\.\s/, ""))}</li>`;
       } else if (trimmed.startsWith("![")) {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
+        closeList();
         const match = trimmed.match(/!\[(.*?)\]\((.*?)\)/);
         if (match) {
-          html += `<div class="my-4 rounded-xl overflow-hidden border border-slate-200"><img src="${match[2]}" alt="${match[1]}" class="w-full h-auto max-h-96 object-cover" /><p class="text-center text-xs text-slate-400 py-1 bg-slate-50">${match[1]}</p></div>`;
+          html += `<div class="my-4 rounded-xl overflow-hidden border border-slate-200"><img src="${sanitizeHref(match[2])}" alt="${escapeHtml(match[1])}" class="w-full h-auto max-h-96 object-cover" /><p class="text-center text-xs text-slate-400 py-1 bg-slate-50">${escapeHtml(match[1])}</p></div>`;
         }
       } else if (trimmed === "") {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
+        closeList();
       } else {
-        if (inList) { html += listType === "ul" ? "</ul>" : "</ol>"; inList = false; }
+        closeList();
         html += `<p class="my-3 text-slate-700 leading-relaxed text-sm">${formatInline(trimmed)}</p>`;
       }
-    });
 
-    if (inList) html += listType === "ul" ? "</ul>" : "</ol>";
+      i++;
+    }
 
+    closeList();
     return html;
   };
 
   const formatInline = (str: string) => {
-    return str
+    const escaped = escapeHtml(str);
+    return escaped
       .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-[#082B50]">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-      .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[#F04B16] underline font-semibold hover:text-[#d94012]">$1</a>')
+      .replace(/\[(.*?)\]\((.*?)\)/g, (_, label, url) => {
+        return `<a href="${sanitizeHref(url)}" target="_blank" rel="noopener noreferrer" class="text-[#F04B16] underline font-semibold hover:text-[#d94012]">${label}</a>`;
+      })
       .replace(/`(.*?)`/g, '<code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">$1</code>');
   };
 
@@ -216,6 +305,40 @@ export default function BlogEditor({
           >
             <ImageIcon className="w-4 h-4" />
           </button>
+          <button
+            type="button"
+            onClick={() =>
+              insertSnippet(
+                "\n| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Value 1 | Value 2 | Value 3 |\n",
+                "",
+                ""
+              )
+            }
+            className="p-1.5 rounded hover:bg-white hover:shadow-xs text-slate-700 hover:text-[#082B50] transition-all cursor-pointer"
+            title="Insert Table"
+          >
+            <TableIcon className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              insertSnippet("\n> [!NOTE] ", "\n", "Key travel highlight or tip for readers")
+            }
+            className="p-1.5 rounded hover:bg-white hover:shadow-xs text-slate-700 hover:text-[#082B50] transition-all cursor-pointer"
+            title="Insert Callout / Highlight Box"
+          >
+            <Sparkles className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              insertSnippet("\n@[video](", ")\n", "https://www.youtube.com/watch?v=...")
+            }
+            className="p-1.5 rounded hover:bg-white hover:shadow-xs text-slate-700 hover:text-[#082B50] transition-all cursor-pointer"
+            title="Embed YouTube/Vimeo Video"
+          >
+            <Video className="w-4 h-4" />
+          </button>
         </div>
 
         {/* View Mode Switcher */}
@@ -266,7 +389,7 @@ export default function BlogEditor({
 
       {/* Footer Helper */}
       <div className="px-4 py-2 bg-[#F8FAFC] border-t border-[#E5EAF1] flex items-center justify-between text-[11px] text-slate-500">
-        <span>Supports Markdown: # Heading, **bold**, *italic*, - list, &gt; quote</span>
+        <span>Supports Markdown: # Heading, **bold**, *italic*, - list, &gt; quote, &gt; [!NOTE] callout, | table |, @[video](url)</span>
         <span>{value.length} characters</span>
       </div>
     </div>

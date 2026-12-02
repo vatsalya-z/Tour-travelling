@@ -4,6 +4,10 @@ import { verifyAdminAuth, getRequesterAuth } from "@/lib/supabase/auth-guard";
 import { slugify } from "@/lib/utils";
 import { DEFAULT_TOURS } from "@/lib/tour-default-data";
 
+export const dynamic = "force-dynamic";
+
+const OPTIONAL_TOUR_COLUMNS = ["faqs", "route", "target_customers", "launch_priority"] as const;
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -786,22 +790,33 @@ export async function POST(request: Request) {
       created_by: authResult.userId, // Authenticated admin profile ID
     };
 
-    // 7. Insert into public.tours
+    // 7. Insert into public.tours (retry stripping missing optional columns if remote schema lags behind)
+    let insertPayload: Record<string, unknown> = { ...tourPayload };
     let insertResult = await client
       .from("tours")
-      .insert(tourPayload)
+      .insert(insertPayload)
       .select("*, destination:destinations(id, name, slug, state)")
       .single();
 
-    // Graceful fallback if migration 008 columns are not yet in remote DB schema
-    if (insertResult.error && (insertResult.error.message.includes("column") || insertResult.error.message.includes("schema cache"))) {
-      const fallbackPayload = { ...tourPayload };
-      delete (fallbackPayload as any).route;
-      delete (fallbackPayload as any).target_customers;
-      delete (fallbackPayload as any).launch_priority;
+    for (let attempt = 0; attempt < OPTIONAL_TOUR_COLUMNS.length && insertResult.error; attempt++) {
+      const errMsg = insertResult.error.message || "";
+      if (!errMsg.includes("column") && !errMsg.includes("schema cache")) break;
+
+      const mentionedCol = OPTIONAL_TOUR_COLUMNS.find((col) => errMsg.includes(col));
+      const nextPayload = { ...insertPayload };
+      if (mentionedCol && mentionedCol in nextPayload) {
+        delete nextPayload[mentionedCol];
+      } else {
+        for (const col of OPTIONAL_TOUR_COLUMNS) {
+          delete nextPayload[col];
+        }
+      }
+
+      if (Object.keys(nextPayload).length === Object.keys(insertPayload).length) break;
+      insertPayload = nextPayload;
       insertResult = await client
         .from("tours")
-        .insert(fallbackPayload)
+        .insert(insertPayload)
         .select("*, destination:destinations(id, name, slug, state)")
         .single();
     }

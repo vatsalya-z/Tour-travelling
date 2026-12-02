@@ -191,7 +191,7 @@ export default function AdminBookingsPage() {
       {/* Page Header - Centered on Mobile View */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
         <div className="w-full sm:w-auto">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#082B50] font-display text-center sm:text-left">
+          <h1 className="admin-page-title text-[#082B50] font-display text-center sm:text-left">
             Bookings & Customer Inquiries
           </h1>
         </div>

@@ -21,20 +21,29 @@ const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
   ssr: false,
 });
 
+const INITIAL_VISIBLE_BLOGS = 3;
+const BLOGS_INCREMENT = 6;
+
 export default function BlogPageClient() {
   const [blogs, setBlogs] = useState<Blog[]>(DEFAULT_BLOGS);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_BLOGS);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     async function loadBlogs() {
       try {
-        const res = await fetch("/api/blogs?limit=50");
+        const res = await fetch("/api/blogs?page=1&limit=50", { cache: "no-store" });
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           setBlogs(json.data);
+          setPage(json.page || 1);
+          setTotalPages(json.totalPages || 1);
         }
       } catch (err) {
         console.warn("Failed to load published blogs:", err);
@@ -42,6 +51,33 @@ export default function BlogPageClient() {
     }
     loadBlogs();
   }, []);
+
+  const handleExploreAllBlogs = async () => {
+    const nextVisible = visibleCount + BLOGS_INCREMENT;
+    setVisibleCount(nextVisible);
+
+    if (nextVisible >= filtered.length && page < totalPages && !loadingMore) {
+      setLoadingMore(true);
+      try {
+        const nextPage = page + 1;
+        const res = await fetch(`/api/blogs?page=${nextPage}&limit=50`, { cache: "no-store" });
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          setBlogs((prev) => {
+            const existingIds = new Set(prev.map((b) => b.id));
+            const newItems = json.data.filter((b: Blog) => !existingIds.has(b.id));
+            return [...prev, ...newItems];
+          });
+          setPage(json.page || nextPage);
+          setTotalPages(json.totalPages || totalPages);
+        }
+      } catch (err) {
+        console.warn("Failed to load more blogs:", err);
+      } finally {
+        setLoadingMore(false);
+      }
+    }
+  };
 
   // Extract unique categories
   const categories = useMemo(() => {
@@ -88,7 +124,7 @@ export default function BlogPageClient() {
       <main className="flex-1">
         {/* Blog Header / Hero Banner - 100% Full Width Panoramic */}
         <section className="relative w-full min-h-[300px] sm:min-h-[440px] md:min-h-[480px] lg:min-h-[520px] flex items-center justify-center py-12 sm:py-20 md:py-24 lg:py-28 text-white overflow-hidden bg-[#082B50]">
-          {/* Background Image & High Contrast Gradient Overlay (100% Full Width Edge-to-Edge) */}
+          {/* Background Image (100% Full Width Edge-to-Edge) */}
           <div className="absolute inset-0 w-full h-full">
             <Image
               src="/images/blogs/blog-hero-banner.webp"
@@ -98,11 +134,9 @@ export default function BlogPageClient() {
               sizes="100vw"
               className="object-cover object-center w-full h-full select-none"
             />
-            {/* Cinematic dark gradient overlay for crystal clear contrast & legibility across 100% full width */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#082B50] via-[#082B50]/75 to-black/55" />
           </div>
 
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex flex-col items-center">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex flex-col items-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
             {/* Small Label */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold tracking-wider uppercase mb-4 sm:mb-5 border border-white/20 shadow-xs">
               <Compass className="w-3.5 h-3.5 text-[#F15A24]" />
@@ -194,22 +228,30 @@ export default function BlogPageClient() {
             ) : (
               /* Responsive Grid: 1 card mobile, 2 cards tablet, 3 cards desktop */
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-                {filtered.map((blog) => (
+                {filtered.slice(0, visibleCount).map((blog) => (
                   <BlogCard key={blog.id} blog={blog} />
                 ))}
               </div>
             )}
 
             {/* Centered CTA Button Below Section (Mobile & Desktop) */}
-            <div className="mt-10 sm:mt-14 text-center">
-              <Link
-                href="/packages"
-                className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-[#082B50] hover:bg-[#F15A24] text-white text-sm sm:text-base font-bold shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer"
-              >
-                <span>Explore All Tour Packages</span>
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1.5 transition-transform" />
-              </Link>
-            </div>
+            {(filtered.length > visibleCount || page < totalPages) && (
+              <div className="mt-10 sm:mt-14 text-center">
+                <button
+                  type="button"
+                  onClick={handleExploreAllBlogs}
+                  disabled={loadingMore}
+                  className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-[#082B50] hover:bg-[#F15A24] text-white text-sm sm:text-base font-bold shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer disabled:opacity-60"
+                >
+                  <span>{loadingMore ? "Loading More Blogs..." : "Explore All Blogs"}</span>
+                  {loadingMore ? (
+                    <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                  ) : (
+                    <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1.5 transition-transform" />
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </section>
 

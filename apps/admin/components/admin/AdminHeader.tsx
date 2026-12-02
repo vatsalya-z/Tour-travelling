@@ -102,7 +102,7 @@ export default function AdminHeader({
         </button>
 
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#64748B]">
+        <nav aria-label="Breadcrumb" className="admin-breadcrumb flex items-center gap-1.5 text-[#64748B]">
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (
@@ -132,7 +132,7 @@ export default function AdminHeader({
           <input
             type="text"
             placeholder="Search tours, bookings..."
-            className="w-52 lg:w-64 pl-9 pr-3 py-1.5 text-xs bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-[#172B4D] placeholder-[#94A3B8] focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#082B50]/20 focus:border-[#082B50] transition-all"
+            className="admin-input w-52 lg:w-64 pl-9 pr-3 py-1.5 bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-[#172B4D] placeholder-[#94A3B8] focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#082B50]/20 focus:border-[#082B50] transition-all"
           />
         </div>
 
@@ -182,22 +182,22 @@ export default function AdminHeader({
               {profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "A"}
             </div>
             <div className="text-left hidden sm:block">
-              <p className="text-xs font-semibold text-[#172B4D] leading-tight truncate max-w-[120px]">
+              <p className="admin-label text-[#172B4D] leading-tight truncate max-w-[120px]">
                 {profile?.full_name || "Admin"}
               </p>
-              <p className="text-[10px] text-[#64748B]">Tour Admin</p>
+              <p className="admin-helper text-[#64748B]">Tour Admin</p>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-[#E5EAF1] py-1.5 z-50 animate-in fade-in duration-150 text-xs">
+            <div className="admin-body absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-[#E5EAF1] py-1.5 z-50 animate-in fade-in duration-150">
               <div className="px-3.5 py-2 border-b border-[#E5EAF1]">
                 <p className="font-semibold text-[#172B4D] truncate">
                   {profile?.full_name || "Administrator"}
                 </p>
-                <p className="text-[11px] text-[#64748B] truncate mt-0.5">{user?.email}</p>
-                <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF4EE] text-[#F04B16] rounded text-[10px] font-bold">
+                <p className="admin-helper text-[#64748B] truncate mt-0.5">{user?.email}</p>
+                <div className="admin-badge mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF4EE] text-[#F04B16] rounded">
                   <ShieldCheck className="w-3 h-3" />
                   <span>Admin Access</span>
                 </div>

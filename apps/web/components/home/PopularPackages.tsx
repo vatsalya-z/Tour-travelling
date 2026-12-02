@@ -30,7 +30,7 @@ export default function PopularPackages() {
   useEffect(() => {
     const fetchPublishedTours = async () => {
       try {
-        const res = await fetch("/api/tours?limit=20");
+        const res = await fetch("/api/tours?limit=50", { cache: "no-store" });
         const json = await res.json();
 
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {

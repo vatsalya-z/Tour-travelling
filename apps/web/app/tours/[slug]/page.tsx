@@ -10,6 +10,9 @@ import {
   buildTourDetailSchema,
 } from "@/lib/seo/schema";
 import { getTourKeywordMapping } from "@/data/seo/keywordMap";
+import { getAllValidClusters } from "@/lib/seo/cluster-engine";
+
+export const dynamic = "force-dynamic";
 
 interface TourPageProps {
   params: Promise<{
@@ -76,8 +79,24 @@ export default async function TourDetailPage({ params, searchParams }: TourPageP
     notFound();
   }
 
-  const relatedTours = await getRelatedTours(tour, 4);
+  const [relatedTours, { clusters }] = await Promise.all([
+    getRelatedTours(tour, 4),
+    getAllValidClusters(),
+  ]);
   const destName = tour.destination?.name || tour.state || "India";
+
+  const clusterLinks = clusters
+    .filter((c) => c.tours.some((t) => t.id === tour.id))
+    .slice(0, 8)
+    .map((c) => ({
+      label:
+        c.clusterType === "state"
+          ? `${c.stateName} Packages`
+          : c.clusterType === "origin_city"
+          ? `From ${c.cityName}`
+          : `${c.cityName} Tours`,
+      href: c.urlPath,
+    }));
 
   const schemas = [
     buildTourDetailSchema(tour),
@@ -93,7 +112,11 @@ export default async function TourDetailPage({ params, searchParams }: TourPageP
   return (
     <>
       <JsonLd data={schemas} />
-      <TourDetailClient tour={tour} relatedTours={relatedTours} />
+      <TourDetailClient
+        tour={tour}
+        relatedTours={relatedTours}
+        clusterLinks={clusterLinks}
+      />
     </>
   );
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getTourBySlug } from "@/lib/tour-service";
 
+export const dynamic = "force-dynamic";
+
 interface RouteContext {
   params: Promise<{
     slug: string;

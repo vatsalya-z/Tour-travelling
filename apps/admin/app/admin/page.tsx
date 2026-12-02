@@ -198,35 +198,35 @@ export default function AdminDashboardPage() {
     switch (status) {
       case "confirmed":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF7F0] text-[#16A36A]">
+          <span className="admin-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EBF7F0] text-[#16A36A]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#16A36A]" />
             Confirmed
           </span>
         );
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF6E9] text-[#E99A24]">
+          <span className="admin-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF6E9] text-[#E99A24]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#E99A24]" />
             Pending
           </span>
         );
       case "cancelled":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FEECEC] text-[#DC4444]">
+          <span className="admin-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEECEC] text-[#DC4444]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#DC4444]" />
             Cancelled
           </span>
         );
       case "completed":
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50]">
+          <span className="admin-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#082B50]" />
             Completed
           </span>
         );
       default:
         return (
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+          <span className="admin-badge px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
             {status}
           </span>
         );
@@ -238,14 +238,14 @@ export default function AdminDashboardPage() {
       {/* 1. Welcome Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-[#E5EAF1] shadow-xs">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#64748B] mb-1">
+          <div className="admin-helper flex items-center gap-2 font-medium text-[#64748B] mb-1">
             <Calendar className="w-3.5 h-3.5" />
             <span>{todayFormatted}</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#082B50] tracking-tight font-display">
+          <h1 className="admin-dashboard-title text-[#082B50] tracking-tight font-display">
             Welcome back, Admin!
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="admin-body text-[#64748B] mt-0.5">
             Here&apos;s what&apos;s happening with your travel business today.
           </p>
         </div>
@@ -254,7 +254,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={fetchDashboardData}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E5EAF1] hover:bg-[#F5F8FC] text-[#172B4D] text-xs font-medium transition-all cursor-pointer"
+            className="admin-btn-text flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E5EAF1] hover:bg-[#F5F8FC] text-[#172B4D] transition-all cursor-pointer"
             title="Refresh Data"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#64748B] ${loading ? "animate-spin" : ""}`} />
@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/admin/tours/create"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F04B16] hover:bg-[#d94012] text-white text-xs font-semibold shadow-xs transition-all"
+            className="admin-btn-text flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F04B16] hover:bg-[#d94012] text-white shadow-xs transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>+ Add New Tour</span>
@@ -341,11 +341,11 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-2 bg-white rounded-xl p-5 border border-[#E5EAF1] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold text-[#082B50] font-display flex items-center gap-2">
+              <h2 className="admin-card-heading text-[#082B50] font-display flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-[#F04B16]" />
                 <span>Monthly Booking Trends</span>
               </h2>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="admin-helper text-[#64748B] mt-0.5">
                 Inquiry volume across {new Date().getFullYear()}
               </p>
             </div>
@@ -410,11 +410,11 @@ export default function AdminDashboardPage() {
         {/* Booking Status Distribution */}
         <div className="bg-white rounded-xl p-5 border border-[#E5EAF1] shadow-xs flex flex-col justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#082B50] font-display flex items-center gap-2 mb-1">
+            <h2 className="admin-card-heading text-[#082B50] font-display flex items-center gap-2 mb-1">
               <PieChart className="w-4 h-4 text-[#082B50]" />
               <span>Booking Status Distribution</span>
             </h2>
-            <p className="text-[11px] text-[#64748B] mb-4">
+            <p className="admin-helper text-[#64748B] mb-4">
               Breakdown of customer inquiry statuses
             </p>
 
@@ -502,16 +502,16 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-2 bg-white rounded-xl border border-[#E5EAF1] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-[#E5EAF1] flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-[#082B50] font-display">
+              <h2 className="admin-card-heading text-[#082B50] font-display">
                 Recent Bookings
               </h2>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="admin-helper text-[#64748B] mt-0.5">
                 Latest customer inquiries received
               </p>
             </div>
             <Link
               href="/admin/bookings"
-              className="text-xs font-semibold text-[#F04B16] hover:text-[#d94012] flex items-center gap-1 transition-colors"
+              className="admin-label font-semibold text-[#F04B16] hover:text-[#d94012] flex items-center gap-1 transition-colors"
             >
               <span>View all</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -519,23 +519,23 @@ export default function AdminDashboardPage() {
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-xs text-[#64748B]">
+            <div className="p-8 text-center admin-body text-[#64748B]">
               <RefreshCw className="w-5 h-5 text-[#64748B] animate-spin mx-auto mb-2" />
               Loading bookings...
             </div>
           ) : recentBookings.length === 0 ? (
             <div className="p-10 text-center">
               <CalendarCheck className="w-8 h-8 text-[#CBD5E1] mx-auto mb-2" />
-              <p className="text-xs font-semibold text-[#172B4D]">No bookings yet</p>
-              <p className="text-[11px] text-[#64748B] mt-1 max-w-xs mx-auto">
+              <p className="admin-card-heading text-[#172B4D]">No bookings yet</p>
+              <p className="admin-helper text-[#64748B] mt-1 max-w-xs mx-auto">
                 Customer bookings submitted via the website enquiry forms will be cataloged here.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left admin-body">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-[#64748B] font-medium">
+                  <tr className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-[#64748B] admin-table-heading">
                     <th className="py-2.5 px-4">Booking ID</th>
                     <th className="py-2.5 px-4">Customer</th>
                     <th className="py-2.5 px-4">Tour Name</th>
@@ -548,17 +548,17 @@ export default function AdminDashboardPage() {
                 <tbody className="divide-y divide-[#E5EAF1]">
                   {recentBookings.map((b) => (
                     <tr key={b.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="py-3 px-4 font-mono font-medium text-[#64748B]">
+                      <td className="py-3 px-4 font-mono admin-table-secondary font-medium text-[#64748B]">
                         #{b.id.slice(0, 8)}
                       </td>
                       <td className="py-3 px-4">
                         <p className="font-semibold text-[#172B4D]">{b.customer_name}</p>
-                        <p className="text-[11px] text-[#64748B]">{b.customer_phone}</p>
+                        <p className="admin-table-secondary text-[#64748B]">{b.customer_phone}</p>
                       </td>
                       <td className="py-3 px-4 max-w-[180px] truncate text-[#172B4D]">
                         {(b as any).tours?.name || "Custom Tour"}
                       </td>
-                      <td className="py-3 px-4 text-[#64748B] whitespace-nowrap">
+                      <td className="py-3 px-4 admin-table-secondary text-[#64748B] whitespace-nowrap">
                         {formatDate(b.travel_date)}
                       </td>
                       <td className="py-3 px-4 font-semibold text-[#172B4D] whitespace-nowrap">
@@ -570,7 +570,7 @@ export default function AdminDashboardPage() {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <Link
                           href="/admin/bookings"
-                          className="text-[11px] font-medium text-[#082B50] hover:text-[#F04B16] hover:underline"
+                          className="admin-label text-[#082B50] hover:text-[#F04B16] hover:underline"
                         >
                           Details
                         </Link>
@@ -588,16 +588,16 @@ export default function AdminDashboardPage() {
           <div>
             <div className="p-5 border-b border-[#E5EAF1] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-[#082B50] font-display">
+                <h2 className="admin-card-heading text-[#082B50] font-display">
                   Recent Tours
                 </h2>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <p className="admin-helper text-[#64748B] mt-0.5">
                   Latest packages in catalog
                 </p>
               </div>
               <Link
                 href="/admin/tours"
-                className="text-xs font-semibold text-[#F04B16] hover:text-[#d94012] flex items-center gap-1 transition-colors"
+                className="admin-label font-semibold text-[#F04B16] hover:text-[#d94012] flex items-center gap-1 transition-colors"
               >
                 <span>View all</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -642,10 +642,10 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#172B4D] truncate">
+                        <p className="admin-body font-medium text-[#172B4D] truncate">
                           {tour.name}
                         </p>
-                        <p className="text-[11px] text-[#64748B]">
+                        <p className="admin-table-secondary text-[#64748B]">
                           {tour.days}D/{tour.nights}N · <span className="font-medium text-[#172B4D]">{formatCurrency(tour.price)}</span>
                         </p>
                       </div>
@@ -653,7 +653,7 @@ export default function AdminDashboardPage() {
 
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
+                        className={`admin-badge px-2 py-0.5 rounded ${
                           tour.status === "published"
                             ? "bg-[#EBF7F0] text-[#16A36A]"
                             : "bg-[#F1F5F9] text-[#64748B]"

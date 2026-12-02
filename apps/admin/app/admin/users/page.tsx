@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#082B50] font-display">
+          <h1 className="admin-page-title text-[#082B50] font-display">
             Customer Management
           </h1>
           <p className="text-xs text-[#64748B] mt-0.5">

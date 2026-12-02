@@ -9,39 +9,54 @@ import {
   buildTourCatalogItemListSchema,
   buildWebPageSchema,
 } from "@/lib/seo/schema";
-import { DEFAULT_TOURS } from "@/lib/tour-default-data";
+import { getAllPublishedTours } from "@/lib/tour-service";
+import { getAllValidClusters } from "@/lib/seo/cluster-engine";
+
+export const dynamic = "force-dynamic";
 
 interface PackagesPageProps {
   searchParams?: Promise<{
     search?: string;
     destination?: string;
     state?: string;
+    category?: string;
   }>;
 }
 
 export async function generateMetadata({ searchParams }: PackagesPageProps): Promise<Metadata> {
   const sp = searchParams ? await searchParams : {};
   const q = (sp.search || sp.destination || sp.state || "").trim().toLowerCase();
+  const cat = (sp.category || "").trim();
 
   let title = "India Tour Packages | Kashmir, Odisha, Rajasthan, Kerala & Himachal Tours";
   let description = STATIC_PAGE_METADATA.packages.description;
   let ogImage = STATIC_PAGE_METADATA.packages.ogImage;
 
   if (q.includes("kashmir")) {
-    title = "Kashmir Tour Packages | Srinagar, Gulmarg, Sonamarg & Pahalgam Holidays";
+    title = cat
+      ? `${cat.replace(/-/g, " ")} Kashmir Tour Packages | Srinagar, Gulmarg & Pahalgam`
+      : "Kashmir Tour Packages | Srinagar, Gulmarg, Sonamarg & Pahalgam Holidays";
     description =
       "Explore curated Kashmir tour packages with Dal Lake houseboat stays, Shikara rides, Gulmarg Gondola, Sonamarg glaciers, and private transfers.";
     ogImage = "/images/packages/packages-hero-kashmir.webp";
   } else if (q.includes("odisha") || q.includes("odissa")) {
-    title = "Odisha Tour Packages | Golden Triangle, Puri, Konark, Art & Nature Circuits";
+    title = cat
+      ? `${cat.replace(/-/g, " ")} Odisha Tour Packages | Puri, Konark & Bhubaneswar`
+      : "Odisha Tour Packages | Golden Triangle, Puri, Konark, Art & Nature Circuits";
     description =
       "Discover handcrafted Odisha tour packages covering Bhubaneswar, Shree Jagannath Puri, UNESCO Konark Sun Temple, Raghurajpur crafts, and Chilika wetlands.";
     ogImage = "/images/packages/packages-hero-odisha.webp";
   } else if (q.includes("rajasthan")) {
-    title = "Rajasthan Tour Packages | Jaipur, Jodhpur & Udaipur Royal Heritage Holidays";
+    title = cat
+      ? `${cat.replace(/-/g, " ")} Rajasthan Tour Packages | Jaipur, Jodhpur & Udaipur`
+      : "Rajasthan Tour Packages | Jaipur, Jodhpur & Udaipur Royal Heritage Holidays";
     description =
       "Book customizable Rajasthan heritage tour packages featuring Amber Fort, Mehrangarh Fort, Udaipur City Palace, Lake Pichola cruises, and private cabs.";
     ogImage = "/images/packages/packages-hero-rajasthan.webp";
+  } else if (cat) {
+    const cleanCat = cat.replace(/-/g, " ");
+    title = `${cleanCat} Tour Packages in India | TourTripHolidays`;
+    description = `Browse verified ${cleanCat.toLowerCase()} domestic tour packages across India with curated hotels, private transfers, and transparent pricing.`;
   }
 
   // Canonical strictly resolves to /packages to prevent query-parameter duplicate indexing
@@ -55,8 +70,11 @@ export async function generateMetadata({ searchParams }: PackagesPageProps): Pro
   });
 }
 
-export default function PackagesPage() {
-  const publishedTours = DEFAULT_TOURS.filter((t) => t.status === "published");
+export default async function PackagesPage() {
+  const [publishedTours, { groups: clusterGroups }] = await Promise.all([
+    getAllPublishedTours(),
+    getAllValidClusters(),
+  ]);
 
   const schemas = [
     buildWebPageSchema({
@@ -76,7 +94,7 @@ export default function PackagesPage() {
   return (
     <>
       <JsonLd data={schemas} />
-      <PackagesPageClient />
+      <PackagesPageClient clusterGroups={clusterGroups} />
     </>
   );
 }

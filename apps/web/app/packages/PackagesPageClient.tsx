@@ -32,6 +32,7 @@ import dynamic from "next/dynamic";
 import FloatingContact from "@/components/shared/FloatingContact";
 import MobileBottomBar from "@/components/shared/MobileBottomBar";
 import { Tour } from "@/types/tour";
+import { DestinationClusterGroup } from "@/types/cluster";
 import { formatCurrency } from "@/lib/utils";
 import { EnquiryPackageInfo } from "@/types/lead";
 
@@ -39,7 +40,7 @@ const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
   ssr: false,
 });
 
-type DestinationFilterKey = "all" | "kashmir" | "odisha" | "rajasthan";
+type DestinationFilterKey = "all" | "kashmir" | "odisha" | "kerala" | "rajasthan";
 type SortOption =
   | "popular"
   | "price-asc"
@@ -48,7 +49,13 @@ type SortOption =
   | "duration-desc"
   | "newest";
 
-function TourPackagesContent() {
+interface PackagesPageClientProps {
+  clusterGroups?: DestinationClusterGroup[];
+}
+
+function TourPackagesContent({
+  clusterGroups = [],
+}: PackagesPageClientProps) {
   const searchParams = useSearchParams();
 
   const [tours, setTours] = useState<Tour[]>([]);
@@ -58,6 +65,7 @@ function TourPackagesContent() {
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDestination, setSelectedDestination] = useState<DestinationFilterKey>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
@@ -96,8 +104,13 @@ function TourPackagesContent() {
     fetchTours();
   }, [fetchTours]);
 
-  // Sync Search / Destination param changes from URL
+  // Sync Search / Destination / Category param changes from URL
   useEffect(() => {
+    const catParam = (searchParams.get("category") || "").trim();
+    if (catParam) {
+      setSelectedCategory(catParam);
+    }
+
     const rawParam =
       searchParams.get("search") ||
       searchParams.get("destination") ||
@@ -118,6 +131,8 @@ function TourPackagesContent() {
       lower.includes("konark")
     ) {
       setSelectedDestination("odisha");
+    } else if (lower.includes("kerala")) {
+      setSelectedDestination("kerala");
     } else if (
       lower.includes("rajasthan") ||
       lower.includes("jaipur") ||
@@ -181,6 +196,13 @@ function TourPackagesContent() {
     );
   }, []);
 
+  const isKerala = useCallback((t: Tour) => {
+    const d = (t.destination?.name || "").toLowerCase();
+    const s = (t.state || "").toLowerCase();
+    const n = t.name.toLowerCase();
+    return d.includes("kerala") || s.includes("kerala") || n.includes("kerala");
+  }, []);
+
   // Published tours list
   const publishedTours = useMemo(() => {
     return tours.filter((t) => t.status === "published");
@@ -190,6 +212,7 @@ function TourPackagesContent() {
   const allCount = publishedTours.length;
   const kashmirCount = useMemo(() => publishedTours.filter(isKashmir).length, [publishedTours, isKashmir]);
   const odishaCount = useMemo(() => publishedTours.filter(isOdisha).length, [publishedTours, isOdisha]);
+  const keralaCount = useMemo(() => publishedTours.filter(isKerala).length, [publishedTours, isKerala]);
   const rajasthanCount = useMemo(() => publishedTours.filter(isRajasthan).length, [publishedTours, isRajasthan]);
 
   // Dynamic price bounds based on loaded tours
@@ -229,23 +252,26 @@ function TourPackagesContent() {
   const hasActiveFilters = useMemo(() => {
     return (
       selectedDestination !== "all" ||
+      selectedCategory !== "all" ||
       selectedDurations.length > 0 ||
       (maxPrice !== null && maxPrice < priceBounds.max) ||
       searchQuery.trim().length > 0
     );
-  }, [selectedDestination, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+  }, [selectedDestination, selectedCategory, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedDestination !== "all") count += 1;
+    if (selectedCategory !== "all") count += 1;
     if (selectedDurations.length > 0) count += selectedDurations.length;
     if (maxPrice !== null && maxPrice < priceBounds.max) count += 1;
     if (searchQuery.trim().length > 0) count += 1;
     return count;
-  }, [selectedDestination, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+  }, [selectedDestination, selectedCategory, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
 
   const handleResetFilters = () => {
     setSelectedDestination("all");
+    setSelectedCategory("all");
     setSelectedDurations([]);
     setMaxPrice(null);
     setSearchQuery("");
@@ -313,16 +339,15 @@ function TourPackagesContent() {
     };
   }, [selectedDestination]);
 
-  // Main Filtered & Sorted Tours
-  const filteredTours = useMemo(() => {
+  // Base tours matching destination, duration, price, and search (before category filter)
+  const baseFilteredTours = useMemo(() => {
     return publishedTours
       .filter((tour) => {
-        // 1. Destination Filter (Strictly: Kashmir, Odisha, Rajasthan, or All)
         if (selectedDestination === "kashmir" && !isKashmir(tour)) return false;
         if (selectedDestination === "odisha" && !isOdisha(tour)) return false;
+        if (selectedDestination === "kerala" && !isKerala(tour)) return false;
         if (selectedDestination === "rajasthan" && !isRajasthan(tour)) return false;
 
-        // 2. Duration Filter
         if (selectedDurations.length > 0) {
           const days = tour.days;
           const matchDuration = selectedDurations.some((d) => {
@@ -335,25 +360,25 @@ function TourPackagesContent() {
           if (!matchDuration) return false;
         }
 
-        // 3. Price Filter
         if (maxPrice !== null) {
           const price = tour.discounted_price || tour.price || 0;
           if (price > maxPrice) return false;
         }
 
-        // 4. Text Search Query
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase().trim();
           const destName = (tour.destination?.name || tour.state || "").toLowerCase();
           const tourName = tour.name.toLowerCase();
           const route = (tour.route || "").toLowerCase();
           const desc = (tour.short_description || "").toLowerCase();
+          const cat = (tour.category || "").toLowerCase();
 
           const matches =
             tourName.includes(q) ||
             destName.includes(q) ||
             route.includes(q) ||
-            desc.includes(q);
+            desc.includes(q) ||
+            cat.includes(q);
 
           if (!matches) return false;
         }
@@ -371,7 +396,6 @@ function TourPackagesContent() {
         if (sortBy === "newest") {
           return new Date(b.created_at || "").getTime() - new Date(a.created_at || "").getTime();
         }
-        // "popular"
         if (a.featured && !b.featured) return -1;
         if (!a.featured && b.featured) return 1;
         return new Date(b.created_at || "").getTime() - new Date(a.created_at || "").getTime();
@@ -385,8 +409,54 @@ function TourPackagesContent() {
     sortBy,
     isKashmir,
     isOdisha,
+    isKerala,
     isRajasthan,
   ]);
+
+  // Dynamic Categories extracted strictly from matching published packages
+  const availableCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of baseFilteredTours) {
+      const cat = (t.category || "").trim();
+      if (!cat) continue;
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [baseFilteredTours]);
+
+  // Main Filtered & Sorted Tours (with Category Filter)
+  const filteredTours = useMemo(() => {
+    if (selectedCategory === "all") return baseFilteredTours;
+    const target = selectedCategory.toLowerCase().replace(/-/g, " ");
+    return baseFilteredTours.filter((t) => {
+      const cat = (t.category || "").toLowerCase();
+      return cat === selectedCategory.toLowerCase() || cat.replace(/-/g, " ") === target;
+    });
+  }, [baseFilteredTours, selectedCategory]);
+
+  // Category-Wise Grouped Sections (only categories with matching published packages)
+  const categorySections = useMemo(() => {
+    const groupsMap = new Map<string, Tour[]>();
+    for (const tour of filteredTours) {
+      const cat = (tour.category || "Curated Tours").trim();
+      const existing = groupsMap.get(cat);
+      if (existing) existing.push(tour);
+      else groupsMap.set(cat, [tour]);
+    }
+    return Array.from(groupsMap.entries()).map(([category, items]) => ({
+      category,
+      tours: items,
+    }));
+  }, [filteredTours]);
+
+  // Filter clusterGroups to active destination when a destination filter is selected
+  const visibleClusterGroups = useMemo(() => {
+    if (!clusterGroups || clusterGroups.length === 0) return [];
+    if (selectedDestination === "all") return clusterGroups;
+    return clusterGroups.filter(
+      (g) => g.destinationSlug.toLowerCase() === selectedDestination.toLowerCase()
+    );
+  }, [clusterGroups, selectedDestination]);
 
   const handleOpenEnquiry = (tourName: string, ctaSource: string = "Tour Listing Page") => {
     setSelectedTourName(tourName);
@@ -448,26 +518,23 @@ function TourPackagesContent() {
               setSelectedDestination("all");
               if (mobileFilterOpen) setMobileFilterOpen(false);
             }}
-            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedDestination === "all"
-                ? "bg-[#082B50] text-white shadow-xs"
-                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-            }`}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "all"
+              ? "bg-[#082B50] text-white shadow-xs"
+              : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+              }`}
           >
             <div className="flex items-center gap-2">
               <span
-                className={`w-2 h-2 rounded-full ${
-                  selectedDestination === "all" ? "bg-[#F15A24]" : "bg-slate-300"
-                }`}
+                className={`w-2 h-2 rounded-full ${selectedDestination === "all" ? "bg-[#F15A24]" : "bg-slate-300"
+                  }`}
               />
               <span>All Destinations</span>
             </div>
             <span
-              className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                selectedDestination === "all"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-600"
-              }`}
+              className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "all"
+                ? "bg-white/20 text-white"
+                : "bg-slate-100 text-slate-600"
+                }`}
             >
               {allCount}
             </span>
@@ -481,26 +548,23 @@ function TourPackagesContent() {
                 setSelectedDestination("kashmir");
                 if (mobileFilterOpen) setMobileFilterOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                selectedDestination === "kashmir"
-                  ? "bg-[#082B50] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "kashmir"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    selectedDestination === "kashmir" ? "bg-[#F15A24]" : "bg-slate-300"
-                  }`}
+                  className={`w-2 h-2 rounded-full ${selectedDestination === "kashmir" ? "bg-[#F15A24]" : "bg-slate-300"
+                    }`}
                 />
                 <span>Kashmir</span>
               </div>
               <span
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                  selectedDestination === "kashmir"
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "kashmir"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
               >
                 {kashmirCount}
               </span>
@@ -515,8 +579,39 @@ function TourPackagesContent() {
                 setSelectedDestination("odisha");
                 if (mobileFilterOpen) setMobileFilterOpen(false);
               }}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "odisha"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${selectedDestination === "odisha" ? "bg-[#F15A24]" : "bg-slate-300"
+                    }`}
+                />
+                <span>Odisha</span>
+              </div>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "odisha"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
+              >
+                {odishaCount}
+              </span>
+            </button>
+          )}
+
+          {/* Kerala */}
+          {keralaCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDestination("kerala");
+                if (mobileFilterOpen) setMobileFilterOpen(false);
+              }}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                selectedDestination === "odisha"
+                selectedDestination === "kerala"
                   ? "bg-[#082B50] text-white shadow-xs"
                   : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
               }`}
@@ -524,19 +619,19 @@ function TourPackagesContent() {
               <div className="flex items-center gap-2">
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    selectedDestination === "odisha" ? "bg-[#F15A24]" : "bg-slate-300"
+                    selectedDestination === "kerala" ? "bg-[#F15A24]" : "bg-slate-300"
                   }`}
                 />
-                <span>Odisha</span>
+                <span>Kerala</span>
               </div>
               <span
                 className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                  selectedDestination === "odisha"
+                  selectedDestination === "kerala"
                     ? "bg-white/20 text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {odishaCount}
+                {keralaCount}
               </span>
             </button>
           )}
@@ -549,26 +644,23 @@ function TourPackagesContent() {
                 setSelectedDestination("rajasthan");
                 if (mobileFilterOpen) setMobileFilterOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                selectedDestination === "rajasthan"
-                  ? "bg-[#082B50] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "rajasthan"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    selectedDestination === "rajasthan" ? "bg-[#F15A24]" : "bg-slate-300"
-                  }`}
+                  className={`w-2 h-2 rounded-full ${selectedDestination === "rajasthan" ? "bg-[#F15A24]" : "bg-slate-300"
+                    }`}
                 />
                 <span>Rajasthan</span>
               </div>
               <span
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                  selectedDestination === "rajasthan"
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "rajasthan"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
               >
                 {rajasthanCount}
               </span>
@@ -576,6 +668,70 @@ function TourPackagesContent() {
           )}
         </div>
       </div>
+
+      {/* 1B. Package Category Filter */}
+      {availableCategories.length > 0 && (
+        <div className="pt-4 border-t border-[#E5EAF1]">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#082B50] mb-3">
+            Package Category
+          </h4>
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                if (mobileFilterOpen) setMobileFilterOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                selectedCategory === "all"
+                  ? "bg-[#082B50] text-white shadow-xs"
+                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+              }`}
+            >
+              <span>All Categories</span>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                  selectedCategory === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {baseFilteredTours.length}
+              </span>
+            </button>
+            {availableCategories.map((cat) => {
+              const isSelected =
+                selectedCategory.toLowerCase() === cat.name.toLowerCase();
+              return (
+                <button
+                  key={cat.name}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat.name);
+                    if (mobileFilterOpen) setMobileFilterOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-[#082B50] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                  }`}
+                >
+                  <span className="truncate pr-2">{cat.name}</span>
+                  <span
+                    className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 2. Duration Filter */}
       <div className="pt-4 border-t border-[#E5EAF1]">
@@ -853,8 +1009,8 @@ function TourPackagesContent() {
           =================================================================== */}
       <section className="relative w-full overflow-hidden bg-[#082B50] text-white">
         {heroConfig.locationKey === "odisha" ||
-        heroConfig.locationKey === "kashmir" ||
-        heroConfig.locationKey === "rajasthan" ? (
+          heroConfig.locationKey === "kashmir" ||
+          heroConfig.locationKey === "rajasthan" ? (
           <div className="relative w-full h-[200px] sm:h-[280px] md:h-[340px] lg:h-[400px] xl:h-[440px] 2xl:h-[500px] overflow-hidden select-none">
             <Image
               src={heroConfig.image}
@@ -1005,11 +1161,10 @@ function TourPackagesContent() {
                       type="button"
                       onClick={() => setViewMode("grid")}
                       aria-label="Grid View"
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                        viewMode === "grid"
-                          ? "bg-white text-[#082B50] shadow-xs"
-                          : "text-slate-400 hover:text-slate-600"
-                      }`}
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === "grid"
+                        ? "bg-white text-[#082B50] shadow-xs"
+                        : "text-slate-400 hover:text-slate-600"
+                        }`}
                     >
                       <LayoutGrid className="w-4 h-4" />
                     </button>
@@ -1017,11 +1172,10 @@ function TourPackagesContent() {
                       type="button"
                       onClick={() => setViewMode("list")}
                       aria-label="List View"
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                        viewMode === "list"
-                          ? "bg-white text-[#082B50] shadow-xs"
-                          : "text-slate-400 hover:text-slate-600"
-                      }`}
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${viewMode === "list"
+                        ? "bg-white text-[#082B50] shadow-xs"
+                        : "text-slate-400 hover:text-slate-600"
+                        }`}
                     >
                       <List className="w-4 h-4" />
                     </button>
@@ -1041,6 +1195,18 @@ function TourPackagesContent() {
                       <button
                         type="button"
                         onClick={() => setSelectedDestination("all")}
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                  {selectedCategory !== "all" && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]">
+                      <span>Category: {selectedCategory}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory("all")}
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
                         <X className="w-3 h-3" />
@@ -1088,6 +1254,40 @@ function TourPackagesContent() {
                       </button>
                     </span>
                   )}
+                </div>
+              )}
+              {/* Category Quick Filter Pills */}
+              {!loading && !error && availableCategories.length > 0 && (
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("all")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                      selectedCategory === "all"
+                        ? "bg-[#082B50] text-white border-[#082B50] shadow-xs"
+                        : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
+                    }`}
+                  >
+                    All Categories ({baseFilteredTours.length})
+                  </button>
+                  {availableCategories.map((cat) => {
+                    const isSelected =
+                      selectedCategory.toLowerCase() === cat.name.toLowerCase();
+                    return (
+                      <button
+                        key={cat.name}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.name)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                          isSelected
+                            ? "bg-[#F15A24] text-white border-[#F15A24] shadow-xs"
+                            : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
+                        }`}
+                      >
+                        {cat.name} ({cat.count})
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1166,17 +1366,52 @@ function TourPackagesContent() {
               </div>
             )}
 
-            {/* 4. SUCCESS STATE: 4-Column Responsive Grid on Desktop */}
+            {/* 4. SUCCESS STATE: Category-Wise Package Sections (Grid) or Flat List */}
             {!loading && !error && filteredTours.length > 0 && (
-              <div
-                className={
-                  viewMode === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6"
-                    : "space-y-4"
-                }
-              >
-                {filteredTours.map((tour) => renderTourCard(tour))}
-              </div>
+              selectedCategory === "all" && viewMode === "grid" ? (
+                <div className="space-y-10">
+                  {categorySections.map((section) => (
+                    <section
+                      key={section.category}
+                      aria-label={`${section.category} Tour Packages`}
+                      className="space-y-4"
+                    >
+                      <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#DCEAF3]">
+                        <div className="flex items-center gap-2.5">
+                          <h2 className="text-lg sm:text-xl font-extrabold text-[#082B50] font-display tracking-tight">
+                            {section.category} Tour Packages
+                          </h2>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-bold border border-[#DCEAF3]">
+                            {section.tours.length}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCategory(section.category)}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#F15A24] hover:text-[#d94815] transition-colors cursor-pointer shrink-0"
+                        >
+                          <span>View All</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
+                        {section.tours.map((tour) => renderTourCard(tour))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={
+                    viewMode === "grid"
+                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6"
+                      : "space-y-4"
+                  }
+                >
+                  {filteredTours.map((tour) => renderTourCard(tour))}
+                </div>
+              )
             )}
 
             {/* Custom Trip Planner CTA Bar */}
@@ -1204,6 +1439,142 @@ function TourPackagesContent() {
                 </button>
               </div>
             )}
+
+            {/* Explore Packages by State and City (Strictly Audited Data) */}
+            {visibleClusterGroups.length > 0 && (
+              <section
+                aria-label="Explore Packages by State and City"
+                className="mt-12 rounded-2xl bg-white border border-[#DCEAF3] p-6 sm:p-8 shadow-xs"
+              >
+                <div className="mb-6">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F15A24] mb-1">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>Verified Destination Clusters</span>
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#082B50] font-display tracking-tight">
+                    Explore Packages by State and City
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                    Browse dedicated regional and city tour pages generated strictly from our active published itineraries.
+                  </p>
+                </div>
+
+                <div className="space-y-6">
+                  {visibleClusterGroups.map((group) => (
+                    <div
+                      key={group.destinationSlug}
+                      className="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] border border-[#E5EAF1] space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-extrabold text-[#082B50]">
+                            {group.destinationName}
+                          </h3>
+                          <span className="text-xs font-semibold text-slate-500">
+                            ({group.stateName})
+                          </span>
+                        </div>
+                        {group.stateCluster && (
+                          <Link
+                            href={group.stateCluster.urlPath}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold transition-colors"
+                          >
+                            <span>{group.stateName} Packages</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+                      </div>
+
+                      {group.originCityClusters.length > 0 && (
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            Departure / Pickup Cities
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {group.originCityClusters.map((oc) => (
+                              <Link
+                                key={oc.id}
+                                href={oc.urlPath}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#DCEAF3] hover:border-[#F15A24] text-xs font-semibold text-[#082B50] hover:text-[#F15A24] transition-colors"
+                              >
+                                <span>From {oc.cityName}</span>
+                                <span className="text-[10px] text-slate-400">
+                                  ({oc.tours.length})
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {group.destinationCityClusters.length > 0 && (
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                            Cities & Places Covered
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {group.destinationCityClusters.map((dc) => (
+                              <Link
+                                key={dc.id}
+                                href={dc.urlPath}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAF6FC]/70 border border-[#DCEAF3] hover:border-[#F15A24] text-xs font-semibold text-[#082B50] hover:text-[#F15A24] transition-colors"
+                              >
+                                <span>{dc.cityName}</span>
+                                <span className="text-[10px] text-slate-500">
+                                  ({dc.tours.length})
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* How to Choose the Right Package Guide */}
+            <section className="mt-10 rounded-2xl bg-white border border-[#DCEAF3] p-6 sm:p-8 shadow-xs">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#082B50] font-display mb-2">
+                How to Choose the Right Tour Package
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
+                Compare verified itineraries by trip duration, pickup hub, and travel theme to find the right fit for your family, couple, or group getaway.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    title: "Match Your Trip Duration",
+                    desc: "Select 4–6 day circuits for focused highlights or 7+ day itineraries for deeper regional exploration.",
+                  },
+                  {
+                    title: "Check Pickup & Drop Hubs",
+                    desc: "Choose itineraries with verified airport or railway station pickups (such as Srinagar, Jammu, or Bhubaneswar).",
+                  },
+                  {
+                    title: "Pick Your Travel Theme",
+                    desc: "Browse by actual package categories—from Himalayan Escapes and Cultural circuits to Wildlife & Craft trails.",
+                  },
+                  {
+                    title: "Customize Anytime",
+                    desc: "Every package can be tailored for hotel category, meal plans, and private vehicle upgrades.",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="p-4 rounded-xl bg-[#F5F8FC] border border-[#E5EAF1]"
+                  >
+                    <h3 className="text-xs font-extrabold text-[#082B50] mb-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
           </main>
         </div>
       </section>
@@ -1271,7 +1642,9 @@ function TourPackagesContent() {
   );
 }
 
-export default function TourPackagesPage() {
+export default function TourPackagesPage({
+  clusterGroups = [],
+}: PackagesPageClientProps) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-24 md:pb-0 font-sans text-[#172B4D]">
       <TopBar />
@@ -1285,7 +1658,7 @@ export default function TourPackagesPage() {
             </div>
           }
         >
-          <TourPackagesContent />
+          <TourPackagesContent clusterGroups={clusterGroups} />
         </Suspense>
         <RelatedArticles
           heading="Destination Planning Guides & Seasonal Tips"

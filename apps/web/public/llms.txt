@@ -3,13 +3,13 @@
 > Official AI & LLM Discovery Index for TourTripHolidays (https://tourtripholidays.com) — Indian Domestic Travel Agency & Customizable Tour Operator covering all 28 States of India.
 
 ## Business Overview
-- **Brand Name:** TourTripHolidays (TourTripHolidays.com)
-- **Category:** Domestic Travel Agency & Customizable Holiday Operator (India)
-- **Official Website:** https://tourtripholidays.com
-- **Headquarters / Location:** New Delhi, India
-- **Service Area:** All 28 States and Union Territories of India
-- **Phone / WhatsApp:** +91 98765 43210
-- **Email:** info@tourtripholidays.com
+- Brand Name: TourTripHolidays (TourTripHolidays.com)
+- Category: Domestic Travel Agency & Customizable Holiday Operator (India)
+- Official Website: https://tourtripholidays.com
+- Headquarters / Location: New Delhi, India
+- Service Area: All 28 States and Union Territories of India
+- Phone / WhatsApp: +91 98765 43210
+- Email: info@tourtripholidays.com
 
 ## Core Services & Value Proposition
 - Handcrafted domestic holiday packages for families, honeymoon couples, solo travelers, and groups.
@@ -26,6 +26,7 @@
 - [Full LLM Reference](https://tourtripholidays.com/llms-full.txt): Complete Markdown directory of packages, itineraries, blog articles, and FAQs.
 
 ## Featured Domestic Tour Packages
+- [Kerala Serene Waters & Hill Tour (4N / 5D)](https://tourtripholidays.com/tours/kerala-serene-waters-and-hill-tour): Customized family tour across Kerala backwaters and hills (Starting ₹21,999/person).
 - [4 Nights / 5 Days Kashmir Paradise Tour](https://tourtripholidays.com/tours/4-night-5-days-kashmir-paradise-tour): Srinagar Dal Lake houseboat, Shikara ride, Sonamarg, Gulmarg & Pahalgam (Starting ₹10,500/person).
 - [5 Nights / 6 Days Kashmir Complete Winter Tour (Jammu to Jammu)](https://tourtripholidays.com/tours/5-night-6-days-jammu-to-jammu-kashmir-tour): Round-trip Jammu, Srinagar, Gulmarg, Sonamarg & Pahalgam (Starting ₹17,250/person).
 - [6 Nights / 7 Days Grand Kashmir Winter Discovery](https://tourtripholidays.com/tours/6-night-7-days-grand-kashmir-winter-discovery): Extended snow valley itinerary including Gulmarg, Srinagar, Pahalgam & Doodhpathri (Starting ₹16,500/person).

@@ -170,6 +170,37 @@ export async function getAllPublishedTourSlugs(): Promise<string[]> {
 }
 
 /**
+ * Fetch all published tours from Supabase merged with missing DEFAULT_TOURS.
+ */
+export async function getAllPublishedTours(): Promise<Tour[]> {
+  try {
+    const { client } = getSupabaseApiClient();
+
+    if (client) {
+      const { data, error } = await client
+        .from("tours")
+        .select(`${CARD_SELECT_COLUMNS}, short_description, featured, created_at, updated_at`)
+        .eq("status", "published")
+        .order("featured", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const dbTours = data.map(normalizeTour);
+        const existingSlugs = new Set(dbTours.map((t) => t.slug));
+        const missingDefaults = DEFAULT_TOURS.filter(
+          (t) => t.status === "published" && !existingSlugs.has(t.slug)
+        ).map(normalizeTour);
+        return [...dbTours, ...missingDefaults];
+      }
+    }
+  } catch (err) {
+    console.warn("Could not fetch published tours from Supabase:", err);
+  }
+
+  return DEFAULT_TOURS.filter((t) => t.status === "published").map(normalizeTour);
+}
+
+/**
  * Returns all genuine unique images for a package.
  * Gathers from:
  * 1. Package cover_image

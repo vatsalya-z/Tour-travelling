@@ -42,7 +42,7 @@ export default function StatCard({
   return (
     <div className="bg-white rounded-xl p-5 border border-[#E5EAF1] shadow-xs hover:border-[#CBD5E1] transition-all duration-200">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-medium text-[#64748B] tracking-normal">
+        <p className="admin-label text-[#64748B] tracking-normal">
           {title}
         </p>
         <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${variantStyles.iconBg}`}>
@@ -51,12 +51,12 @@ export default function StatCard({
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-2xl font-bold text-[#172B4D] tracking-tight font-sans">
+        <h3 className="admin-dashboard-title text-[#172B4D] tracking-tight font-sans">
           {value}
         </h3>
         {comparison && (
           <span
-            className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+            className={`admin-badge px-2 py-0.5 rounded ${
               comparison.positive
                 ? "bg-[#EBF7F0] text-[#16A36A]"
                 : "bg-[#FEECEC] text-[#DC4444]"
@@ -68,7 +68,7 @@ export default function StatCard({
       </div>
 
       {subtitle && (
-        <p className="text-[11px] text-[#64748B] mt-1.5 font-normal">{subtitle}</p>
+        <p className="admin-helper text-[#64748B] mt-1.5">{subtitle}</p>
       )}
     </div>
   );

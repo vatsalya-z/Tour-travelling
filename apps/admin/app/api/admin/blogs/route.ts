@@ -3,6 +3,31 @@ import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { verifyAdminAuth } from "@/lib/supabase/auth-guard";
 import { slugify } from "@/lib/utils";
 import { Blog } from "@/types/blog";
+import { calculateBlogReadTime } from "@/lib/blog-toc";
+
+const OPTIONAL_BLOG_COLUMNS = [
+  "subtitle",
+  "tags",
+  "author_image",
+  "read_time",
+  "hero_images",
+  "gallery_images",
+  "highlights",
+  "content_blocks",
+  "toc_settings",
+  "cta_config",
+  "related_blog_ids",
+  "faqs",
+  "location_config",
+  "section_order",
+  "additional_content",
+  "secondary_keywords",
+  "canonical_url",
+  "og_title",
+  "og_description",
+  "og_image",
+  "no_index",
+] as const;
 
 const DEFAULT_BLOGS: Blog[] = [
   {
@@ -236,15 +261,37 @@ export async function POST(request: Request) {
     const {
       title,
       slug: customSlug,
+      subtitle,
       excerpt,
       content,
       featured_image,
+      hero_images,
+      gallery_images,
+      highlights,
+      content_blocks,
+      toc_settings,
+      cta_config,
+      related_blog_ids,
+      faqs,
+      location_config,
+      section_order,
+      additional_content,
       category,
+      tags,
       author_name,
+      author_image,
+      read_time,
       seo_title,
       seo_description,
       focus_keyword,
+      secondary_keywords,
+      canonical_url,
+      og_title,
+      og_description,
+      og_image,
+      no_index,
       image_alt,
+      published_at: customPublishedAt,
       status = "DRAFT",
     } = body || {};
 
@@ -283,19 +330,61 @@ export async function POST(request: Request) {
       : "DRAFT";
 
     const publishedAt =
-      cleanStatus === "PUBLISHED" ? new Date().toISOString() : null;
+      customPublishedAt && !isNaN(new Date(customPublishedAt).getTime())
+        ? new Date(customPublishedAt).toISOString()
+        : cleanStatus === "PUBLISHED"
+        ? new Date().toISOString()
+        : null;
 
-    const newBlog = {
+    const computedReadTime =
+      typeof read_time === "number" && read_time > 0
+        ? Math.round(read_time)
+        : calculateBlogReadTime({
+            subtitle,
+            excerpt,
+            content: cleanContent,
+            content_blocks: Array.isArray(content_blocks) ? content_blocks : [],
+            additional_content,
+          });
+
+    const newBlog: Record<string, unknown> = {
       title: title.trim(),
       slug: finalSlug,
+      subtitle: subtitle?.trim() || null,
       excerpt: excerpt?.trim() || null,
       content: cleanContent,
       featured_image: featured_image?.trim() || null,
+      hero_images: Array.isArray(hero_images) ? hero_images : [],
+      gallery_images: Array.isArray(gallery_images) ? gallery_images : [],
+      highlights: Array.isArray(highlights) ? highlights : [],
+      content_blocks: Array.isArray(content_blocks) ? content_blocks : [],
+      toc_settings:
+        toc_settings && typeof toc_settings === "object"
+          ? toc_settings
+          : { enabled: true, hidden_ids: [] },
+      cta_config: cta_config && typeof cta_config === "object" ? cta_config : {},
+      related_blog_ids: Array.isArray(related_blog_ids) ? related_blog_ids : [],
+      faqs: Array.isArray(faqs) ? faqs : [],
+      location_config:
+        location_config && typeof location_config === "object" ? location_config : {},
+      section_order: Array.isArray(section_order)
+        ? section_order
+        : ["content", "cta", "related_blogs", "faqs", "location", "additional"],
+      additional_content: additional_content?.trim() || null,
       category: category?.trim() || "Travel Guide",
+      tags: Array.isArray(tags) ? tags : [],
       author_name: author_name?.trim() || "TourTripHolidays Editorial",
+      author_image: author_image?.trim() || null,
+      read_time: computedReadTime,
       seo_title: seo_title?.trim() || title.trim(),
       seo_description: seo_description?.trim() || excerpt?.trim() || null,
       focus_keyword: focus_keyword?.trim() || null,
+      secondary_keywords: secondary_keywords?.trim() || null,
+      canonical_url: canonical_url?.trim() || null,
+      og_title: og_title?.trim() || null,
+      og_description: og_description?.trim() || null,
+      og_image: og_image?.trim() || null,
+      no_index: Boolean(no_index),
       image_alt: image_alt?.trim() || title.trim(),
       status: cleanStatus,
       published_at: publishedAt,
@@ -303,11 +392,26 @@ export async function POST(request: Request) {
       updated_at: new Date().toISOString(),
     };
 
-    const { data: inserted, error: insertError } = await client
+    let insertPayload = { ...newBlog };
+    let insertResult = await client
       .from("blogs")
-      .insert(newBlog)
+      .insert(insertPayload)
       .select()
       .single();
+
+    for (let i = 0; i < OPTIONAL_BLOG_COLUMNS.length && insertResult.error; i++) {
+      const msg = insertResult.error.message || "";
+      if (!msg.includes("column") && !msg.includes("schema cache")) break;
+      const col = OPTIONAL_BLOG_COLUMNS.find((c) => msg.includes(c));
+      const next = { ...insertPayload };
+      if (col && col in next) delete next[col];
+      else OPTIONAL_BLOG_COLUMNS.forEach((c) => delete next[c]);
+      if (Object.keys(next).length === Object.keys(insertPayload).length) break;
+      insertPayload = next;
+      insertResult = await client.from("blogs").insert(insertPayload).select().single();
+    }
+
+    const { data: inserted, error: insertError } = insertResult;
 
     if (insertError) {
       console.error("[POST /api/admin/blogs] Insert error:", insertError.message);

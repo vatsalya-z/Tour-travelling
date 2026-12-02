@@ -3,6 +3,8 @@ import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { verifyAdminAuth } from "@/lib/supabase/auth-guard";
 import { DEFAULT_BLOGS } from "@/lib/blog-default-data";
 
+export const dynamic = "force-dynamic";
+
 interface RouteParams {
   params: Promise<{
     slug: string;

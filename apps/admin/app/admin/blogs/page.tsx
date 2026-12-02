@@ -34,6 +34,7 @@ export default function AdminBlogsPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   const fetchBlogs = useCallback(async () => {
     setLoading(true);
@@ -125,10 +126,10 @@ export default function AdminBlogsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#082B50] font-display">
+          <h1 className="admin-page-title text-[#082B50] font-display">
             Blog Management
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="admin-body text-[#64748B] mt-0.5">
             Create, publish, and manage travel articles, guides, and destination insights.
           </p>
         </div>
@@ -137,7 +138,7 @@ export default function AdminBlogsPage() {
           <button
             onClick={fetchBlogs}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E5EAF1] hover:bg-[#F5F8FC] text-xs font-semibold text-[#172B4D] shadow-xs cursor-pointer transition-colors"
+            className="admin-btn-text flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E5EAF1] hover:bg-[#F5F8FC] text-[#172B4D] shadow-xs cursor-pointer transition-colors"
             title="Refresh Blogs"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#64748B] ${loading ? "animate-spin" : ""}`} />
@@ -146,7 +147,7 @@ export default function AdminBlogsPage() {
 
           <Link
             href="/admin/blogs/create"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F04B16] hover:bg-[#d94012] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all"
+            className="admin-btn-text inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F04B16] hover:bg-[#d94012] text-white shadow-md hover:shadow-lg transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Blog</span>
@@ -364,14 +365,15 @@ export default function AdminBlogsPage() {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           {/* View on Website */}
-                          <Link
-                            href="/blog"
+                          <a
+                            href={`${siteUrl}/blog/${blog.slug}`}
                             target="_blank"
+                            rel="noopener noreferrer"
                             title="View on Website"
                             className="p-1.5 rounded-lg hover:bg-slate-100 text-[#64748B] hover:text-[#082B50] transition-colors"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
-                          </Link>
+                          </a>
 
                           {/* Quick Publish / Unpublish Toggle */}
                           <button

@@ -52,6 +52,7 @@ const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
 interface TourDetailClientProps {
   tour: Tour;
   relatedTours: Tour[];
+  clusterLinks?: { label: string; href: string }[];
 }
 
 interface ExtractedAccommodation {
@@ -74,7 +75,11 @@ interface PolicyItem {
   content: string;
 }
 
-export default function TourDetailClient({ tour, relatedTours }: TourDetailClientProps) {
+export default function TourDetailClient({
+  tour,
+  relatedTours,
+  clusterLinks = [],
+}: TourDetailClientProps) {
   // Modal State for multi-step Lead Enquiry
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [ctaSource, setCtaSource] = useState("Hero Get Best Quote");
@@ -1841,6 +1846,36 @@ export default function TourDetailClient({ tour, relatedTours }: TourDetailClien
             </div>
           </section>
         </div>
+
+        {/* Relevant Destination & State/City Cluster Links */}
+        {clusterLinks.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+            <div className="rounded-2xl bg-white border border-[#DCEAF3] p-5 sm:p-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#082B50]">
+                  Explore More {destinationName} Tour Clusters
+                </h2>
+                <Link
+                  href={`/packages?search=${encodeURIComponent(destinationName)}`}
+                  className="text-xs font-bold text-[#F15A24] hover:text-[#d94815]"
+                >
+                  All {destinationName} Packages →
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {clusterLinks.map((cl) => (
+                  <Link
+                    key={cl.href}
+                    href={cl.href}
+                    className="px-3 py-1.5 rounded-full bg-[#F5F8FC] border border-[#DCEAF3] hover:border-[#F15A24] text-xs font-semibold text-[#082B50] hover:text-[#F15A24] transition-colors"
+                  >
+                    {cl.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Supporting Destination Travel Guides (Topical Silo Internal Links) */}
         <RelatedArticles

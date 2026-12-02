@@ -22,7 +22,7 @@ export default function AdminLayout({
 
   return (
     <AdminAuthGuard>
-      <div className="min-h-screen bg-[#F5F8FC] flex text-[#172B4D] font-sans antialiased selection:bg-[#F04B16]/10 selection:text-[#082B50]">
+      <div className="admin-shell min-h-screen bg-[#F5F8FC] flex text-[#172B4D] font-sans antialiased selection:bg-[#F04B16]/10 selection:text-[#082B50]">
         {/* Fixed Desktop Sidebar & Mobile Drawer */}
         <AdminSidebar
           collapsed={collapsed}
@@ -48,7 +48,7 @@ export default function AdminLayout({
           </main>
 
           {/* Admin Footer */}
-          <footer className="border-t border-[#E5EAF1] px-6 py-4 bg-white text-center text-xs text-[#64748B]">
+          <footer className="admin-helper border-t border-[#E5EAF1] px-6 py-4 bg-white text-center text-[#64748B]">
             TourTripHolidays SaaS Admin &copy; {new Date().getFullYear()} – All rights reserved.
           </footer>
         </div>

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { Blog } from "@/types/blog";
 
+export const dynamic = "force-dynamic";
+
 const DEFAULT_BLOGS: Blog[] = [
   {
     id: "b1111111-1111-4111-8111-111111111111",
@@ -136,13 +138,14 @@ export async function GET(request: Request) {
         const fullParam = searchParams.get("full") === "true";
         const blogCols = fullParam
           ? "*"
-          : "id, title, slug, excerpt, featured_image, category, author_name, published_at, read_time, image_alt, focus_keyword, seo_title, seo_description, status, created_at, updated_at";
+          : "id, title, slug, excerpt, featured_image, category, author_name, published_at, image_alt, focus_keyword, seo_title, seo_description, status, created_at, updated_at";
 
         let query = client
           .from("blogs")
           .select(blogCols as any, { count: "exact" })
           .eq("status", "PUBLISHED")
           .order("published_at", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false })
           .range(offset, offset + limit - 1);
 
         if (category && category !== "all") {

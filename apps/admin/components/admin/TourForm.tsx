@@ -41,6 +41,7 @@ import { createClient, getAdminBearerToken } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { uploadTourImage } from "@/lib/supabase/storage";
 import { slugify, formatCurrency } from "@/lib/utils";
+import { INDIAN_STATE_NAMES, getCitiesForState } from "@/lib/india-locations";
 import { Tour, TourItineraryDay, TourStatus, TourFAQ } from "@/types/tour";
 import { Destination } from "@/types/destination";
 import AiTourImageStudio from "./AiTourImageStudio";
@@ -89,10 +90,20 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
   // 3. Destination & Category
   const [destinationId, setDestinationId] = useState(initialData?.destination_id || "");
   const [state, setState] = useState(initialData?.state || "");
+  const [city, setCity] = useState(initialData?.destination?.name || "");
+  const [customCitiesByState, setCustomCitiesByState] = useState<Record<string, string[]>>({});
+  const [showAddCity, setShowAddCity] = useState(false);
+  const [newCityName, setNewCityName] = useState("");
+  const [showAddDest, setShowAddDest] = useState(false);
+  const [newDestName, setNewDestName] = useState("");
+  const [creatingDest, setCreatingDest] = useState(false);
+  const [destFeedback, setDestFeedback] = useState("");
   const [category, setCategory] = useState(initialData?.category || "Family");
   const [tourType, setTourType] = useState(initialData?.tour_type || "Customized Tour");
   const [route, setRoute] = useState(initialData?.route || "");
+  const [newRouteStop, setNewRouteStop] = useState("");
   const [targetCustomers, setTargetCustomers] = useState(initialData?.target_customers || "");
+  const [newTargetCustomer, setNewTargetCustomer] = useState("");
   const [launchPriority, setLaunchPriority] = useState<string>(
     initialData?.launch_priority !== undefined && initialData?.launch_priority !== null
       ? initialData.launch_priority.toString()
@@ -222,12 +233,11 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
     async function loadDestinations() {
       if (!isConfigured) return;
       try {
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("destinations")
-          .select("id, name, state")
-          .order("name", { ascending: true });
-        if (data) setDestinations(data as Destination[]);
+        const res = await fetch("/api/destinations", { cache: "no-store" });
+        const json = await res.json();
+        if (res.ok && json.success && Array.isArray(json.data)) {
+          setDestinations(json.data as Destination[]);
+        }
       } catch (err) {
         console.warn("Failed to load destinations:", err);
       }
@@ -386,6 +396,18 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
     const finalStatus = targetStatus || status;
     setSubmitting(true);
 
+    const pendingStops = newRouteStop
+      .split(/\s*(?:→|->)\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const finalRoute = [...routeStops, ...pendingStops].join(" → ");
+
+    const pendingTargets = newTargetCustomer
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const finalTargets = Array.from(new Set([...targetCustomerList, ...pendingTargets])).join(", ");
+
     const payload = {
       name: name.trim(),
       slug: slug.trim() || slugify(name),
@@ -395,8 +417,8 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
       state: state.trim(),
       category,
       tour_type: tourType,
-      route: route.trim() || null,
-      target_customers: targetCustomers.trim() || null,
+      route: finalRoute || null,
+      target_customers: finalTargets || null,
       launch_priority: launchPriority ? Number(launchPriority) : null,
       cover_image: coverImage.trim(),
       gallery_images: galleryImages,
@@ -450,9 +472,17 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
         });
         const json = await res.json();
         if (!res.ok || !json.success) {
+          if (res.status >= 400 && res.status < 500) {
+            throw new Error(json.error || json.message || "Failed to update tour package");
+          }
+          const fallbackPayload: Record<string, any> = { ...payload };
+          delete fallbackPayload.faqs;
+          delete fallbackPayload.route;
+          delete fallbackPayload.target_customers;
+          delete fallbackPayload.launch_priority;
           const { error } = await supabase
             .from("tours")
-            .update(payload)
+            .update(fallbackPayload)
             .eq("id", initialData.id);
           if (error) throw new Error(json.error || error.message);
         }
@@ -465,7 +495,15 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
         });
         const json = await res.json();
         if (!res.ok || !json.success) {
-          const { error } = await supabase.from("tours").insert([payload]);
+          if (res.status >= 400 && res.status < 500) {
+            throw new Error(json.error || json.message || "Failed to create tour package");
+          }
+          const fallbackPayload: Record<string, any> = { ...payload };
+          delete fallbackPayload.faqs;
+          delete fallbackPayload.route;
+          delete fallbackPayload.target_customers;
+          delete fallbackPayload.launch_priority;
+          const { error } = await supabase.from("tours").insert([fallbackPayload]);
           if (error) throw new Error(json.error || error.message);
         }
         setSuccessMsg("New tour package successfully created!");
@@ -493,7 +531,225 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
   ];
 
   const currentDestObj = destinations.find((d) => d.id === destinationId);
-  const displayDestName = currentDestObj?.name || state || "Incredible India";
+  const displayDestName = currentDestObj?.name || city || state || "Incredible India";
+
+  const availableStates = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of INDIAN_STATE_NAMES) {
+      map.set(s.toLowerCase(), s);
+    }
+    for (const d of destinations) {
+      if (d.state?.trim()) {
+        const key = d.state.trim().toLowerCase();
+        if (!map.has(key)) map.set(key, d.state.trim());
+      }
+    }
+    if (state.trim()) {
+      const key = state.trim().toLowerCase();
+      if (!map.has(key)) map.set(key, state.trim());
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [destinations, state]);
+
+  const filteredDestinations = React.useMemo(() => {
+    const normalizedState = state.trim().toLowerCase();
+    if (!normalizedState) return destinations;
+    return destinations.filter(
+      (d) => (d.state || "").trim().toLowerCase() === normalizedState
+    );
+  }, [destinations, state]);
+
+  const availableCities = React.useMemo(() => {
+    const map = new Map<string, string>();
+    const addCity = (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const key = trimmed.toLowerCase();
+      if (!map.has(key)) map.set(key, trimmed);
+    };
+    for (const c of getCitiesForState(state)) addCity(c);
+    for (const d of filteredDestinations) addCity(d.name);
+    for (const c of customCitiesByState[state] || []) addCity(c);
+    if (city.trim()) addCity(city);
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+  }, [state, filteredDestinations, customCitiesByState, city]);
+
+  const handleStateChange = (nextState: string) => {
+    setState(nextState);
+    setDestFeedback("");
+    setShowAddCity(false);
+    setShowAddDest(false);
+    if (destinationId) {
+      const selected = destinations.find((d) => d.id === destinationId);
+      if (
+        selected?.state &&
+        nextState.trim() &&
+        selected.state.trim().toLowerCase() !== nextState.trim().toLowerCase()
+      ) {
+        setDestinationId("");
+      }
+    }
+    if (nextState.trim().toLowerCase() !== state.trim().toLowerCase()) {
+      setCity("");
+    }
+  };
+
+  const handleCitySelect = (nextCity: string) => {
+    setCity(nextCity);
+    setDestFeedback("");
+    if (!nextCity) return;
+    const match = filteredDestinations.find(
+      (d) => d.name.trim().toLowerCase() === nextCity.trim().toLowerCase()
+    );
+    if (match) {
+      setDestinationId(match.id);
+    }
+  };
+
+  const handleAddCustomCity = () => {
+    const trimmed = newCityName.trim();
+    if (!trimmed) return;
+    const stateKey = state.trim() || "Other";
+    setCustomCitiesByState((prev) => ({
+      ...prev,
+      [stateKey]: [...(prev[stateKey] || []), trimmed],
+    }));
+    handleCitySelect(trimmed);
+    setNewCityName("");
+    setShowAddCity(false);
+  };
+
+  const handleCreateDestination = async () => {
+    const targetName = (newDestName || city).trim();
+    const targetState = state.trim();
+    if (!targetName) {
+      setDestFeedback("Please enter a destination name.");
+      return;
+    }
+    if (!targetState) {
+      setDestFeedback("Please select a State / Region first.");
+      return;
+    }
+
+    setCreatingDest(true);
+    setDestFeedback("");
+    try {
+      if (!isConfigured) {
+        const localDest: Destination = {
+          id: `local-${Date.now()}`,
+          name: targetName,
+          slug: slugify(targetName),
+          state: targetState,
+          description: null,
+          cover_image: null,
+          gallery_images: [],
+          best_time_to_visit: null,
+          attractions: [],
+          meta_title: null,
+          meta_description: null,
+          status: "published",
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        setDestinations((prev) => [...prev, localDest]);
+        setDestinationId(localDest.id);
+        setCity(targetName);
+        setNewDestName("");
+        setShowAddDest(false);
+        setDestFeedback(`Added "${targetName}" under ${targetState}.`);
+        return;
+      }
+
+      const adminToken = await getAdminBearerToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (adminToken) headers["Authorization"] = `Bearer ${adminToken}`;
+
+      const res = await fetch("/api/destinations", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          name: targetName,
+          slug: slugify(targetName),
+          state: targetState,
+          status: "published",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.error || json.message || "Failed to add destination");
+      }
+
+      const created = json.data as Destination;
+      setDestinations((prev) =>
+        prev.some((d) => d.id === created.id) ? prev : [...prev, created]
+      );
+      setDestinationId(created.id);
+      setCity(created.name);
+      setNewDestName("");
+      setShowAddDest(false);
+      setDestFeedback(`Added "${created.name}" to ${targetState} destinations.`);
+    } catch (err: unknown) {
+      setDestFeedback(
+        err instanceof Error ? err.message : "Could not create destination"
+      );
+    } finally {
+      setCreatingDest(false);
+    }
+  };
+
+  const routeStops = React.useMemo(
+    () =>
+      route
+        .split(/\s*(?:→|->)\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [route]
+  );
+
+  const handleAddRouteStop = () => {
+    const incoming = newRouteStop
+      .split(/\s*(?:→|->)\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
+    setRoute([...routeStops, ...incoming].join(" → "));
+    setNewRouteStop("");
+  };
+
+  const handleRemoveRouteStop = (idx: number) => {
+    setRoute(routeStops.filter((_, i) => i !== idx).join(" → "));
+  };
+
+  const targetCustomerList = React.useMemo(
+    () =>
+      targetCustomers
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [targetCustomers]
+  );
+
+  const handleAddTargetCustomer = () => {
+    const incoming = newTargetCustomer
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
+    const existingLower = new Set(targetCustomerList.map((s) => s.toLowerCase()));
+    const merged = [...targetCustomerList];
+    for (const item of incoming) {
+      if (!existingLower.has(item.toLowerCase())) {
+        existingLower.add(item.toLowerCase());
+        merged.push(item);
+      }
+    }
+    setTargetCustomers(merged.join(", "));
+    setNewTargetCustomer("");
+  };
+
+  const handleRemoveTargetCustomer = (idx: number) => {
+    setTargetCustomers(targetCustomerList.filter((_, i) => i !== idx).join(", "));
+  };
 
   return (
     <div className="w-full max-w-[1440px] mx-auto pb-32 font-sans space-y-6">
@@ -700,51 +956,169 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
           {(activeTab === "destination" || activeTab === "all") && (
             <div className="bg-white rounded-2xl border border-[#E5EAF1] p-5 sm:p-6 shadow-xs space-y-4">
               <div className="border-b border-[#E5EAF1] pb-3">
-                <h2 className="text-sm font-bold text-[#082B50] font-display flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#082B50] text-white text-[10px] font-bold flex items-center justify-center">
+                <h2 className="admin-section-heading text-[#082B50] font-display flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-[#082B50] text-white text-[11px] font-bold flex items-center justify-center">
                     2
                   </span>
                   <span>Destination & Category</span>
                 </h2>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <p className="admin-helper text-[#64748B] mt-0.5">
                   Location mapping and holiday style classification
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                    Destination Location
+                  <label className="admin-label block text-[#172B4D] mb-1">
+                    State / Region
                   </label>
                   <select
-                    value={destinationId}
-                    onChange={(e) => {
-                      setDestinationId(e.target.value);
-                      const selected = destinations.find((d) => d.id === e.target.value);
-                      if (selected?.state) setState(selected.state);
-                    }}
-                    className="w-full h-11 px-3 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] font-medium focus:bg-white focus:outline-hidden"
+                    value={state}
+                    onChange={(e) => handleStateChange(e.target.value)}
+                    className="admin-input w-full h-11 px-3 bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] focus:bg-white focus:outline-hidden"
                   >
-                    <option value="">Select Destination...</option>
-                    {destinations.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name} {d.state ? `(${d.state})` : ""}
+                    <option value="">Select State / Region...</option>
+                    {availableStates.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#172B4D] mb-1">
-                    State / Region
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Jammu & Kashmir"
-                    value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    className="w-full h-11 px-3.5 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] focus:bg-white focus:outline-hidden"
-                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs font-bold text-[#172B4D]">
+                      Destination Location
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAddDest((prev) => !prev);
+                        if (!newDestName && city) setNewDestName(city);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F15A24] hover:text-[#d94815] cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>{showAddDest ? "Cancel" : "Add Option"}</span>
+                    </button>
+                  </div>
+                  <select
+                    value={destinationId}
+                    onChange={(e) => {
+                      setDestinationId(e.target.value);
+                      const selected = destinations.find((d) => d.id === e.target.value);
+                      if (selected?.state) setState(selected.state);
+                      if (selected?.name) setCity(selected.name);
+                    }}
+                    className="w-full h-11 px-3 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] font-medium focus:bg-white focus:outline-hidden"
+                  >
+                    <option value="">
+                      {state
+                        ? filteredDestinations.length > 0
+                          ? `Select Destination in ${state}...`
+                          : `No saved destinations in ${state}`
+                        : "Select Destination..."}
+                    </option>
+                    {filteredDestinations.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} {!state && d.state ? `(${d.state})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  {showAddDest && (
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        placeholder={
+                          state
+                            ? `New destination in ${state}...`
+                            : "Select State first..."
+                        }
+                        value={newDestName}
+                        onChange={(e) => setNewDestName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleCreateDestination();
+                          }
+                        }}
+                        className="flex-1 h-9 px-3 text-xs bg-white border border-[#DCEAF3] rounded-lg text-[#172B4D] focus:outline-hidden focus:border-[#082B50]"
+                      />
+                      <button
+                        type="button"
+                        disabled={creatingDest}
+                        onClick={handleCreateDestination}
+                        className="h-9 px-3 rounded-lg bg-[#082B50] hover:bg-[#123F68] disabled:opacity-50 text-white text-xs font-bold cursor-pointer shrink-0"
+                      >
+                        {creatingDest ? "..." : "Add"}
+                      </button>
+                    </div>
+                  )}
+                  {destFeedback && (
+                    <p className="mt-1 text-[11px] font-medium text-[#082B50]">
+                      {destFeedback}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs font-bold text-[#172B4D]">
+                      City
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddCity((prev) => !prev)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F15A24] hover:text-[#d94815] cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>{showAddCity ? "Cancel" : "Add City"}</span>
+                    </button>
+                  </div>
+                  <select
+                    value={city}
+                    onChange={(e) => handleCitySelect(e.target.value)}
+                    disabled={!state && availableCities.length === 0}
+                    className="w-full h-11 px-3 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] font-medium focus:bg-white focus:outline-hidden disabled:opacity-60"
+                  >
+                    <option value="">
+                      {state
+                        ? `Select City in ${state}...`
+                        : "Select State first..."}
+                    </option>
+                    {availableCities.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  {showAddCity && (
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        placeholder={
+                          state ? `Add city in ${state}...` : "Enter city name..."
+                        }
+                        value={newCityName}
+                        onChange={(e) => setNewCityName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddCustomCity();
+                          }
+                        }}
+                        className="flex-1 h-9 px-3 text-xs bg-white border border-[#DCEAF3] rounded-lg text-[#172B4D] focus:outline-hidden focus:border-[#082B50]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomCity}
+                        className="h-9 px-3 rounded-lg bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold cursor-pointer shrink-0"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -788,26 +1162,104 @@ export default function TourForm({ initialData, isEdit = false }: TourFormProps)
                   <label className="block text-xs font-bold text-[#172B4D] mb-1">
                     Travel Route / Stops Sequence
                   </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Srinagar → Gulmarg → Pahalgam → Srinagar"
-                    value={route}
-                    onChange={(e) => setRoute(e.target.value)}
-                    className="w-full h-11 px-3.5 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] focus:bg-white focus:outline-hidden font-medium"
-                  />
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1 min-h-11 px-3 py-1.5 bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#082B50]">
+                      {routeStops.map((stop, idx) => (
+                        <React.Fragment key={`${stop}-${idx}`}>
+                          {idx > 0 && (
+                            <span className="text-xs font-bold text-slate-400">→</span>
+                          )}
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF6FC] border border-[#DCEAF3] text-xs font-semibold text-[#082B50]">
+                            <span>{stop}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveRouteStop(idx)}
+                              aria-label={`Remove ${stop}`}
+                              className="text-slate-400 hover:text-red-500 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        </React.Fragment>
+                      ))}
+                      <input
+                        type="text"
+                        placeholder={
+                          routeStops.length === 0
+                            ? "e.g. Srinagar → Gulmarg → Pahalgam"
+                            : "Add next stop..."
+                        }
+                        value={newRouteStop}
+                        onChange={(e) => setNewRouteStop(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddRouteStop();
+                          }
+                        }}
+                        className="flex-1 min-w-[140px] h-7 px-1 text-xs bg-transparent text-[#172B4D] focus:outline-hidden font-medium"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddRouteStop}
+                      className="h-11 px-4 rounded-xl bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-3">
                   <label className="block text-xs font-bold text-[#172B4D] mb-1">
                     Ideal Travellers / Target Customer Segment
                   </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Couples, honeymooners, nature lovers, photographers"
-                    value={targetCustomers}
-                    onChange={(e) => setTargetCustomers(e.target.value)}
-                    className="w-full h-11 px-3.5 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] focus:bg-white focus:outline-hidden"
-                  />
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1 min-h-11 px-3 py-1.5 bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl flex flex-wrap items-center gap-1.5 focus-within:bg-white focus-within:border-[#082B50]">
+                      {targetCustomerList.map((seg, idx) => (
+                        <span
+                          key={`${seg}-${idx}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] border border-[#DCEAF3] text-xs font-semibold text-[#082B50]"
+                        >
+                          <span>{seg}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTargetCustomer(idx)}
+                            aria-label={`Remove ${seg}`}
+                            className="text-slate-400 hover:text-red-500 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                      <input
+                        type="text"
+                        placeholder={
+                          targetCustomerList.length === 0
+                            ? "e.g. Couples, honeymooners, nature lovers, photographers"
+                            : "Add segment..."
+                        }
+                        value={newTargetCustomer}
+                        onChange={(e) => setNewTargetCustomer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddTargetCustomer();
+                          }
+                        }}
+                        className="flex-1 min-w-[160px] h-7 px-1 text-xs bg-transparent text-[#172B4D] focus:outline-hidden"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddTargetCustomer}
+                      className="h-11 px-4 rounded-xl bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -26,6 +26,11 @@ export default function BlogCard({ blog }: BlogCardProps) {
             src={blog.featured_image}
             alt={blog.image_alt || `${blog.title} - TourTripHolidays Travel Guide`}
             fill
+            unoptimized={
+              blog.featured_image.startsWith("http") &&
+              !blog.featured_image.includes("supabase.co") &&
+              !blog.featured_image.includes("unsplash.com")
+            }
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover object-center w-full h-full group-hover:scale-105 transition-transform duration-500"
           />

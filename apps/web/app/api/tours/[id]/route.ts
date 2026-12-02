@@ -4,6 +4,10 @@ import { verifyAdminAuth, getRequesterAuth } from "@/lib/supabase/auth-guard";
 import { slugify } from "@/lib/utils";
 import { DEFAULT_TOURS } from "@/lib/tour-default-data";
 
+export const dynamic = "force-dynamic";
+
+const OPTIONAL_TOUR_COLUMNS = ["faqs", "route", "target_customers", "launch_priority"] as const;
+
 interface RouteContext {
   params: Promise<{
     id: string;
@@ -609,13 +613,40 @@ export async function PUT(request: Request, context: RouteContext) {
       updatePayload.featured = Boolean(body.featured);
     }
 
-    // 6. Execute update on public.tours
-    const { data: updatedTour, error: updateError } = await client
+    // 6. Execute update on public.tours (retry stripping missing optional columns if remote schema lags behind)
+    let currentUpdatePayload: Record<string, unknown> = { ...updatePayload };
+    let updateResult = await client
       .from("tours")
-      .update(updatePayload)
+      .update(currentUpdatePayload)
       .eq("id", tourId)
       .select("*, destination:destinations(id, name, slug, state)")
       .single();
+
+    for (let attempt = 0; attempt < OPTIONAL_TOUR_COLUMNS.length && updateResult.error; attempt++) {
+      const errMsg = updateResult.error.message || "";
+      if (!errMsg.includes("column") && !errMsg.includes("schema cache")) break;
+
+      const mentionedCol = OPTIONAL_TOUR_COLUMNS.find((col) => errMsg.includes(col));
+      const nextPayload = { ...currentUpdatePayload };
+      if (mentionedCol && mentionedCol in nextPayload) {
+        delete nextPayload[mentionedCol];
+      } else {
+        for (const col of OPTIONAL_TOUR_COLUMNS) {
+          delete nextPayload[col];
+        }
+      }
+
+      if (Object.keys(nextPayload).length === Object.keys(currentUpdatePayload).length) break;
+      currentUpdatePayload = nextPayload;
+      updateResult = await client
+        .from("tours")
+        .update(currentUpdatePayload)
+        .eq("id", tourId)
+        .select("*, destination:destinations(id, name, slug, state)")
+        .single();
+    }
+
+    const { data: updatedTour, error: updateError } = updateResult;
 
     if (updateError) {
       const isUniqueViolation = updateError.code === "23505";

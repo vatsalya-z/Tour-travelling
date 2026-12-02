@@ -6,6 +6,8 @@ import { STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo/schema";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildPageMetadata({
   title: STATIC_PAGE_METADATA.blog.title,
   useAbsoluteTitle: true,
