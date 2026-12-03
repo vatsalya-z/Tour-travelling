@@ -216,85 +216,93 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#EAF6FC] flex items-center justify-center text-[#082B50] flex-shrink-0">
-            <Users className="w-6 h-6" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#EAF6FC] flex items-center justify-center text-[#082B50] flex-shrink-0">
+            <Users className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-[#64748B]">Total Registered</p>
-            <h3 className="text-xl font-bold text-[#082B50] mt-0.5">{totalCustomersCount}</h3>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#FFF4EE] flex items-center justify-center text-[#F04B16] flex-shrink-0">
-            <ShoppingBag className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-[#64748B]">Active Bookers</p>
-            <h3 className="text-xl font-bold text-[#082B50] mt-0.5">{customersWithBookings}</h3>
+          <div className="min-w-0">
+            <p className="admin-helper font-medium text-[#64748B] truncate">Total Registered</p>
+            <h3 className="admin-card-heading sm:text-xl font-bold text-[#082B50] mt-0.5">{totalCustomersCount}</h3>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#E8F8F0] flex items-center justify-center text-[#16A36A] flex-shrink-0">
-            <Calendar className="w-6 h-6" />
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#FFF4EE] flex items-center justify-center text-[#F04B16] flex-shrink-0">
+            <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-[#64748B]">Total Bookings</p>
-            <h3 className="text-xl font-bold text-[#082B50] mt-0.5">{totalBookingsSum}</h3>
+          <div className="min-w-0">
+            <p className="admin-helper font-medium text-[#64748B] truncate">Active Bookers</p>
+            <h3 className="admin-card-heading sm:text-xl font-bold text-[#082B50] mt-0.5">{customersWithBookings}</h3>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-4 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#FAF5FF] flex items-center justify-center text-[#9333EA] flex-shrink-0">
-            <CreditCard className="w-6 h-6" />
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#E8F8F0] flex items-center justify-center text-[#16A36A] flex-shrink-0">
+            <Calendar className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <p className="text-xs font-medium text-[#64748B]">Total Revenue</p>
-            <h3 className="text-xl font-bold text-[#082B50] mt-0.5">{formatCurrency(totalSpentSum)}</h3>
+          <div className="min-w-0">
+            <p className="admin-helper font-medium text-[#64748B] truncate">Total Bookings</p>
+            <h3 className="admin-card-heading sm:text-xl font-bold text-[#082B50] mt-0.5">{totalBookingsSum}</h3>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-[#E5EAF1] shadow-xs flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#FAF5FF] flex items-center justify-center text-[#9333EA] flex-shrink-0">
+            <CreditCard className="w-5 h-5 sm:w-6 sm:h-6" />
+          </div>
+          <div className="min-w-0">
+            <p className="admin-helper font-medium text-[#64748B] truncate">Total Revenue</p>
+            <h3 className="admin-card-heading sm:text-xl font-bold text-[#082B50] mt-0.5 truncate">{formatCurrency(totalSpentSum)}</h3>
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#E5EAF1] shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E5EAF1] shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 w-full sm:w-auto">
-          <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by customer name, email, or mobile..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-[#172B4D] placeholder-[#94A3B8] focus:bg-white focus:outline-hidden"
+            className="admin-input w-full h-11 sm:h-10 pl-10 pr-9 bg-[#F5F8FC] border border-[#E5EAF1] rounded-xl sm:rounded-lg text-[#172B4D] placeholder-[#94A3B8] focus:bg-white focus:outline-hidden"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-            <Filter className="w-3.5 h-3.5 text-[#64748B]" />
-            <span>Role:</span>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex items-center gap-1.5 bg-[#F5F8FC] border border-[#E5EAF1] rounded-xl sm:rounded-lg px-3 h-10">
+            <Filter className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-2.5 py-1.5 bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-xs font-medium text-[#172B4D] focus:bg-white focus:outline-hidden cursor-pointer"
+              className="w-full bg-transparent border-0 text-xs font-medium text-[#172B4D] focus:outline-hidden cursor-pointer"
             >
               <option value="all">All Roles ({customers.length})</option>
               <option value="customer">Customers Only</option>
-              <option value="admin">Administrators Only</option>
+              <option value="admin">Admins Only</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
-            <span>Sort:</span>
+          <div className="flex items-center gap-1.5 bg-[#F5F8FC] border border-[#E5EAF1] rounded-xl sm:rounded-lg px-3 h-10">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-2.5 py-1.5 bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-xs font-medium text-[#172B4D] focus:bg-white focus:outline-hidden cursor-pointer"
+              className="w-full bg-transparent border-0 text-xs font-medium text-[#172B4D] focus:outline-hidden cursor-pointer"
             >
-              <option value="newest">Newest Registered</option>
-              <option value="oldest">Oldest Registered</option>
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
               <option value="bookings">Most Bookings</option>
             </select>
           </div>
@@ -317,8 +325,100 @@ export default function AdminUsersPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            {/* Mobile-Native Card List (< md) */}
+            <div className="block md:hidden divide-y divide-[#E5EAF1]">
+              {filtered.map((c) => {
+                const bookingCount = c.total_bookings || 0;
+                const isAdminRole = c.role === "admin" || c.role === "super_admin";
+                return (
+                  <div key={c.id} className="p-4 space-y-3 bg-white active:bg-[#F8FAFC] transition-colors">
+                    {/* Top Row: Avatar + Name + Role Badge */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-full bg-[#082B50] text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-xs">
+                          {c.full_name?.charAt(0).toUpperCase() || c.email?.charAt(0).toUpperCase() || "C"}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="admin-card-heading text-[#172B4D] truncate">
+                            {c.full_name || "Unnamed Customer"}
+                          </p>
+                          <p className="admin-helper text-[#64748B] truncate">
+                            {c.email || "No email"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {isAdminRole ? (
+                        <span className="admin-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF4EE] text-[#F04B16] shrink-0">
+                          <Shield className="w-3 h-3" />
+                          <span>Admin</span>
+                        </span>
+                      ) : (
+                        <span className="admin-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F5F8FC] border border-[#E5EAF1] text-[#082B50] shrink-0">
+                          <User className="w-3 h-3" />
+                          <span>Customer</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Meta Strip */}
+                    <div className="grid grid-cols-2 gap-2 bg-[#F8FAFC] rounded-xl p-2.5 border border-[#E5EAF1]">
+                      <div className="min-w-0">
+                        <span className="admin-helper text-[#64748B] block">Mobile</span>
+                        <span className="admin-label text-[#172B4D] truncate block">
+                          {c.mobile_number || "Not provided"}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="admin-helper text-[#64748B] block">Joined</span>
+                        <span className="admin-label text-[#172B4D] block">
+                          {formatDate(c.created_at)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action Bar */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      {bookingCount > 0 ? (
+                        <span className="admin-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F8F0] text-[#16A36A]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{bookingCount} {bookingCount === 1 ? "Trip" : "Trips"}</span>
+                        </span>
+                      ) : (
+                        <span className="admin-badge inline-flex items-center px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#64748B]">
+                          0 Bookings
+                        </span>
+                      )}
+
+                      <div className="flex items-center gap-2">
+                        {c.mobile_number && (
+                          <a
+                            href={`tel:${c.mobile_number}`}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8F8F0] text-[#16A36A] text-xs font-bold active:scale-95 transition-transform"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Call</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetails(c.id)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#082B50] text-white text-xs font-bold active:scale-95 transition-transform cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#F15A24]" />
+                          <span>View Details</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-[#64748B] font-medium">
                   <th className="py-3 px-4">Customer</th>
@@ -415,18 +515,19 @@ export default function AdminUsersPage() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
-      {/* Customer Details Slide-over Modal */}
+      {/* Customer Details Slide-over Modal (Bottom Sheet on Mobile) */}
       {selectedCustomerId && (
         <div
-          className="fixed inset-0 z-50 bg-[#082B50]/50 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-[#082B50]/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
           onClick={handleCloseDetails}
         >
           <div
-            className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#E5EAF1] overflow-hidden my-8"
+            className="w-full max-w-2xl bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5EAF1] overflow-hidden sm:my-8 max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

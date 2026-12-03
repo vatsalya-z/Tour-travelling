@@ -310,14 +310,6 @@ export default function AdminToursPage() {
 
         <div className="flex items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
           <Link
-            href="/admin/tours/ai-images"
-            className="admin-btn-text flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#082B50] hover:bg-[#123F68] text-white shadow-xs transition-all active:scale-95"
-          >
-            <Sparkles className="w-4 h-4 text-[#F04B16]" />
-            <span>Generate AI Images</span>
-          </Link>
-
-          <Link
             href="/admin/tours/create"
             className="admin-btn-text flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#F04B16] hover:bg-[#d94012] text-white shadow-xs transition-all active:scale-95"
           >
