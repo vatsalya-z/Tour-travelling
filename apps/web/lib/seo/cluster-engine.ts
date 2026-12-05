@@ -7,6 +7,8 @@ import {
 } from "@/types/cluster";
 import { DEFAULT_TOURS } from "@/lib/tour-default-data";
 import { getSupabaseApiClient } from "@/lib/supabase/api";
+import { ALL_KASHMIR_INTERNAL_LINKS } from "@/data/seo/kashmirInternalLinks";
+import { getInternalLinkSectionsForDestination } from "@/data/seo/destinationInternalLinks";
 
 async function getPublishedToursForClusters(): Promise<Tour[]> {
   try {
@@ -704,6 +706,94 @@ export async function getAllValidClusters(options?: {
       allClusters.push(customCluster);
       if (customCluster.clusterType === "origin_city") originClusters.push(customCluster);
       else if (customCluster.clusterType === "destination_city") destCityClusters.push(customCluster);
+    }
+
+    // 4. Register regional city & state origin landing pages for every published destination
+    {
+      const destStats = summarizePackageStats(tours);
+      const minPriceLabel = destStats.minPrice
+        ? `₹${destStats.minPrice.toLocaleString("en-IN")}`
+        : null;
+
+      const originItems =
+        destinationSlug === "kashmir"
+          ? ALL_KASHMIR_INTERNAL_LINKS
+          : getInternalLinkSectionsForDestination(
+              destinationSlug,
+              destinationName,
+              destStats.pickupPoints.slice(0, 3).join(" / ")
+            ).flatMap((section) => section.items);
+
+      for (const item of originItems) {
+        const alreadyExists = allClusters.some(
+          (c) =>
+            c.destinationSlug === destinationSlug &&
+            c.clusterSlug.toLowerCase() === item.slug.toLowerCase()
+        );
+        if (alreadyExists) continue;
+
+        const baseOriginCluster: ResolvedSeoCluster = {
+          id: `auto-${destinationSlug}-${item.slug}`,
+          destinationSlug,
+          destinationName,
+          clusterType: "origin_city",
+          clusterSlug: item.slug,
+          urlPath: item.href,
+          stateName,
+          cityName: item.name,
+          title: item.anchorText,
+          intro: `Book curated ${destinationName} tour packages from ${item.name} with TourTripHolidays. ${item.connectivityNote} Choose from ${tours.length} verified ${destStats.suggestedDuration} itineraries covering ${
+            destStats.placesCovered.slice(0, 5).join(", ") || destinationName
+          } with private transfers and verified stays.`,
+          travelInfo: {
+            suggested_duration: destStats.suggestedDuration,
+            places_covered: destStats.placesCovered,
+            pickup_points: destStats.pickupPoints,
+            highlights: destStats.highlights,
+            how_to_reach: item.connectivityNote,
+          },
+          faqs: [
+            {
+              question: `How can I travel from ${item.name} for ${destinationName} tour packages?`,
+              answer: `${item.connectivityNote} Our dedicated local team coordinates pickup and sightseeing transfers throughout your trip.`,
+            },
+            {
+              question: `What is the starting price for ${destinationName} tour packages from ${item.name}?`,
+              answer: `Our published ${destinationName} land packages ${
+                minPriceLabel
+                  ? `start from ${minPriceLabel} per person`
+                  : "offer flexible custom pricing"
+              } across ${tours.length} verified ${
+                tours.length === 1 ? "itinerary" : "itineraries"
+              } (${destStats.suggestedDuration}), including verified accommodations and private transfers.`,
+            },
+            {
+              question: `Can I customize a ${destinationName} itinerary from ${item.name}?`,
+              answer: `Yes. All ${tours.length} ${destinationName} packages (${tours
+                .map((t) => t.name)
+                .join("; ")}) can be customized for travel dates, arrival times from ${item.name}, hotel category, and private vehicle upgrades.`,
+            },
+          ],
+          heroImage: defaultHero,
+          thumbnailImage: defaultHero,
+          seoTitle: `${item.anchorText} | TourTripHolidays`,
+          seoDescription: `Book ${tours.length} verified ${item.anchorText}${
+            minPriceLabel ? ` starting ${minPriceLabel}` : ""
+          } (${destStats.suggestedDuration}). Verified stays, curated sightseeing & private transfers.`,
+          status: "published",
+          tours,
+          isAdminManaged: false,
+        };
+
+        const resolved = applyAdminOverride(
+          baseOriginCluster,
+          overrideMap.get(`${destinationSlug}/${item.slug}`),
+          publishedTours
+        );
+        if (resolved) {
+          allClusters.push(resolved);
+        }
+      }
     }
 
     groups.push({

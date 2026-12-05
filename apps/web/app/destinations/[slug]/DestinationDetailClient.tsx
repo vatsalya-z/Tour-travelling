@@ -30,6 +30,8 @@ import { EnquiryPackageInfo } from "@/types/lead";
 import { formatCurrency } from "@/lib/utils";
 import { SITE_CONFIG } from "@/data/seo/pageMetadata";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import DestinationInternalLinks from "@/components/seo/DestinationInternalLinks";
+import { resolveClusterDestination } from "@/data/seo/destinationInternalLinks";
 import MobileBottomBar from "@/components/shared/MobileBottomBar";
 
 const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
@@ -524,12 +526,9 @@ export default function DestinationDetailClient({
                   return (
                     <article
                       key={tour.id}
-                      className="bg-white rounded-2xl border border-[#DCEAF3] overflow-hidden shadow-xs hover:border-[#F15A24]/60 hover:shadow-lg transition-all flex flex-col"
+                      className="relative bg-white rounded-2xl border border-[#DCEAF3] overflow-hidden shadow-xs hover:border-[#F15A24]/60 hover:shadow-lg active:scale-[0.99] transition-all flex flex-col group cursor-pointer"
                     >
-                      <Link
-                        href={`/tours/${tour.slug}`}
-                        className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden block group"
-                      >
+                      <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
                         {tour.cover_image ? (
                           <Image
                             src={tour.cover_image}
@@ -553,15 +552,13 @@ export default function DestinationDetailClient({
                             </span>
                           )}
                         </div>
-                      </Link>
+                      </div>
 
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <Link href={`/tours/${tour.slug}`}>
-                            <h3 className="text-base font-extrabold text-[#082B50] hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug">
-                              {tour.name}
-                            </h3>
-                          </Link>
+                          <h3 className="text-base font-extrabold text-[#082B50] group-hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug">
+                            {tour.name}
+                          </h3>
 
                           {tour.short_description && (
                             <p className="mt-1.5 text-xs text-slate-500 line-clamp-2">
@@ -619,13 +616,13 @@ export default function DestinationDetailClient({
                             <button
                               type="button"
                               onClick={() => openTourEnquiry(tour)}
-                              className="px-3 py-2 rounded-xl border border-[#DCEAF3] text-[#082B50] hover:border-[#F15A24] hover:text-[#F15A24] text-xs font-bold transition-colors cursor-pointer"
+                              className="relative z-10 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCEAF3] text-[#082B50] hover:border-[#F15A24] hover:text-[#F15A24] text-xs font-bold transition-colors cursor-pointer bg-white active:scale-[0.97]"
                             >
                               Enquire
                             </button>
                             <Link
                               href={`/tours/${tour.slug}`}
-                              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold transition-colors"
+                              className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white text-xs font-bold transition-colors after:absolute after:inset-0 active:scale-[0.97]"
                             >
                               <span>View Details</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -698,17 +695,17 @@ export default function DestinationDetailClient({
           <section className="bg-white rounded-2xl border border-[#DCEAF3] p-6 sm:p-8 shadow-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-5 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-[#082B50] text-white flex items-center justify-center">
-                  <MapIcon className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-xl bg-[#082B50] text-[#F15A24] flex items-center justify-center shadow-xs">
+                  <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#F15A24]">
-                    Location &amp; Support
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#F15A24] block">
+                    Visit Us
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#082B50] font-display mt-0.5">
-                    {destination.map_heading || `${SITE_CONFIG.name} Travel Desk`}
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#082B50] font-display mt-1">
+                    {destination.map_heading || "Corporate Office"}
                   </h2>
-                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
                     {destination.map_address ||
                       `${SITE_CONFIG.address.display} · Serving ${destination.name}, ${destination.state}`}
                   </p>
@@ -719,17 +716,17 @@ export default function DestinationDetailClient({
                     href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-xs transition-all"
+                    className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-[0.98]"
                   >
-                    <Navigation className="w-4 h-4" />
                     <span>Get Directions</span>
+                    <ArrowRight className="w-4 h-4" />
                   </a>
                   <a
                     href={`tel:${SITE_CONFIG.phoneRaw}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DCEAF3] hover:border-[#082B50] text-[#082B50] text-xs sm:text-sm font-bold transition-colors"
+                    className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#DCEAF3] hover:border-[#082B50] bg-white text-[#082B50] text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
                   >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>Call {SITE_CONFIG.phone}</span>
+                    <Phone className="w-3.5 h-3.5 text-[#F15A24]" />
+                    <span>Call us</span>
                   </a>
                 </div>
               </div>
@@ -842,6 +839,20 @@ export default function DestinationDetailClient({
             )}
           </div>
         </section>
+
+        {(() => {
+          const resolvedDest = resolveClusterDestination(
+            destination.name || destination.state,
+            destination.slug
+          );
+          if (!resolvedDest) return null;
+          return (
+            <DestinationInternalLinks
+              destinationSlug={resolvedDest.destinationSlug}
+              destinationName={resolvedDest.destinationName}
+            />
+          );
+        })()}
       </main>
 
       <EnquiryModal

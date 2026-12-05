@@ -28,6 +28,7 @@ import { formatCurrency } from "@/lib/utils";
 import { EnquiryPackageInfo } from "@/types/lead";
 import { SITE_CONFIG } from "@/data/seo/pageMetadata";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import DestinationInternalLinks from "@/components/seo/DestinationInternalLinks";
 import MobileBottomBar from "@/components/shared/MobileBottomBar";
 
 const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
@@ -223,8 +224,15 @@ export default function ClusterDetailClient({
     `Hello TourTripHolidays, I would like to enquire about ${cluster.title}.`
   )}`;
 
+  const isLocalDestinationCity =
+    !cluster.cityName ||
+    ["srinagar", "jammu", "gulmarg", "sonamarg", "pahalgam", "doodhpathri", "bhubaneswar", "puri", "konark", "jaipur", "jodhpur", "udaipur", "munnar", "alleppey", "kochi", "shimla", "manali", "shillong", "guwahati"].includes(
+      cluster.cityName.toLowerCase()
+    );
   const mapQuery = encodeURIComponent(
-    `${locationLabel}, ${cluster.stateName}, India`
+    cluster.clusterType === "origin_city" && !isLocalDestinationCity
+      ? `${cluster.destinationName}, ${cluster.stateName}, India`
+      : `${locationLabel}, ${cluster.stateName}, India`
   );
 
   return (
@@ -241,6 +249,10 @@ export default function ClusterDetailClient({
             className="object-cover object-center"
           />
         )}
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-[#082B50]/85 via-[#082B50]/75 to-[#082B50]/90"
+          aria-hidden="true"
+        />
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-12 sm:pt-7 sm:pb-16 text-center">
           <div className="mb-4 drop-shadow-sm">
@@ -278,11 +290,11 @@ export default function ClusterDetailClient({
           )}
 
           {/* Primary 3-Button CTA Row */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => openEnquiryForCluster("Cluster Hero CTA")}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] cursor-pointer"
             >
               <span>Get Free Custom Quote</span>
               <ArrowRight className="w-4 h-4" />
@@ -292,7 +304,7 @@ export default function ClusterDetailClient({
               href={whatsappClusterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold shadow-md transition-all"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98]"
             >
               <FaWhatsapp className="w-4 h-4" />
               <span>WhatsApp Us</span>
@@ -302,7 +314,7 @@ export default function ClusterDetailClient({
               href={`/packages?search=${encodeURIComponent(
                 cluster.destinationSlug
               )}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition-all"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition-all active:scale-[0.98]"
             >
               <span>All {cluster.destinationName} Packages</span>
             </Link>
@@ -357,12 +369,9 @@ export default function ClusterDetailClient({
               return (
                 <article
                   key={tour.id}
-                  className="bg-white rounded-2xl border border-[#DCEAF3] overflow-hidden shadow-xs hover:border-[#F15A24]/60 hover:shadow-lg transition-all flex flex-col"
+                  className="relative bg-white rounded-2xl border border-[#DCEAF3] overflow-hidden shadow-xs hover:border-[#F15A24]/60 hover:shadow-lg active:scale-[0.99] transition-all flex flex-col group cursor-pointer"
                 >
-                  <Link
-                    href={`/tours/${tour.slug}`}
-                    className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden block group"
-                  >
+                  <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden">
                     {tour.cover_image ? (
                       <Image
                         src={tour.cover_image}
@@ -386,15 +395,13 @@ export default function ClusterDetailClient({
                         </span>
                       )}
                     </div>
-                  </Link>
+                  </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <Link href={`/tours/${tour.slug}`}>
-                        <h3 className="text-base font-extrabold text-[#082B50] hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug">
-                          {tour.name}
-                        </h3>
-                      </Link>
+                      <h3 className="text-base font-extrabold text-[#082B50] group-hover:text-[#F15A24] transition-colors line-clamp-2 leading-snug">
+                        {tour.name}
+                      </h3>
 
                       {tour.pickup_location && (
                         <p className="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
@@ -455,13 +462,13 @@ export default function ClusterDetailClient({
                         <button
                           type="button"
                           onClick={() => openEnquiryForTour(tour)}
-                          className="px-3 py-2 rounded-xl border border-[#DCEAF3] text-[#082B50] hover:border-[#F15A24] hover:text-[#F15A24] text-xs font-bold transition-colors cursor-pointer"
+                          className="relative z-10 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCEAF3] text-[#082B50] hover:border-[#F15A24] hover:text-[#F15A24] text-xs font-bold transition-colors cursor-pointer bg-white active:scale-[0.97]"
                         >
                           Enquire
                         </button>
                         <Link
                           href={`/tours/${tour.slug}`}
-                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#082B50] hover:bg-[#123F68] text-white text-xs font-bold transition-colors"
+                          className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white text-xs font-bold transition-colors after:absolute after:inset-0 active:scale-[0.97]"
                         >
                           <span>View Details</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -580,7 +587,12 @@ export default function ClusterDetailClient({
             title="Quick Package Comparison"
             subtitle="Compare duration, category, pickup, and starting price"
           >
-            <div className="overflow-x-auto rounded-xl border border-[#DCEAF3]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Quick Package Comparison"
+              className="overflow-x-auto rounded-xl border border-[#DCEAF3] focus:outline-none focus:ring-2 focus:ring-[#F15A24]/40"
+            >
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead className="bg-[#EAF6FC] text-[#082B50]">
                   <tr>
@@ -720,22 +732,22 @@ export default function ClusterDetailClient({
               title={`Frequently Asked Questions — ${locationLabel}`}
               subtitle="Answers verified against our published itineraries and pickup schedules."
             />
-            <div className="max-w-3xl mx-auto space-y-3">
+            <div className="max-w-3xl mx-auto bg-white border border-[#DCEAF3] rounded-2xl shadow-xs divide-y divide-[#E5EAF1] overflow-hidden">
               {cluster.faqs.map((item, idx) => (
                 <details
                   key={idx}
                   open={idx === 0}
-                  className="group bg-white border border-[#DCEAF3] rounded-2xl shadow-xs overflow-hidden transition-all"
+                  className="group transition-colors"
                 >
-                  <summary className="list-none cursor-pointer px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F5F8FC]/70 transition-colors select-none">
+                  <summary className="list-none cursor-pointer px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#F5F8FC]/70 transition-colors select-none">
                     <h3 className="font-bold text-[#082B50] text-sm sm:text-base leading-snug text-left">
                       {item.question}
                     </h3>
-                    <span className="w-8 h-8 rounded-full bg-[#EAF6FC] text-[#082B50] group-open:bg-[#F15A24] group-open:text-white group-open:rotate-180 flex items-center justify-center shrink-0 transition-all duration-200">
+                    <span className="w-7 h-7 rounded-full bg-[#EAF6FC] text-[#082B50] group-open:bg-[#F15A24] group-open:text-white group-open:rotate-180 flex items-center justify-center shrink-0 transition-all duration-200">
                       <ChevronDown className="w-4 h-4" />
                     </span>
                   </summary>
-                  <div className="px-5 pb-4 pt-2 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-[#E5EAF1]">
+                  <div className="px-5 sm:px-6 pb-4 pt-2 text-slate-600 text-xs sm:text-sm leading-relaxed bg-[#F8FAFC]/60 border-t border-[#E5EAF1]">
                     <p>{item.answer}</p>
                   </div>
                 </details>
@@ -823,38 +835,49 @@ export default function ClusterDetailClient({
           </section>
         )}
 
+        {/* 7B. Regional & State-Wise Internal Backlinks */}
+        <DestinationInternalLinks
+          destinationSlug={cluster.destinationSlug}
+          destinationName={cluster.destinationName}
+          currentSlug={cluster.clusterSlug}
+        />
+
         {/* 8. Location & Map Card */}
         <section className="bg-white rounded-2xl border border-[#DCEAF3] p-6 sm:p-8 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <div className="w-10 h-10 rounded-xl bg-[#082B50] text-white flex items-center justify-center">
-                <MapIcon className="w-5 h-5" />
+              <div className="w-11 h-11 rounded-xl bg-[#082B50] text-[#F15A24] flex items-center justify-center shadow-xs">
+                <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#082B50] font-display">
-                  {locationLabel}, {cluster.stateName}
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#F15A24] block">
+                  Visit Us
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#082B50] font-display mt-1">
+                  Corporate Office
                 </h2>
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Plan your route, transfers, and sightseeing around{" "}
-                  {locationLabel} with our local travel experts. Private cabs
-                  and verified stays are available across {cluster.stateName}.
+                <p className="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
+                  {SITE_CONFIG.address.display}
+                  <br />
+                  Serving {locationLabel}, {cluster.stateName}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openEnquiryForCluster("Cluster Map CTA")}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer"
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#d94815] text-white text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-[0.98]"
                 >
-                  <span>Plan Your Trip</span>
+                  <span>Get Directions</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </a>
                 <a
                   href={`tel:${SITE_CONFIG.phoneRaw}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DCEAF3] hover:border-[#082B50] text-[#082B50] text-xs sm:text-sm font-bold transition-colors"
+                  className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#DCEAF3] hover:border-[#082B50] bg-white text-[#082B50] text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
                 >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>{SITE_CONFIG.phone}</span>
+                  <Phone className="w-3.5 h-3.5 text-[#F15A24]" />
+                  <span>Call us</span>
                 </a>
               </div>
             </div>

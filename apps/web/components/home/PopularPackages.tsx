@@ -144,7 +144,7 @@ export default function PopularPackages() {
               {packages.map((pkg) => (
                 <div
                   key={pkg.id}
-                  className="flex-shrink-0 w-[78vw] max-w-[280px] sm:w-[260px] snap-start bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl active:scale-[0.98] transition-all duration-300 overflow-hidden flex flex-col group"
+                  className="relative flex-shrink-0 w-[78vw] max-w-[280px] sm:w-[260px] snap-start bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl active:scale-[0.98] transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
                 >
                   {/* 1. Package Cover Image */}
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-100">
@@ -166,7 +166,7 @@ export default function PopularPackages() {
 
                     <Link
                       href={`/tours/${pkg.slug}`}
-                      className="inline-flex items-center justify-center gap-1.5 w-full bg-[#082B50] hover:bg-[#F15A24] text-white font-bold text-xs py-3 px-4 rounded-xl transition-colors group/btn shadow-xs active:scale-95 cursor-pointer min-h-[44px]"
+                      className="inline-flex items-center justify-center gap-1.5 w-full bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white font-bold text-xs py-3 px-4 rounded-xl transition-colors group/btn shadow-xs active:scale-95 cursor-pointer min-h-[44px] after:absolute after:inset-0"
                     >
                       <span>View Details</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />

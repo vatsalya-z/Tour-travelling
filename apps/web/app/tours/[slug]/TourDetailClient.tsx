@@ -37,6 +37,8 @@ import TopBar from "@/components/shared/TopBar";
 import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
 import RelatedArticles from "@/components/seo/RelatedArticles";
+import DestinationInternalLinks from "@/components/seo/DestinationInternalLinks";
+import { resolveClusterDestination } from "@/data/seo/destinationInternalLinks";
 import { getRelatedGuidesForDestination } from "@/lib/seo/internalLinks";
 import dynamic from "next/dynamic";
 import FloatingContact from "@/components/shared/FloatingContact";
@@ -1744,7 +1746,7 @@ export default function TourDetailClient({
                   return (
                     <article
                       key={relTour.id}
-                      className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full"
+                      className="relative bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full cursor-pointer"
                     >
                       <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 flex-shrink-0 rounded-t-2xl">
                         {relTour.cover_image ? (
@@ -1805,7 +1807,7 @@ export default function TourDetailClient({
 
                           <Link
                             href={`/tours/${relTour.slug}`}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98]"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98] after:absolute after:inset-0"
                           >
                             <span>View Details</span>
                             <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
@@ -1882,6 +1884,21 @@ export default function TourDetailClient({
           heading={`Helpful ${destinationName} Travel Guides & Planning Tips`}
           articles={getRelatedGuidesForDestination(destinationName)}
         />
+
+        {(() => {
+          const resolvedDest = resolveClusterDestination(
+            tour.destination?.name || tour.state || tour.name,
+            tour.destination?.slug
+          );
+          if (!resolvedDest) return null;
+          return (
+            <DestinationInternalLinks
+              destinationSlug={resolvedDest.destinationSlug}
+              destinationName={resolvedDest.destinationName}
+              className="mt-10"
+            />
+          );
+        })()}
       </main>
 
       {/* Footer */}

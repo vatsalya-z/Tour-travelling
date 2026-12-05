@@ -81,6 +81,10 @@ body {
 
 /* Touch responsiveness */
 @media (max-width: 768px) {
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   * {
     -webkit-tap-highlight-color: transparent;
   }

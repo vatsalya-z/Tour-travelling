@@ -610,26 +610,23 @@ function TourPackagesContent({
                 setSelectedDestination("kerala");
                 if (mobileFilterOpen) setMobileFilterOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                selectedDestination === "kerala"
-                  ? "bg-[#082B50] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "kerala"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    selectedDestination === "kerala" ? "bg-[#F15A24]" : "bg-slate-300"
-                  }`}
+                  className={`w-2 h-2 rounded-full ${selectedDestination === "kerala" ? "bg-[#F15A24]" : "bg-slate-300"
+                    }`}
                 />
                 <span>Kerala</span>
               </div>
               <span
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                  selectedDestination === "kerala"
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "kerala"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
               >
                 {keralaCount}
               </span>
@@ -682,19 +679,17 @@ function TourPackagesContent({
                 setSelectedCategory("all");
                 if (mobileFilterOpen) setMobileFilterOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                selectedCategory === "all"
-                  ? "bg-[#082B50] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedCategory === "all"
+                ? "bg-[#082B50] text-white shadow-xs"
+                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
             >
               <span>All Categories</span>
               <span
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                  selectedCategory === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedCategory === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
               >
                 {baseFilteredTours.length}
               </span>
@@ -710,19 +705,17 @@ function TourPackagesContent({
                     setSelectedCategory(cat.name);
                     if (mobileFilterOpen) setMobileFilterOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-[#082B50] text-white shadow-xs"
-                      : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-                  }`}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isSelected
+                    ? "bg-[#082B50] text-white shadow-xs"
+                    : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                    }`}
                 >
                   <span className="truncate pr-2">{cat.name}</span>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
-                      isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
+                    className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${isSelected
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-600"
+                      }`}
                   >
                     {cat.count}
                   </span>
@@ -801,7 +794,7 @@ function TourPackagesContent({
       return (
         <article
           key={tour.id}
-          className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col md:flex-row overflow-hidden group"
+          className="relative bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col md:flex-row overflow-hidden group cursor-pointer"
         >
           <div className="relative aspect-[16/10] md:w-80 md:aspect-auto shrink-0 bg-slate-100 overflow-hidden">
             {tour.cover_image ? (
@@ -883,7 +876,7 @@ function TourPackagesContent({
 
               <Link
                 href={`/tours/${tour.slug}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer min-h-[44px]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer min-h-[44px] after:absolute after:inset-0"
               >
                 <span>View Details</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
@@ -898,7 +891,7 @@ function TourPackagesContent({
     return (
       <article
         key={tour.id}
-        className="bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full"
+        className="relative bg-white rounded-2xl border border-[#E5EAF1] hover:border-[#082B50]/30 shadow-xs hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.99] transition-all duration-300 flex flex-col overflow-hidden group h-full cursor-pointer"
       >
         {/* Card Cover Image with Metadata Badges */}
         <div className="relative aspect-[16/10] w-full overflow-hidden flex-shrink-0 bg-slate-100 rounded-t-2xl">
@@ -989,7 +982,7 @@ function TourPackagesContent({
 
             <Link
               href={`/tours/${tour.slug}`}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#082B50] group-hover:bg-[#F15A24] hover:bg-[#F15A24] text-white text-xs sm:text-sm font-bold transition-all shadow-xs group/btn cursor-pointer w-full text-center min-h-[44px] active:scale-[0.98] after:absolute after:inset-0"
             >
               <span>View Details</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
@@ -1262,11 +1255,10 @@ function TourPackagesContent({
                   <button
                     type="button"
                     onClick={() => setSelectedCategory("all")}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
-                      selectedCategory === "all"
-                        ? "bg-[#082B50] text-white border-[#082B50] shadow-xs"
-                        : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${selectedCategory === "all"
+                      ? "bg-[#082B50] text-white border-[#082B50] shadow-xs"
+                      : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
+                      }`}
                   >
                     All Categories ({baseFilteredTours.length})
                   </button>
@@ -1278,11 +1270,10 @@ function TourPackagesContent({
                         key={cat.name}
                         type="button"
                         onClick={() => setSelectedCategory(cat.name)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
-                          isSelected
-                            ? "bg-[#F15A24] text-white border-[#F15A24] shadow-xs"
-                            : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
-                        }`}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${isSelected
+                          ? "bg-[#F15A24] text-white border-[#F15A24] shadow-xs"
+                          : "bg-white text-[#082B50] border-[#DCEAF3] hover:border-[#F15A24]/60"
+                          }`}
                       >
                         {cat.name} ({cat.count})
                       </button>
