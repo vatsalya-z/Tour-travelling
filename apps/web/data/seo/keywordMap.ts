@@ -300,6 +300,47 @@ export const PAGE_KEYWORD_MAP: Record<string, PageKeywordMapping> = {
       { href: "/blog/royal-heritage-forts-palaces-rajasthan", anchorText: "Rajasthan Forts & Palaces Guide", relationship: "child" },
     ],
   },
+  "/destinations": {
+    route: "/destinations",
+    pageName: "Explore Indian Destinations",
+    primaryKeyword: "India travel destinations",
+    secondaryKeywords: [
+      "domestic holiday destinations in India",
+      "best states to visit in India",
+      "Kashmir Odisha Rajasthan Kerala destinations",
+    ],
+    longTailKeywords: [
+      "best places to visit in India by state and season",
+      "curated Indian holiday destinations with tour packages",
+    ],
+    supportingKeywords: [
+      "best time to visit",
+      "local attractions",
+      "state travel guides",
+      "regional tour circuits",
+    ],
+    searchIntent: ["Informational", "Commercial Investigation"],
+    targetAudience: [
+      "Travelers comparing Indian states and regions before choosing a tour package",
+    ],
+    relatedQuestions: [
+      "Which Indian destinations are best for winter snow, heritage forts, or backwaters?",
+      "What is the best time to visit Kashmir, Odisha, Kerala, and Rajasthan?",
+    ],
+    semanticEntities: [
+      "Jammu & Kashmir",
+      "Odisha",
+      "Rajasthan",
+      "Kerala",
+      "Himachal Pradesh",
+      "Meghalaya",
+    ],
+    internalLinkingTargets: [
+      { href: "/", anchorText: "Home", relationship: "parent" },
+      { href: "/packages", anchorText: "Browse All Tour Packages", relationship: "commercial" },
+      { href: "/blog", anchorText: "Read Destination Travel Guides", relationship: "supporting" },
+    ],
+  },
 };
 
 /**

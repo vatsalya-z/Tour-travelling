@@ -13,7 +13,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/packages", "/tours/", "/about", "/blog", "/images/", "/llms.txt", "/llms-full.txt"],
+        allow: [
+          "/",
+          "/packages",
+          "/tours/",
+          "/destinations",
+          "/destinations/",
+          "/about",
+          "/blog",
+          "/images/",
+          "/llms.txt",
+          "/llms-full.txt",
+        ],
         disallow: ["/api/", "/admin", "/admin/", "/my-enquiries"],
       },
     ],

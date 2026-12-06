@@ -20,7 +20,7 @@ export default function Footer() {
   const quickLinks = [
     { name: "Home", href: "/" },
     { name: "Tour Packages", href: "/packages" },
-    { name: "Destinations", href: "/#destinations" },
+    { name: "Destinations", href: "/destinations" },
     { name: "About Us", href: "/about" },
     { name: "Blog", href: "/blog" },
     { name: "Contact Us", href: "/#footer" },

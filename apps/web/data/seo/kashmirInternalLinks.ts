@@ -3,8 +3,10 @@ export interface KashmirInternalLinkItem {
   slug: string;
   href: string;
   anchorText: string;
-  kind: "origin_city" | "origin_state";
+  kind: "origin_city" | "origin_state" | "duration" | "destination_city";
   regionId:
+    | "by-days"
+    | "by-destination"
     | "north-india"
     | "west-central-india"
     | "south-india"
@@ -678,7 +680,189 @@ const BY_STATE_LIST: RawLinkDef[] = [
   },
 ];
 
+const BY_DAYS_LIST: {
+  name: string;
+  slug: string;
+  anchorText: string;
+  connectivityNote: string;
+}[] = [
+  {
+    name: "3 Nights 4 Days",
+    slug: "3-nights-4-days",
+    anchorText: "Kashmir 3 Nights 4 Days Package",
+    connectivityNote:
+      "Ideal short Kashmir getaway covering Srinagar Dal Lake houseboat, Shikara ride, and day trips to Gulmarg or Pahalgam.",
+  },
+  {
+    name: "4 Nights 5 Days",
+    slug: "4-nights-5-days",
+    anchorText: "Kashmir 4 Nights 5 Days Package",
+    connectivityNote:
+      "Our most popular 4N/5D Kashmir Paradise itinerary covering Srinagar, Gulmarg Gondola, Sonamarg Thajiwas Glacier, and Pahalgam.",
+  },
+  {
+    name: "5 Nights 6 Days",
+    slug: "5-nights-6-days",
+    anchorText: "Kashmir 5 Nights 6 Days Package",
+    connectivityNote:
+      "Complete 5N/6D Kashmir valley circuit with comfortable pacing across Srinagar, Gulmarg, Pahalgam, and Sonamarg (available from Jammu or Srinagar).",
+  },
+  {
+    name: "6 Nights 7 Days",
+    slug: "6-nights-7-days",
+    anchorText: "Kashmir 6 Nights 7 Days Package",
+    connectivityNote:
+      "Extended 6N/7D Grand Kashmir Discovery covering Srinagar, Gulmarg, Pahalgam, Sonamarg, and offbeat Doodhpathri meadows.",
+  },
+  {
+    name: "7 Nights 8 Days",
+    slug: "7-nights-8-days",
+    anchorText: "Kashmir 7 Nights 8 Days Package",
+    connectivityNote:
+      "Leisurely week-long Kashmir holiday with extra nights in Pahalgam and Gulmarg plus offbeat valley excursions.",
+  },
+  {
+    name: "10 Days Tour",
+    slug: "10-days-tour-package",
+    anchorText: "Kashmir 10 Days Tour Package",
+    connectivityNote:
+      "In-depth 10-day Kashmir itinerary combining Srinagar, Gulmarg, Sonamarg, Pahalgam, Doodhpathri, and Yusmarg with private transfers.",
+  },
+  {
+    name: "15 Days Tour",
+    slug: "15-days-tour-package",
+    anchorText: "Kashmir 15 Days Tour Package",
+    connectivityNote:
+      "Grand 15-day Himalayan explorer covering the complete Kashmir valley, offbeat meadows, and extended mountain stays.",
+  },
+  {
+    name: "Weekend Getaway",
+    slug: "weekend-getaway",
+    anchorText: "Kashmir Weekend Getaway Package",
+    connectivityNote:
+      "Quick 3–5 day Kashmir escape designed around weekend flights into Srinagar Airport (SXR) with Dal Lake houseboat and Gulmarg.",
+  },
+  {
+    name: "Trip Cost for 7 Days",
+    slug: "trip-cost-for-7-days",
+    anchorText: "Kashmir Trip Cost for 7 Days",
+    connectivityNote:
+      "Transparent 6N/7D Kashmir package pricing starting from ₹16,500 per person with deluxe hotels, MAP meals, and private cab.",
+  },
+];
+
+const BY_DESTINATION_LIST: {
+  name: string;
+  slug: string;
+  anchorText: string;
+  connectivityNote: string;
+}[] = [
+  {
+    name: "Srinagar",
+    slug: "srinagar",
+    anchorText: "Srinagar Tour Packages",
+    connectivityNote:
+      "Stay in authentic Dal Lake houseboats, enjoy Shikara rides, and visit Mughal Gardens (Nishat, Shalimar) and Shankaracharya Temple.",
+  },
+  {
+    name: "Gulmarg",
+    slug: "gulmarg",
+    anchorText: "Gulmarg Tour Packages",
+    connectivityNote:
+      "Experience the world-famous Gulmarg Gondola cable car to Apharwat Peak, winter skiing, snowboarding, and alpine pine meadows.",
+  },
+  {
+    name: "Pahalgam",
+    slug: "pahalgam",
+    anchorText: "Pahalgam Tour Packages",
+    connectivityNote:
+      "Explore the Valley of Shepherds along the Lidder River, Betaab Valley, Aru Valley, Chandanwari, and Pampore saffron fields.",
+  },
+  {
+    name: "Sonamarg",
+    slug: "sonamarg",
+    anchorText: "Sonamarg Tour Packages",
+    connectivityNote:
+      "Visit the Meadow of Gold along the Sindh River with snow excursions to Thajiwas Glacier.",
+  },
+  {
+    name: "Doodhpathri",
+    slug: "doodhpathri",
+    anchorText: "Doodhpathri Tour Packages",
+    connectivityNote:
+      "Discover the untouched Valley of Milk with lush green alpine pastures, pine forests, and tranquil mountain streams.",
+  },
+  {
+    name: "Yusmarg",
+    slug: "yusmarg",
+    anchorText: "Yusmarg Tour Packages",
+    connectivityNote:
+      "Unwind in the peaceful Meadow of Jesus, an offbeat Kashmir gem surrounded by dense pine forests and snow peaks.",
+  },
+  {
+    name: "Gurez Valley",
+    slug: "gurez-valley",
+    anchorText: "Gurez Valley Tour Packages",
+    connectivityNote:
+      "Explore scenic Gurez Valley along the Kishanganga River and iconic Habba Khatoon peak on customized Kashmir itineraries.",
+  },
+  {
+    name: "Kashmir with Leh-Ladakh",
+    slug: "kashmir-with-leh-ladakh",
+    anchorText: "Kashmir with Leh-Ladakh Tour Packages",
+    connectivityNote:
+      "Combine Srinagar, Sonamarg, and Gulmarg with high-altitude Ladakh passes, Pangong Lake, and Nubra Valley.",
+  },
+  {
+    name: "Kashmir with Vaishno Devi",
+    slug: "kashmir-with-vaishno-devi",
+    anchorText: "Kashmir with Vaishno Devi Package",
+    connectivityNote:
+      "Combine Mata Vaishno Devi darshan from Jammu/Katra with scenic Srinagar, Gulmarg, and Pahalgam sightseeing.",
+  },
+  {
+    name: "Srinagar Gulmarg Pahalgam",
+    slug: "srinagar-gulmarg-pahalgam",
+    anchorText: "Srinagar Gulmarg Pahalgam Tour Package",
+    connectivityNote:
+      "Classic Kashmir triangle covering Dal Lake houseboat, Gulmarg Gondola, and Pahalgam Lidder Valley.",
+  },
+  {
+    name: "Srinagar Gulmarg Sonamarg Pahalgam",
+    slug: "srinagar-gulmarg-sonamarg-pahalgam",
+    anchorText: "Srinagar Gulmarg Sonamarg Pahalgam Package",
+    connectivityNote:
+      "Complete 4-destination Kashmir circuit covering Srinagar, Sonamarg Glacier, Gulmarg snow peaks, and Pahalgam valleys.",
+  },
+];
+
 export const KASHMIR_INTERNAL_LINK_SECTIONS: KashmirInternalLinkSection[] = [
+  {
+    id: "by-days",
+    heading: "Kashmir packages by days",
+    items: BY_DAYS_LIST.map((d) => ({
+      name: d.name,
+      slug: d.slug,
+      href: `/kashmir-tour-packages/${d.slug}`,
+      anchorText: d.anchorText,
+      kind: "duration",
+      regionId: "by-days",
+      connectivityNote: d.connectivityNote,
+    })),
+  },
+  {
+    id: "by-destination",
+    heading: "Kashmir packages by destination",
+    items: BY_DESTINATION_LIST.map((d) => ({
+      name: d.name,
+      slug: d.slug,
+      href: `/kashmir-tour-packages/${d.slug}`,
+      anchorText: d.anchorText,
+      kind: "destination_city",
+      regionId: "by-destination",
+      connectivityNote: d.connectivityNote,
+    })),
+  },
   {
     id: "north-india",
     heading: "Kashmir tour packages from North India",

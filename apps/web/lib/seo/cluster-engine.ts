@@ -732,11 +732,14 @@ export async function getAllValidClusters(options?: {
         );
         if (alreadyExists) continue;
 
+        const resolvedType =
+          item.kind === "destination_city" ? "destination_city" : "origin_city";
+
         const baseOriginCluster: ResolvedSeoCluster = {
           id: `auto-${destinationSlug}-${item.slug}`,
           destinationSlug,
           destinationName,
-          clusterType: "origin_city",
+          clusterType: resolvedType,
           clusterSlug: item.slug,
           urlPath: item.href,
           stateName,

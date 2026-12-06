@@ -14,7 +14,7 @@ export const DEFAULT_TOURS: Tour[] = [
       slug: "jammu-and-kashmir",
       state: "Jammu & Kashmir",
       description: "Paradise on Earth with scenic Dal Lake, Gulmarg snow meadows, Sonamarg glaciers and Pahalgam valleys.",
-      cover_image: "/images/packages/kashmir-luxury-cover.jpg",
+      cover_image: "/images/packages/kashmir-4n5d-cover.webp",
       gallery_images: [
         "/images/packages/kashmir-luxury-cover.jpg",
         "/images/packages/kashmir-gulmarg-gondola-snow.webp",
@@ -28,7 +28,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Jammu & Kashmir",
     category: "Himalayan Escapes",
     tour_type: "Private Tour",
-    cover_image: "/images/packages/kashmir-luxury-cover.jpg",
+    cover_image: "/images/packages/kashmir-4n5d-cover.webp",
     gallery_images: [
       "/images/packages/kashmir-luxury-cover.jpg",
       "/images/packages/kashmir-gulmarg-gondola-snow.webp",
@@ -667,7 +667,7 @@ export const DEFAULT_TOURS: Tour[] = [
       slug: "kerala",
       state: "Kerala",
       description: "God's Own Country known for tranquil backwaters, tea gardens, ayurvedic wellness, and tropical beaches.",
-      cover_image: "/images/packages/kerala.jpg",
+      cover_image: "/images/packages/kerala-backwaters-munnar-cover.webp",
       gallery_images: [
         "/images/packages/kerala.jpg",
         "/images/destinations/kerala.jpg",
@@ -680,7 +680,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Kerala",
     category: "Family",
     tour_type: "Customized Tour",
-    cover_image: "/images/packages/kerala.jpg",
+    cover_image: "/images/packages/kerala-backwaters-munnar-cover.webp",
     gallery_images: [
       "/images/packages/kerala.jpg",
       "/images/destinations/kerala.jpg",
@@ -808,8 +808,8 @@ export const DEFAULT_TOURS: Tour[] = [
     meta_title: "5N/6D Kerala Backwaters & Munnar Holiday | TourTripHolidays",
     meta_description: "Explore Munnar tea hills, Thekkady spice gardens, and private Alleppey houseboat cruise.",
     meta_keywords: "kerala tour package, munnar alleppey houseboat, kerala holiday",
-    featured: true,
-    status: "published",
+    featured: false,
+    status: "draft",
     created_at: "2026-11-01T00:00:00Z",
     updated_at: "2026-11-17T00:00:00Z",
   },
@@ -1044,7 +1044,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Odisha",
     category: "Cultural",
     tour_type: "Customized Tour",
-    cover_image: "https://fdwoeheswahknmhcfvpy.supabase.co/storage/v1/object/public/tour-images/odisha-golden-triangle-tour/cover.webp?v=1796138236295",
+    cover_image: "/images/packages/odisha-golden-triangle-hd.webp",
     gallery_images: [
       "https://fdwoeheswahknmhcfvpy.supabase.co/storage/v1/object/public/tour-images/odisha-golden-triangle-tour/gallery-1.webp?v=1796138236295",
       "https://fdwoeheswahknmhcfvpy.supabase.co/storage/v1/object/public/tour-images/odisha-golden-triangle-tour/gallery-2.webp?v=1796138236295",
@@ -1176,7 +1176,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Odisha",
     category: "Art & Craft",
     tour_type: "Customized Tour",
-    cover_image: "/images/packages/odisha-art-craft-cover.webp",
+    cover_image: "/images/packages/odisha-art-craft-hd.webp",
     gallery_images: [
       "/images/packages/odisha-art-craft-cover.webp",
       "/images/packages/odisha-pattachitra-art.webp",
@@ -1310,7 +1310,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Odisha",
     category: "Textile & Handloom",
     tour_type: "Customized Tour",
-    cover_image: "https://fdwoeheswahknmhcfvpy.supabase.co/storage/v1/object/public/tour-images/odisha-textile-tour/cover.webp?v=1796139041238",
+    cover_image: "/images/packages/odisha-textile-hd.webp",
     gallery_images: [
       "/images/packages/odisha-sambalpuri-ikat.webp",
       "/images/packages/odisha-sambalpuri-pallu.webp",
@@ -1444,7 +1444,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Odisha",
     category: "Tribal & Nature",
     tour_type: "Customized Tour",
-    cover_image: "/images/packages/odisha-tribal-cover.webp",
+    cover_image: "/images/packages/odisha-tribal-hd.webp",
     gallery_images: [
       "/images/packages/odisha-tribal-cover.webp",
       "/images/packages/odisha-deomali-hills.webp",
@@ -1580,7 +1580,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Odisha",
     category: "Wildlife & Nature",
     tour_type: "Customized Tour",
-    cover_image: "/images/packages/odisha-wildlife-cover.webp",
+    cover_image: "/images/packages/odisha-wildlife-hd.webp",
     gallery_images: [
       "/images/packages/odisha-wildlife-cover.webp",
       "/images/packages/odisha-mangalajodi-wetland.webp",
@@ -1796,7 +1796,7 @@ export const DEFAULT_TOURS: Tour[] = [
       slug: "rajasthan",
       state: "Rajasthan",
       description: "Land of Kings renowned for monumental hill forts, royal palaces, Thar desert dunes, and vibrant folk heritage.",
-      cover_image: "/images/packages/packages-hero-rajasthan.webp",
+      cover_image: "/images/packages/rajasthan-royal-cover.webp",
       gallery_images: [
         "/images/packages/packages-hero-rajasthan.webp",
         "/images/packages/rajasthan.jpg",
@@ -1810,7 +1810,7 @@ export const DEFAULT_TOURS: Tour[] = [
     state: "Rajasthan",
     category: "Heritage",
     tour_type: "Customized Tour",
-    cover_image: "/images/packages/packages-hero-rajasthan.webp",
+    cover_image: "/images/packages/rajasthan-royal-cover.webp",
     gallery_images: [
       "/images/packages/packages-hero-rajasthan.webp",
       "/images/packages/rajasthan.jpg",

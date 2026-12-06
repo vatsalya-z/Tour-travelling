@@ -185,12 +185,9 @@ export async function getAllPublishedTours(): Promise<Tour[]> {
         .order("created_at", { ascending: false });
 
       if (!error && Array.isArray(data) && data.length > 0) {
-        const dbTours = data.map(normalizeTour);
-        const existingSlugs = new Set(dbTours.map((t) => t.slug));
-        const missingDefaults = DEFAULT_TOURS.filter(
-          (t) => t.status === "published" && !existingSlugs.has(t.slug)
-        ).map(normalizeTour);
-        return [...dbTours, ...missingDefaults];
+        return data
+          .filter((row) => !["tester", "test", "sample"].includes((row.slug || "").trim().toLowerCase()))
+          .map(normalizeTour);
       }
     }
   } catch (err) {
@@ -244,7 +241,7 @@ export function getPackageGenuineImages(tour: Tour): string[] {
     } else if ((tour.state || "").toLowerCase().includes("kashmir") || tour.name.toLowerCase().includes("kashmir")) {
       add("/images/packages/kashmir-4n5d-cover.webp");
     } else if ((tour.state || "").toLowerCase().includes("odisha") || tour.name.toLowerCase().includes("odisha")) {
-      add("/images/packages/odisha-golden-triangle-cover.webp");
+      add("/images/packages/odisha-golden-triangle-hd.webp");
     }
   }
 

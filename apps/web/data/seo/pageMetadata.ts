@@ -44,7 +44,7 @@ export const STATIC_PAGE_METADATA: Record<string, StaticPageSeoConfig> = {
     path: "/",
     title: "TourTripHolidays | Customizable Domestic Tour Packages Across India",
     description:
-      "Plan unforgettable holidays across all 28 states of India with TourTripHolidays. Explore Kashmir, Odisha, Rajasthan, Kerala & Himachal packages with verified hotels, private cabs & 24/7 support.",
+      "Plan unforgettable holidays across all 28 states of India with TourTripHolidays. Explore Kashmir, Odisha & Rajasthan tour packages with verified hotels, private cabs & 24/7 support.",
     keywords: [
       "domestic tour packages India",
       "India holiday packages",
@@ -52,7 +52,6 @@ export const STATIC_PAGE_METADATA: Record<string, StaticPageSeoConfig> = {
       "Kashmir tour packages",
       "Odisha tour packages",
       "Rajasthan tour packages",
-      "Kerala tour packages",
       "Himachal tour packages",
       "TourTripHolidays",
     ],
@@ -62,7 +61,7 @@ export const STATIC_PAGE_METADATA: Record<string, StaticPageSeoConfig> = {
   },
   packages: {
     path: "/packages",
-    title: "India Tour Packages | Kashmir, Odisha, Rajasthan, Kerala & Himachal Tours | TourTripHolidays",
+    title: "India Tour Packages | Kashmir, Odisha & Rajasthan Tours | TourTripHolidays",
     description:
       "Browse handcrafted domestic tour packages across India. Compare multi-day itineraries, verified hotel stays, private sightseeing transfers, and transparent per-person pricing.",
     keywords: [
@@ -70,9 +69,8 @@ export const STATIC_PAGE_METADATA: Record<string, StaticPageSeoConfig> = {
       "Kashmir winter tour packages",
       "Odisha heritage tour packages",
       "Rajasthan royal fort tours",
-      "Kerala houseboat packages",
-      "Himachal Shimla Manali packages",
       "family holiday packages India",
+      "customizable domestic tours India",
     ],
     ogImage: "/images/packages/packages-hero-kashmir.webp",
     ogImageAlt: "Curated Domestic Tour Packages Across India - TourTripHolidays",
@@ -108,6 +106,23 @@ export const STATIC_PAGE_METADATA: Record<string, StaticPageSeoConfig> = {
     ],
     ogImage: "/images/blogs/blog-hero-banner.webp",
     ogImageAlt: "TourTripHolidays India Travel Journal and Destination Guides",
+    indexable: true,
+  },
+  destinations: {
+    path: "/destinations",
+    title: "Explore Indian Holiday Destinations | Kashmir, Odisha & Rajasthan | TourTripHolidays",
+    description:
+      "Browse curated domestic travel destinations across India with TourTripHolidays. Discover top attractions, best seasons to visit, and custom tour packages.",
+    keywords: [
+      "India travel destinations",
+      "domestic holiday destinations India",
+      "Kashmir tourism guide",
+      "Odisha heritage destinations",
+      "Rajasthan tourist places",
+      "TourTripHolidays",
+    ],
+    ogImage: "/images/hero/package-hero-section.png",
+    ogImageAlt: "Explore Indian Holiday Destinations - TourTripHolidays",
     indexable: true,
   },
   myEnquiries: {
@@ -148,5 +163,28 @@ export const HOMEPAGE_FAQS = [
     question: "How do I request a custom quote or book a tour package?",
     answer:
       "Click 'Plan Your Trip' or 'Get Best Quote' on any page, call +91 98765 43210, or message us on WhatsApp. Our destination specialists share a tailored day-by-day itinerary and transparent quote with zero hidden charges.",
+  },
+] as const;
+
+export const PACKAGES_FAQS = [
+  {
+    question: "How can I filter or compare tour packages on TourTripHolidays?",
+    answer:
+      "Use the destination tabs (All Destinations, Jammu & Kashmir, Odisha, Rajasthan), duration filters, budget slider, or search bar to compare multi-day itineraries, inclusions, and starting per-person prices.",
+  },
+  {
+    question: "Are hotel stays, meals, and sightseeing transfers included in every package?",
+    answer:
+      "Yes. All listed land packages specify exact hotel categories, meal plans (such as MAP breakfast & dinner or CP breakfast), private AC transfers, and guided sightseeing in the itinerary breakdown.",
+  },
+  {
+    question: "Can I customize a package for my family, honeymoon, or group size?",
+    answer:
+      "Yes. Every package can be tailored to your preferred travel dates, arrival city, hotel category, and group size. Click 'Enquire' or 'Plan Your Trip' on any package card for a personalized quote.",
+  },
+  {
+    question: "Why do some Odisha heritage and craft packages show 'Customizable Quote'?",
+    answer:
+      "Specialized artisan, handloom, tribal, and wildlife circuits in Odisha are tailored around weaving cluster schedules, seasonal birding windows, and group size, so our specialists provide an exact itemized quote on enquiry.",
   },
 ] as const;

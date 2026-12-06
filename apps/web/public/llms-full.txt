@@ -29,6 +29,9 @@
   - Odisha Packages: https://tourtripholidays.com/packages?search=odisha
   - Rajasthan Packages: https://tourtripholidays.com/packages?search=rajasthan
 
+### Indian Destinations Directory — https://tourtripholidays.com/destinations
+- Summary: State and destination hubs featuring key attractions, best seasons to visit, FAQs, and direct links to matching tour packages.
+
 ### About Us — https://tourtripholidays.com/about
 - Summary: Details TourTripHolidays' mission ("Making Discovery Easier & Joyful"), vision, 3-step trip crafting approach (Discover Destination -> Customize Tour -> Enjoy with 24/7 Support), transparent zero-hidden-cost pricing commitment, and customer FAQs.
 
@@ -90,23 +93,13 @@
    - Duration: 14 Days / 13 Nights | Category: Premium Cultural
    - Highlights: Flagship two-week journey uniting temples, artisan villages, handlooms, Eastern Ghats communities, Chilika wetlands, and Bhitarkanika mangroves.
 
-### C. Himachal Pradesh, Kerala, Rajasthan & Meghalaya Packages
+### C. Himachal Pradesh, Rajasthan & Meghalaya Packages
 10. 5 Nights / 6 Days Enchanting Himachal Tour (Manali & Shimla)
     - URL: https://tourtripholidays.com/tours/enchanting-himachal-manali-shimla
     - Duration: 6 Days / 5 Nights | Pricing: Starting from ₹15,499 per person (Original ₹19,999)
     - Highlights: Shimla Mall Road & Kufri, Kullu valley, Manali Hadimba Temple, Vashisht springs, and Solang Valley snow/adventure activities.
 
-11. Kerala Serene Waters & Hill Tour (4N / 5D)
-    - URL: https://tourtripholidays.com/tours/kerala-serene-waters-and-hill-tour
-    - Duration: 5 Days / 4 Nights | Pricing: Starting from ₹21,999 per person
-    - Highlights: Customized Kerala family holiday covering backwaters and hill stations with verified hotels and private transfers.
-
-12. 5 Nights / 6 Days Kerala God's Own Country (Munnar, Thekkady & Alleppey)
-    - URL: https://tourtripholidays.com/tours/kerala-backwaters-and-munnar
-    - Duration: 6 Days / 5 Nights | Pricing: Starting from ₹18,499 per person (Original ₹21,499)
-    - Highlights: Munnar tea plantations, Eravikulam viewpoints, Thekkady Periyar spice hills, and overnight private Alleppey backwater houseboat stay.
-
-12. 5 Nights / 6 Days Meghalaya Living Roots & Waterfalls Tour
+11. 5 Nights / 6 Days Meghalaya Living Roots & Waterfalls Tour
     - URL: https://tourtripholidays.com/tours/meghalaya-living-roots-waterfalls
     - Duration: 6 Days / 5 Nights | Pricing: Starting from ₹19,999 per person (Original ₹23,999)
     - Highlights: Umiam Lake, Shillong Peak, Cherrapunji Nohkalikai & Seven Sisters waterfalls, Mawlynnong cleanest village, Living Root Bridge, and crystal-clear Dawki Umngot River boat ride.

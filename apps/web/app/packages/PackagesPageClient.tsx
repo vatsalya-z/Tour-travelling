@@ -40,7 +40,7 @@ const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
   ssr: false,
 });
 
-type DestinationFilterKey = "all" | "kashmir" | "odisha" | "kerala" | "rajasthan";
+type DestinationFilterKey = "all" | "kashmir" | "odisha" | "rajasthan";
 type SortOption =
   | "popular"
   | "price-asc"
@@ -51,6 +51,7 @@ type SortOption =
 
 interface PackagesPageClientProps {
   clusterGroups?: DestinationClusterGroup[];
+  faqSlot?: React.ReactNode;
 }
 
 function TourPackagesContent({
@@ -131,8 +132,6 @@ function TourPackagesContent({
       lower.includes("konark")
     ) {
       setSelectedDestination("odisha");
-    } else if (lower.includes("kerala")) {
-      setSelectedDestination("kerala");
     } else if (
       lower.includes("rajasthan") ||
       lower.includes("jaipur") ||
@@ -196,13 +195,6 @@ function TourPackagesContent({
     );
   }, []);
 
-  const isKerala = useCallback((t: Tour) => {
-    const d = (t.destination?.name || "").toLowerCase();
-    const s = (t.state || "").toLowerCase();
-    const n = t.name.toLowerCase();
-    return d.includes("kerala") || s.includes("kerala") || n.includes("kerala");
-  }, []);
-
   // Published tours list
   const publishedTours = useMemo(() => {
     return tours.filter((t) => t.status === "published");
@@ -212,7 +204,6 @@ function TourPackagesContent({
   const allCount = publishedTours.length;
   const kashmirCount = useMemo(() => publishedTours.filter(isKashmir).length, [publishedTours, isKashmir]);
   const odishaCount = useMemo(() => publishedTours.filter(isOdisha).length, [publishedTours, isOdisha]);
-  const keralaCount = useMemo(() => publishedTours.filter(isKerala).length, [publishedTours, isKerala]);
   const rajasthanCount = useMemo(() => publishedTours.filter(isRajasthan).length, [publishedTours, isRajasthan]);
 
   // Dynamic price bounds based on loaded tours
@@ -277,7 +268,6 @@ function TourPackagesContent({
     setSearchQuery("");
   };
 
-  // Hero Configuration (Preserves user's custom location banners when filtered)
   const heroConfig = useMemo(() => {
     if (selectedDestination === "odisha") {
       return {
@@ -345,7 +335,6 @@ function TourPackagesContent({
       .filter((tour) => {
         if (selectedDestination === "kashmir" && !isKashmir(tour)) return false;
         if (selectedDestination === "odisha" && !isOdisha(tour)) return false;
-        if (selectedDestination === "kerala" && !isKerala(tour)) return false;
         if (selectedDestination === "rajasthan" && !isRajasthan(tour)) return false;
 
         if (selectedDurations.length > 0) {
@@ -409,7 +398,6 @@ function TourPackagesContent({
     sortBy,
     isKashmir,
     isOdisha,
-    isKerala,
     isRajasthan,
   ]);
 
@@ -598,37 +586,6 @@ function TourPackagesContent({
                   }`}
               >
                 {odishaCount}
-              </span>
-            </button>
-          )}
-
-          {/* Kerala */}
-          {keralaCount > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedDestination("kerala");
-                if (mobileFilterOpen) setMobileFilterOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedDestination === "kerala"
-                ? "bg-[#082B50] text-white shadow-xs"
-                : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
-                }`}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${selectedDestination === "kerala" ? "bg-[#F15A24]" : "bg-slate-300"
-                    }`}
-                />
-                <span>Kerala</span>
-              </div>
-              <span
-                className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${selectedDestination === "kerala"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-600"
-                  }`}
-              >
-                {keralaCount}
               </span>
             </button>
           )}
@@ -997,77 +954,70 @@ function TourPackagesContent({
     <>
       {/* ===================================================================
           1. FULL-WIDTH HERO SECTION
-          - Dynamic: displays destination graphic when filtered by Kashmir/Odisha/Rajasthan
-          - Displays panoramic travel photography when viewing all destinations
+          - Dynamic: displays state-specific HD scenic photography when filtered
+          - Displays panoramic India travel photography when viewing all destinations
           =================================================================== */}
       <section className="relative w-full overflow-hidden bg-[#082B50] text-white">
-        {heroConfig.locationKey === "odisha" ||
-          heroConfig.locationKey === "kashmir" ||
-          heroConfig.locationKey === "rajasthan" ? (
-          <div className="relative w-full h-[200px] sm:h-[280px] md:h-[340px] lg:h-[400px] xl:h-[440px] 2xl:h-[500px] overflow-hidden select-none">
+        <div className="relative w-full min-h-[240px] sm:h-[300px] md:h-[350px] lg:h-[400px] xl:h-[440px] flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 z-0 select-none overflow-hidden">
             <Image
+              key={heroConfig.image}
               src={heroConfig.image}
               alt={heroConfig.alt}
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[center_42%]"
+              className="object-cover object-center w-full h-full transition-all duration-700 ease-in-out"
             />
-            <div className="sr-only">
-              <h1>{heroConfig.title} - {heroConfig.highlight}</h1>
-              <p>{heroConfig.description}</p>
-            </div>
+            {!heroConfig.breadcrumb && (
+              <div className="absolute inset-0 bg-gradient-to-b from-[#082B50]/55 via-[#082B50]/40 to-[#082B50]/65" />
+            )}
           </div>
-        ) : (
-          <div className="relative w-full min-h-[240px] sm:h-[300px] md:h-[350px] lg:h-[400px] xl:h-[440px] flex items-center justify-center overflow-hidden">
-            <div className="absolute inset-0 z-0 select-none overflow-hidden">
-              <Image
-                key={heroConfig.image}
-                src={heroConfig.image}
-                alt={heroConfig.alt}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center w-full h-full transition-all duration-700 ease-in-out"
-              />
-              <div className="absolute inset-0 bg-[#082B50]/35" />
-            </div>
 
-            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 flex flex-col justify-center items-center text-center">
-              {/* Breadcrumb pill */}
-              <div className="hidden sm:flex items-center justify-center gap-2 mb-3">
-                <nav
-                  aria-label="Breadcrumb"
-                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#082B50]/65 backdrop-blur-md border border-white/25 text-xs text-white shadow-sm"
-                >
-                  <Link href="/" className="hover:text-[#F15A24] transition-colors font-medium">
-                    Home
-                  </Link>
-                  <span className="text-white/70 text-xs">/</span>
+          <div className={heroConfig.breadcrumb ? "sr-only" : "relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 flex flex-col justify-center items-center text-center"}>
+            {/* Breadcrumb pill */}
+            <div className="hidden sm:flex items-center justify-center gap-2 mb-3">
+              <nav
+                aria-label="Breadcrumb"
+                className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#082B50]/65 backdrop-blur-md border border-white/25 text-xs text-white shadow-sm"
+              >
+                <Link href="/" className="hover:text-[#F15A24] transition-colors font-medium">
+                  Home
+                </Link>
+                <span className="text-white/70 text-xs">/</span>
+                {heroConfig.breadcrumb ? (
+                  <>
+                    <Link href="/packages" className="hover:text-[#F15A24] transition-colors font-medium">
+                      Tour Packages
+                    </Link>
+                    <span className="text-white/70 text-xs">/</span>
+                    <span className="text-[#F15A24] font-semibold">{heroConfig.breadcrumb}</span>
+                  </>
+                ) : (
                   <span className="text-[#F15A24] font-semibold">Tour Packages</span>
-                </nav>
-              </div>
-
-              {/* Tag Badge */}
-              <div className="inline-flex items-center px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-3 bg-[#082B50]/65 text-white border border-white/25 backdrop-blur-md shadow-sm">
-                <span>{heroConfig.tag}</span>
-              </div>
-
-              {/* Headline */}
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl drop-shadow-[0_3px_12px_rgba(0,0,0,0.7)]">
-                {heroConfig.title}{" "}
-                <span className="text-[#F15A24] block sm:inline drop-shadow-[0_3px_12px_rgba(0,0,0,0.75)]">
-                  {heroConfig.highlight}
-                </span>
-              </h1>
-
-              {/* Sub-headline */}
-              <p className="text-xs sm:text-sm md:text-base text-white mt-2.5 max-w-3xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-                {heroConfig.description}
-              </p>
+                )}
+              </nav>
             </div>
+
+            {/* Tag Badge */}
+            <div className="inline-flex items-center px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-3 bg-[#082B50]/65 text-white border border-white/25 backdrop-blur-md shadow-sm">
+              <span>{heroConfig.tag}</span>
+            </div>
+
+            {/* Headline */}
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black font-display tracking-tight text-white leading-[1.15] max-w-4xl drop-shadow-[0_3px_12px_rgba(0,0,0,0.7)]">
+              {heroConfig.title}{" "}
+              <span className="text-[#F15A24] block sm:inline drop-shadow-[0_3px_12px_rgba(0,0,0,0.75)]">
+                {heroConfig.highlight}
+              </span>
+            </h1>
+
+            {/* Sub-headline */}
+            <p className="text-xs sm:text-sm md:text-base text-white mt-2.5 max-w-3xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+              {heroConfig.description}
+            </p>
           </div>
-        )}
+        </div>
       </section>
 
       {/* ===================================================================
@@ -1635,6 +1585,7 @@ function TourPackagesContent({
 
 export default function TourPackagesPage({
   clusterGroups = [],
+  faqSlot,
 }: PackagesPageClientProps) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-24 md:pb-0 font-sans text-[#172B4D]">
@@ -1651,6 +1602,7 @@ export default function TourPackagesPage({
         >
           <TourPackagesContent clusterGroups={clusterGroups} />
         </Suspense>
+        {faqSlot}
         <RelatedArticles
           heading="Destination Planning Guides & Seasonal Tips"
           articles={getRelatedGuidesForDestination("kashmir")}

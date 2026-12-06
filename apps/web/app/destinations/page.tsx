@@ -8,24 +8,22 @@ import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
 import FloatingContact from "@/components/shared/FloatingContact";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
+import JsonLd from "@/components/seo/JsonLd";
 import { getPublishedDestinations } from "@/lib/destination-service";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbSchema, buildWebPageSchema } from "@/lib/seo/schema";
+import { SITE_CONFIG, STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Explore Indian Holiday Destinations | TourTripHolidays",
-  description:
-    "Browse curated domestic travel destinations across India with TourTripHolidays. View attractions, best time to visit, and custom tour packages.",
-  path: "/destinations",
-  keywords: [
-    "India travel destinations",
-    "domestic holiday destinations",
-    "Kashmir",
-    "Odisha",
-    "Rajasthan",
-    "TourTripHolidays",
-  ],
+  title: STATIC_PAGE_METADATA.destinations.title,
+  useAbsoluteTitle: true,
+  description: STATIC_PAGE_METADATA.destinations.description,
+  path: STATIC_PAGE_METADATA.destinations.path,
+  keywords: STATIC_PAGE_METADATA.destinations.keywords,
+  ogImage: STATIC_PAGE_METADATA.destinations.ogImage,
+  ogImageAlt: STATIC_PAGE_METADATA.destinations.ogImageAlt,
 });
 
 export default async function DestinationsListingPage() {
@@ -36,8 +34,34 @@ export default async function DestinationsListingPage() {
     { name: "Destinations", href: "/destinations" },
   ];
 
+  const schemas = [
+    buildWebPageSchema({
+      type: "CollectionPage",
+      title: STATIC_PAGE_METADATA.destinations.title,
+      description: STATIC_PAGE_METADATA.destinations.description,
+      path: "/destinations",
+      image: STATIC_PAGE_METADATA.destinations.ogImage,
+    }),
+    buildBreadcrumbSchema(breadcrumbItems),
+    destinations.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Explore Indian Holiday Destinations",
+          numberOfItems: destinations.length,
+          itemListElement: destinations.map((d, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: d.name,
+            url: `${SITE_CONFIG.url}/destinations/${d.slug}`,
+          })),
+        }
+      : null,
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <JsonLd data={schemas} />
       <TopBar />
       <Header />
 

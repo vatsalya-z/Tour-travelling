@@ -2,7 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import PackagesPageClient from "./PackagesPageClient";
 import JsonLd from "@/components/seo/JsonLd";
-import { STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
+import FAQ from "@/components/seo/FAQ";
+import { PACKAGES_FAQS, STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import {
   buildBreadcrumbSchema,
@@ -28,7 +29,7 @@ export async function generateMetadata({ searchParams }: PackagesPageProps): Pro
   const q = (sp.search || sp.destination || sp.state || "").trim().toLowerCase();
   const cat = (sp.category || "").trim();
 
-  let title = "India Tour Packages | Kashmir, Odisha, Rajasthan, Kerala & Himachal Tours";
+  let title = "India Tour Packages | Kashmir, Odisha & Rajasthan Tours";
   let description = STATIC_PAGE_METADATA.packages.description;
   let ogImage = STATIC_PAGE_METADATA.packages.ogImage;
 
@@ -94,7 +95,18 @@ export default async function PackagesPage() {
   return (
     <>
       <JsonLd data={schemas} />
-      <PackagesPageClient clusterGroups={clusterGroups} />
+      <PackagesPageClient
+        clusterGroups={clusterGroups}
+        faqSlot={
+          <FAQ
+            badge="TOUR PACKAGES FAQ"
+            heading="Tour Package Booking & Customization FAQs"
+            subheading="Clear answers on package inclusions, pricing, customization, and domestic travel support across India."
+            items={PACKAGES_FAQS}
+            includeSchema={true}
+          />
+        }
+      />
     </>
   );
 }
