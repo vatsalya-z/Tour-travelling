@@ -7,6 +7,8 @@ import { HOMEPAGE_FAQS, STATIC_PAGE_METADATA } from "@/data/seo/pageMetadata";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildTourCatalogItemListSchema, buildWebPageSchema } from "@/lib/seo/schema";
 import { getAllPublishedTours } from "@/lib/tour-service";
+import { getPublishedDestinations } from "@/lib/destination-service";
+import { buildSearchCatalogIndex } from "@/lib/tour-search";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,15 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const publishedTours = await getAllPublishedTours();
+  const [publishedTours, publishedDestinations] = await Promise.all([
+    getAllPublishedTours(),
+    getPublishedDestinations(),
+  ]);
+
+  const initialSearchCatalog = buildSearchCatalogIndex(
+    publishedTours,
+    publishedDestinations
+  );
 
   const homeSchemas = [
     buildWebPageSchema({
@@ -38,6 +48,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={homeSchemas} />
       <HomePageClient
+        initialSearchCatalog={initialSearchCatalog}
         faqSlot={
           <FAQ
             badge="PLANNING YOUR INDIA HOLIDAY"

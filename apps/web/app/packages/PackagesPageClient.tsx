@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Compass,
   MapPin,
+  Navigation,
   Clock,
   ArrowRight,
   RefreshCw,
@@ -35,12 +36,20 @@ import { Tour } from "@/types/tour";
 import { DestinationClusterGroup } from "@/types/cluster";
 import { formatCurrency } from "@/lib/utils";
 import { EnquiryPackageInfo } from "@/types/lead";
+import {
+  buildSearchCatalogIndex,
+  isGenuinePublishedTour,
+  matchesDestinationScope,
+  matchesTourLocation,
+  matchesTourQuery,
+  resolveWholeDestinationKey,
+} from "@/lib/tour-search";
 
 const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
   ssr: false,
 });
 
-type DestinationFilterKey = "all" | "kashmir" | "odisha" | "rajasthan";
+type DestinationFilterKey = string;
 type SortOption =
   | "popular"
   | "price-asc"
@@ -54,19 +63,73 @@ interface PackagesPageClientProps {
   faqSlot?: React.ReactNode;
 }
 
+function parseFiltersFromSearchParams(sp: {
+  get: (name: string) => string | null;
+}): {
+  destination: DestinationFilterKey;
+  location: string;
+  category: string;
+  query: string;
+} {
+  const catParam = (sp.get("category") || "").trim();
+  const locParam = (sp.get("location") || sp.get("city") || "").trim();
+  const explicitDest = (
+    sp.get("destination") ||
+    sp.get("state") ||
+    sp.get("dest") ||
+    ""
+  ).trim();
+  const rawSearch = (sp.get("search") || "").trim();
+
+  if (explicitDest && rawSearch) {
+    const resolvedDest =
+      resolveWholeDestinationKey(explicitDest) || explicitDest.toLowerCase();
+    return {
+      destination: resolvedDest,
+      location: locParam,
+      category: catParam || "all",
+      query: rawSearch,
+    };
+  }
+
+  const combined = rawSearch || explicitDest;
+  const wholeDest = resolveWholeDestinationKey(combined);
+
+  return {
+    destination: wholeDest || "all",
+    location: locParam,
+    category: catParam || "all",
+    query: wholeDest ? "" : combined,
+  };
+}
+
 function TourPackagesContent({
   clusterGroups = [],
 }: PackagesPageClientProps) {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const initialParsed = useMemo(
+    () => parseFiltersFromSearchParams(searchParams),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const lastSyncedQsRef = useRef<string>(searchParams.toString());
 
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Filters State
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDestination, setSelectedDestination] = useState<DestinationFilterKey>("all");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState(initialParsed.query);
+  const [selectedDestination, setSelectedDestination] = useState<DestinationFilterKey>(
+    initialParsed.destination
+  );
+  const [selectedLocation, setSelectedLocation] = useState<string>(
+    initialParsed.location
+  );
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialParsed.category
+  );
   const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
@@ -105,44 +168,74 @@ function TourPackagesContent({
     fetchTours();
   }, [fetchTours]);
 
-  // Sync Search / Destination / Category param changes from URL
+  // Sync Search / Destination / Location / Category param changes from URL (including Back/Forward navigation)
   useEffect(() => {
-    const catParam = (searchParams.get("category") || "").trim();
-    if (catParam) {
-      setSelectedCategory(catParam);
-    }
+    const incomingQs = searchParams.toString();
+    if (incomingQs === lastSyncedQsRef.current) return;
+    lastSyncedQsRef.current = incomingQs;
 
-    const rawParam =
-      searchParams.get("search") ||
-      searchParams.get("destination") ||
-      searchParams.get("state") ||
-      searchParams.get("dest") ||
-      "";
-
-    if (!rawParam) return;
-
-    const lower = rawParam.toLowerCase().trim();
-    if (lower.includes("kashmir") || lower.includes("srinagar") || lower.includes("gulmarg")) {
-      setSelectedDestination("kashmir");
-    } else if (
-      lower.includes("odisha") ||
-      lower.includes("odissa") ||
-      lower.includes("orissa") ||
-      lower.includes("puri") ||
-      lower.includes("konark")
-    ) {
-      setSelectedDestination("odisha");
-    } else if (
-      lower.includes("rajasthan") ||
-      lower.includes("jaipur") ||
-      lower.includes("udaipur") ||
-      lower.includes("jodhpur")
-    ) {
-      setSelectedDestination("rajasthan");
-    } else {
-      setSearchQuery(rawParam);
-    }
+    const parsed = parseFiltersFromSearchParams(searchParams);
+    setSelectedDestination(parsed.destination);
+    setSelectedLocation(parsed.location);
+    setSelectedCategory(parsed.category);
+    setSearchQuery(parsed.query);
   }, [searchParams]);
+
+  // Keep URL query parameters synchronized when filters are updated interactively on /packages
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      // Remove legacy alias keys when writing normalized search/location/category params
+      params.delete("state");
+      params.delete("dest");
+      params.delete("city");
+
+      const trimmedQuery = searchQuery.trim();
+      if (selectedDestination !== "all" && trimmedQuery) {
+        params.set("destination", selectedDestination);
+        params.set("search", trimmedQuery);
+      } else if (selectedDestination !== "all") {
+        params.delete("destination");
+        params.set("search", selectedDestination);
+      } else if (trimmedQuery) {
+        params.delete("destination");
+        params.set("search", trimmedQuery);
+      } else {
+        params.delete("destination");
+        params.delete("search");
+      }
+
+      const trimmedLoc = selectedLocation.trim();
+      if (trimmedLoc) {
+        params.set("location", trimmedLoc);
+      } else {
+        params.delete("location");
+      }
+
+      if (selectedCategory !== "all" && selectedCategory.trim()) {
+        params.set("category", selectedCategory.trim());
+      } else {
+        params.delete("category");
+      }
+
+      const nextQs = params.toString();
+      if (nextQs !== lastSyncedQsRef.current) {
+        lastSyncedQsRef.current = nextQs;
+        const nextUrl = nextQs ? `${pathname}?${nextQs}` : pathname;
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [
+    pathname,
+    selectedDestination,
+    selectedLocation,
+    selectedCategory,
+    searchQuery,
+  ]);
 
   // Destination Match Helpers
   const isKashmir = useCallback((t: Tour) => {
@@ -195,10 +288,34 @@ function TourPackagesContent({
     );
   }, []);
 
-  // Published tours list
+  // Published tours list (strictly published & excluding test records)
   const publishedTours = useMemo(() => {
-    return tours.filter((t) => t.status === "published");
+    return tours.filter(isGenuinePublishedTour);
   }, [tours]);
+
+  // Dynamic cities catalog extracted strictly from published tours
+  const availableCities = useMemo(() => {
+    const catalog = buildSearchCatalogIndex(publishedTours);
+    if (selectedDestination === "all") return catalog.cities;
+    return catalog.cities.filter((c) =>
+      matchesDestinationScope(c.state, selectedDestination)
+    );
+  }, [publishedTours, selectedDestination]);
+
+  // Additional published states beyond Kashmir / Odisha / Rajasthan
+  const extraPublishedDestinations = useMemo(() => {
+    const counts = new Map<string, { label: string; key: string; count: number }>();
+    for (const t of publishedTours) {
+      if (isKashmir(t) || isOdisha(t) || isRajasthan(t)) continue;
+      const label = (t.destination?.name || t.state || "").trim();
+      if (!label) continue;
+      const key = label.toLowerCase();
+      const existing = counts.get(key);
+      if (existing) existing.count += 1;
+      else counts.set(key, { label, key, count: 1 });
+    }
+    return Array.from(counts.values());
+  }, [publishedTours, isKashmir, isOdisha, isRajasthan]);
 
   // Destination counts based on actual published records
   const allCount = publishedTours.length;
@@ -243,25 +360,44 @@ function TourPackagesContent({
   const hasActiveFilters = useMemo(() => {
     return (
       selectedDestination !== "all" ||
+      selectedLocation.trim().length > 0 ||
       selectedCategory !== "all" ||
       selectedDurations.length > 0 ||
       (maxPrice !== null && maxPrice < priceBounds.max) ||
       searchQuery.trim().length > 0
     );
-  }, [selectedDestination, selectedCategory, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+  }, [
+    selectedDestination,
+    selectedLocation,
+    selectedCategory,
+    selectedDurations,
+    maxPrice,
+    priceBounds.max,
+    searchQuery,
+  ]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedDestination !== "all") count += 1;
+    if (selectedLocation.trim().length > 0) count += 1;
     if (selectedCategory !== "all") count += 1;
     if (selectedDurations.length > 0) count += selectedDurations.length;
     if (maxPrice !== null && maxPrice < priceBounds.max) count += 1;
     if (searchQuery.trim().length > 0) count += 1;
     return count;
-  }, [selectedDestination, selectedCategory, selectedDurations, maxPrice, priceBounds.max, searchQuery]);
+  }, [
+    selectedDestination,
+    selectedLocation,
+    selectedCategory,
+    selectedDurations,
+    maxPrice,
+    priceBounds.max,
+    searchQuery,
+  ]);
 
   const handleResetFilters = () => {
     setSelectedDestination("all");
+    setSelectedLocation("");
     setSelectedCategory("all");
     setSelectedDurations([]);
     setMaxPrice(null);
@@ -329,13 +465,32 @@ function TourPackagesContent({
     };
   }, [selectedDestination]);
 
-  // Base tours matching destination, duration, price, and search (before category filter)
+  // Base tours matching destination, location, duration, price, and search (before category filter)
   const baseFilteredTours = useMemo(() => {
     return publishedTours
       .filter((tour) => {
         if (selectedDestination === "kashmir" && !isKashmir(tour)) return false;
         if (selectedDestination === "odisha" && !isOdisha(tour)) return false;
         if (selectedDestination === "rajasthan" && !isRajasthan(tour)) return false;
+        if (
+          selectedDestination !== "all" &&
+          selectedDestination !== "kashmir" &&
+          selectedDestination !== "odisha" &&
+          selectedDestination !== "rajasthan"
+        ) {
+          const tourRegion = (
+            tour.destination?.name ||
+            tour.state ||
+            ""
+          ).toLowerCase();
+          if (!tourRegion.includes(selectedDestination.toLowerCase())) {
+            return false;
+          }
+        }
+
+        if (selectedLocation.trim()) {
+          if (!matchesTourLocation(tour, selectedLocation)) return false;
+        }
 
         if (selectedDurations.length > 0) {
           const days = tour.days;
@@ -355,21 +510,7 @@ function TourPackagesContent({
         }
 
         if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase().trim();
-          const destName = (tour.destination?.name || tour.state || "").toLowerCase();
-          const tourName = tour.name.toLowerCase();
-          const route = (tour.route || "").toLowerCase();
-          const desc = (tour.short_description || "").toLowerCase();
-          const cat = (tour.category || "").toLowerCase();
-
-          const matches =
-            tourName.includes(q) ||
-            destName.includes(q) ||
-            route.includes(q) ||
-            desc.includes(q) ||
-            cat.includes(q);
-
-          if (!matches) return false;
+          if (!matchesTourQuery(tour, searchQuery)) return false;
         }
 
         return true;
@@ -392,6 +533,7 @@ function TourPackagesContent({
   }, [
     publishedTours,
     selectedDestination,
+    selectedLocation,
     selectedDurations,
     maxPrice,
     searchQuery,
@@ -620,8 +762,94 @@ function TourPackagesContent({
               </span>
             </button>
           )}
+
+          {/* Additional Published Destinations from DB */}
+          {extraPublishedDestinations.map((dest) => {
+            const isSelected =
+              selectedDestination.toLowerCase() === dest.key;
+            return (
+              <button
+                key={dest.key}
+                type="button"
+                onClick={() => {
+                  setSelectedDestination(dest.key);
+                  if (mobileFilterOpen) setMobileFilterOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#082B50] text-white shadow-xs"
+                    : "text-slate-600 hover:bg-[#F8FAFC] hover:text-[#082B50]"
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      isSelected ? "bg-[#F15A24]" : "bg-slate-300"
+                    }`}
+                  />
+                  <span className="truncate">{dest.label}</span>
+                </div>
+                <span
+                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                    isSelected
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {dest.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* 1A. Travel Location (City) Filter */}
+      {availableCities.length > 0 && (
+        <div className="pt-4 border-t border-[#E5EAF1]">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#082B50] mb-3 flex items-center justify-between">
+            <span>Travel Location</span>
+            {selectedLocation && (
+              <button
+                type="button"
+                onClick={() => setSelectedLocation("")}
+                className="text-[11px] font-bold text-[#F15A24] hover:underline cursor-pointer normal-case tracking-normal"
+              >
+                Clear
+              </button>
+            )}
+          </h4>
+          <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
+            {availableCities.slice(0, 14).map((city) => {
+              const isSelected =
+                selectedLocation.trim().toLowerCase() ===
+                city.name.toLowerCase();
+              return (
+                <button
+                  key={city.name}
+                  type="button"
+                  onClick={() => {
+                    setSelectedLocation(isSelected ? "" : city.name);
+                    if (mobileFilterOpen) setMobileFilterOpen(false);
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-[#082B50] text-white border-[#082B50] shadow-xs"
+                      : "bg-[#F8FAFC] text-slate-700 border-[#E5EAF1] hover:border-[#F15A24]/60 hover:text-[#082B50]"
+                  }`}
+                >
+                  <Navigation
+                    className={`w-3 h-3 shrink-0 ${
+                      isSelected ? "text-[#F15A24]" : "text-slate-400"
+                    }`}
+                  />
+                  <span>{city.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 1B. Package Category Filter */}
       {availableCategories.length > 0 && (
@@ -1039,8 +1267,13 @@ function TourPackagesContent({
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 {/* Search input */}
                 <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <label htmlFor="packages-keyword-search" className="sr-only">
+                    Search tour packages and destinations
+                  </label>
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
+                    id="packages-keyword-search"
+                    name="packages-search"
                     type="text"
                     placeholder="Search packages, destinations..."
                     value={searchQuery}
@@ -1051,10 +1284,10 @@ function TourPackagesContent({
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
+                      aria-label="Clear search query"
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                      title="Clear search"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -1084,7 +1317,12 @@ function TourPackagesContent({
 
                   {/* Sort Dropdown */}
                   <div className="relative">
+                    <label htmlFor="packages-sort-by" className="sr-only">
+                      Sort tour packages
+                    </label>
                     <select
+                      id="packages-sort-by"
+                      name="sortBy"
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as any)}
                       className="pl-3 pr-8 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF1] rounded-xl text-[#172B4D] font-bold focus:outline-hidden focus:bg-white focus:border-[#082B50] cursor-pointer"
@@ -1138,6 +1376,20 @@ function TourPackagesContent({
                       <button
                         type="button"
                         onClick={() => setSelectedDestination("all")}
+                        aria-label="Clear destination filter"
+                        className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  )}
+                  {selectedLocation.trim() && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] text-[#082B50] text-xs font-semibold border border-[#DCEAF3]">
+                      <span>Location: {selectedLocation}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLocation("")}
+                        aria-label="Clear travel location filter"
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
                         <X className="w-3 h-3" />
@@ -1150,9 +1402,10 @@ function TourPackagesContent({
                       <button
                         type="button"
                         onClick={() => setSelectedCategory("all")}
+                        aria-label="Clear category filter"
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </span>
                   )}
@@ -1167,9 +1420,10 @@ function TourPackagesContent({
                       <button
                         type="button"
                         onClick={() => toggleDuration(d)}
+                        aria-label={`Clear duration filter ${d}`}
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </span>
                   ))}
@@ -1179,9 +1433,10 @@ function TourPackagesContent({
                       <button
                         type="button"
                         onClick={() => setMaxPrice(null)}
+                        aria-label="Clear max price filter"
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </span>
                   )}
@@ -1191,9 +1446,10 @@ function TourPackagesContent({
                       <button
                         type="button"
                         onClick={() => setSearchQuery("")}
+                        aria-label="Clear keyword filter"
                         className="text-slate-400 hover:text-[#F15A24] cursor-pointer"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </span>
                   )}

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import TopBar from "@/components/shared/TopBar";
 import Header from "@/components/shared/Header";
 import HeroSection from "@/components/home/HeroSection";
+import HomeSearchBar from "@/components/home/HomeSearchBar";
 import BenefitsStrip from "@/components/home/BenefitsStrip";
 import DestinationsSection from "@/components/home/DestinationsSection";
 import PopularPackages from "@/components/home/PopularPackages";
@@ -19,6 +20,7 @@ import FloatingContact from "@/components/shared/FloatingContact";
 import MobileBottomBar from "@/components/shared/MobileBottomBar";
 import { EnquiryPackageInfo } from "@/types/lead";
 import { trackSeoConversion } from "@/lib/seo/analytics";
+import { SearchCatalogIndex } from "@/lib/tour-search";
 
 const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
   ssr: false,
@@ -26,9 +28,13 @@ const EnquiryModal = dynamic(() => import("@/components/shared/EnquiryModal"), {
 
 interface HomePageClientProps {
   faqSlot?: React.ReactNode;
+  initialSearchCatalog?: SearchCatalogIndex;
 }
 
-export function HomePageClient({ faqSlot }: HomePageClientProps) {
+export function HomePageClient({
+  faqSlot,
+  initialSearchCatalog,
+}: HomePageClientProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDestination, setSelectedDestination] = useState("Jammu & Kashmir");
   const [packageInfo, setPackageInfo] = useState<EnquiryPackageInfo | undefined>(undefined);
@@ -70,6 +76,9 @@ export function HomePageClient({ faqSlot }: HomePageClientProps) {
       <main className="flex-1">
         {/* Section C: Panoramic Hero Banner */}
         <HeroSection onOpenEnquiry={() => handleOpenEnquiry("Jammu & Kashmir")} />
+
+        {/* Section C2: StayPattern-Inspired Responsive Tour & Destination Search Bar */}
+        <HomeSearchBar initialCatalog={initialSearchCatalog} />
 
         {/* Section D: Service Benefits Strip */}
         <BenefitsStrip />

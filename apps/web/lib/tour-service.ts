@@ -173,28 +173,59 @@ export async function getAllPublishedTourSlugs(): Promise<string[]> {
  * Fetch all published tours from Supabase merged with missing DEFAULT_TOURS.
  */
 export async function getAllPublishedTours(): Promise<Tour[]> {
+  const defaultRouteBySlug = new Map(
+    DEFAULT_TOURS.filter((t) => t.route).map((t) => [t.slug.toLowerCase(), t.route])
+  );
+  const publishedDefaults = DEFAULT_TOURS.filter((t) => t.status === "published").map(
+    normalizeTour
+  );
+
   try {
     const { client } = getSupabaseApiClient();
 
     if (client) {
       const { data, error } = await client
         .from("tours")
-        .select(`${CARD_SELECT_COLUMNS}, short_description, featured, created_at, updated_at`)
+        .select(
+          `${CARD_SELECT_COLUMNS}, short_description, description, highlights, itinerary, pickup_location, drop_location, meta_keywords, featured, created_at, updated_at`
+        )
         .eq("status", "published")
         .order("featured", { ascending: false })
         .order("created_at", { ascending: false });
 
       if (!error && Array.isArray(data) && data.length > 0) {
-        return data
-          .filter((row) => !["tester", "test", "sample"].includes((row.slug || "").trim().toLowerCase()))
-          .map(normalizeTour);
+        const supabaseTours = data
+          .filter(
+            (row: any) =>
+              !["tester", "test", "sample"].includes(
+                (row.slug || "").trim().toLowerCase()
+              ) &&
+              !["tester", "test", "sample"].includes(
+                (row.name || "").trim().toLowerCase()
+              )
+          )
+          .map((row: any) => {
+            const slugKey = (row.slug || "").trim().toLowerCase();
+            const route =
+              row.route || (slugKey ? defaultRouteBySlug.get(slugKey) || null : null);
+            return normalizeTour({ ...row, route });
+          });
+
+        const existingSlugs = new Set(
+          supabaseTours.map((t) => t.slug.toLowerCase())
+        );
+        const missingDefaults = publishedDefaults.filter(
+          (t) => !existingSlugs.has(t.slug.toLowerCase())
+        );
+
+        return [...supabaseTours, ...missingDefaults];
       }
     }
   } catch (err) {
     console.warn("Could not fetch published tours from Supabase:", err);
   }
 
-  return DEFAULT_TOURS.filter((t) => t.status === "published").map(normalizeTour);
+  return publishedDefaults;
 }
 
 /**

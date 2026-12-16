@@ -20,13 +20,15 @@ interface PackagesPageProps {
     search?: string;
     destination?: string;
     state?: string;
+    location?: string;
+    city?: string;
     category?: string;
   }>;
 }
 
 export async function generateMetadata({ searchParams }: PackagesPageProps): Promise<Metadata> {
   const sp = searchParams ? await searchParams : {};
-  const q = (sp.search || sp.destination || sp.state || "").trim().toLowerCase();
+  const q = (sp.search || sp.destination || sp.state || sp.location || sp.city || "").trim().toLowerCase();
   const cat = (sp.category || "").trim();
 
   let title = "India Tour Packages | Kashmir, Odisha & Rajasthan Tours";

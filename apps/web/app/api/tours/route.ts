@@ -3,6 +3,11 @@ import { getSupabaseApiClient } from "@/lib/supabase/api";
 import { verifyAdminAuth, getRequesterAuth } from "@/lib/supabase/auth-guard";
 import { slugify } from "@/lib/utils";
 import { DEFAULT_TOURS } from "@/lib/tour-default-data";
+import {
+  isGenuinePublishedTour,
+  matchesTourLocation,
+  matchesTourQuery,
+} from "@/lib/tour-search";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +27,7 @@ function isValidDateString(str: string): boolean {
 
 function getFilteredDefaultTours(params: {
   search?: string | null;
+  location?: string | null;
   category?: string | null;
   state?: string | null;
   destination_id?: string | null;
@@ -33,7 +39,7 @@ function getFilteredDefaultTours(params: {
 }) {
   let list = [...DEFAULT_TOURS];
   if (!params.isAdmin) {
-    list = list.filter((t) => t.status === "published");
+    list = list.filter((t) => isGenuinePublishedTour(t));
   } else if (params.statusParam && params.statusParam !== "all") {
     list = list.filter((t) => t.status === params.statusParam);
   }
@@ -57,14 +63,10 @@ function getFilteredDefaultTours(params: {
     list = list.filter((t) => !!t.featured === isFeat);
   }
   if (params.search && params.search.trim()) {
-    const q = params.search.trim().toLowerCase();
-    list = list.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        (t.state || "").toLowerCase().includes(q) ||
-        (t.category || "").toLowerCase().includes(q) ||
-        (t.destination?.name || "").toLowerCase().includes(q)
-    );
+    list = list.filter((t) => matchesTourQuery(t, params.search!));
+  }
+  if (params.location && params.location.trim()) {
+    list = list.filter((t) => matchesTourLocation(t, params.location!));
   }
 
   // Sort
@@ -118,6 +120,7 @@ export async function GET(request: Request) {
     const statusParam = searchParams.get("status");
     const featured = searchParams.get("featured");
     const search = searchParams.get("search");
+    const location = searchParams.get("location") || searchParams.get("city");
     const slugParam = searchParams.get("slug");
     const fullParam = searchParams.get("full") === "true";
     const sortBy = searchParams.get("sortBy") || "newest";
@@ -137,6 +140,7 @@ export async function GET(request: Request) {
     if (!client) {
       const fallbackList = getFilteredDefaultTours({
         search,
+        location,
         category,
         state,
         destination_id,
@@ -156,10 +160,10 @@ export async function GET(request: Request) {
     }
 
     // Optimize payload: select all columns for single tour or explicit full requests;
-    // select essential card/listing columns for tour catalogs to reduce JSON payload size
+    // select essential card/listing & search columns for tour catalogs to reduce JSON payload size
     const selectColumns = fullParam || slugParam || requesterAuth.isAdmin
       ? "*, destination:destinations(id, name, slug, state)"
-      : "id, name, slug, short_description, destination_id, state, category, tour_type, days, nights, price, discounted_price, cover_image, gallery_images, status, featured, created_at, updated_at, destination:destinations(id, name, slug, state)";
+      : "id, name, slug, short_description, description, destination_id, state, category, tour_type, days, nights, price, discounted_price, cover_image, gallery_images, highlights, itinerary, pickup_location, drop_location, meta_keywords, status, featured, created_at, updated_at, destination:destinations(id, name, slug, state)";
 
     let query = client
       .from("tours")
@@ -213,10 +217,14 @@ export async function GET(request: Request) {
       query = query.eq("featured", featured === "true" || featured === "1");
     }
 
-    // Search filter across name, state, and category
+    // Search filter across name, state, category, descriptions, pickup/drop locations, and keywords
     if (search && search.trim()) {
-      const q = search.trim();
-      query = query.or(`name.ilike.%${q}%,state.ilike.%${q}%,category.ilike.%${q}%`);
+      const safeQ = search.replace(/[,()*%]/g, " ").trim();
+      if (safeQ) {
+        query = query.or(
+          `name.ilike.%${safeQ}%,state.ilike.%${safeQ}%,category.ilike.%${safeQ}%,short_description.ilike.%${safeQ}%,description.ilike.%${safeQ}%,pickup_location.ilike.%${safeQ}%,drop_location.ilike.%${safeQ}%,meta_keywords.ilike.%${safeQ}%`
+        );
+      }
     }
 
     // Sorting
@@ -259,12 +267,17 @@ export async function GET(request: Request) {
     let toursData: any[] = Array.isArray(data) ? [...data] : [];
     let total = count || toursData.length;
 
+    const defaultRouteBySlug = new Map(
+      DEFAULT_TOURS.filter((t) => t.route).map((t) => [t.slug.toLowerCase(), t.route])
+    );
+
     if (error || toursData.length === 0) {
       if (error) {
         console.warn("Supabase tours query error, using fallback catalog:", error.message);
       }
       const fallbackList = getFilteredDefaultTours({
         search,
+        location,
         category,
         state,
         destination_id,
@@ -277,10 +290,20 @@ export async function GET(request: Request) {
       total = fallbackList.length;
       toursData = fallbackList.slice(offset, offset + limit);
     } else if (!slugParam) {
-      // Merge any default tours (such as the new Kashmir winter tours) if not present in Supabase
-      const existingSlugs = new Set(toursData.map((t: any) => t.slug));
+      // Backfill optional route metadata from DEFAULT_TOURS if column is not yet migrated in Supabase
+      toursData = toursData.map((t: any) => {
+        const slugKey = (t?.slug || "").trim().toLowerCase();
+        if (!t.route && slugKey && defaultRouteBySlug.has(slugKey)) {
+          return { ...t, route: defaultRouteBySlug.get(slugKey) };
+        }
+        return t;
+      });
+
+      // Merge any default tours (such as Rajasthan, Himachal, Meghalaya, Grand Odisha) if not present in Supabase
+      const existingSlugs = new Set(toursData.map((t: any) => (t.slug || "").toLowerCase()));
       const filteredDefaults = getFilteredDefaultTours({
         search,
+        location,
         category,
         state,
         destination_id,
@@ -290,16 +313,24 @@ export async function GET(request: Request) {
         isAdmin: requesterAuth.isAdmin,
       });
       const missingDefaults = filteredDefaults.filter(
-        (t) => !existingSlugs.has(t.slug) && isValidUUID(t.id)
+        (t) => !existingSlugs.has(t.slug.toLowerCase()) && isValidUUID(t.id)
       );
       if (missingDefaults.length > 0) {
         toursData = [...toursData, ...missingDefaults];
-        total = total + missingDefaults.length;
       }
+    }
+
+    // Enforce public quality filter (exclude dummy test slugs for non-admin public callers) & optional location filter
+    if (!requesterAuth.isAdmin) {
+      toursData = toursData.filter((t: any) => isGenuinePublishedTour(t));
+    }
+    if (location && location.trim()) {
+      toursData = toursData.filter((t: any) => matchesTourLocation(t, location));
     }
 
     // Ensure strictly valid UUID tours are returned
     toursData = toursData.filter((t: any) => t.id && isValidUUID(t.id));
+    total = toursData.length;
 
     const totalPages = Math.ceil(total / limit) || 1;
 
