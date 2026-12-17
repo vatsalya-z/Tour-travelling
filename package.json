@@ -9,12 +9,16 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:admin": "npm run dev --workspace=apps/admin",
+    "dev:app": "npm --prefix app run start",
+    "android:app": "npm --prefix app run android",
+    "web:app": "npm --prefix app run web",
     "build:web": "npm run build --workspace=apps/web",
     "build:admin": "npm run build --workspace=apps/admin",
     "build": "npm run build:web",
     "sync:build": "node scripts/sync-root-build.mjs",
     "start:web": "npm run start --workspace=apps/web",
     "start:admin": "npm run start --workspace=apps/admin",
+    "typecheck:app": "npm --prefix app run typecheck",
     "lint": "npm run lint --workspaces --if-present"
   },
   "devDependencies": {

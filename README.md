@@ -1,25 +1,29 @@
 # TourTripHolidays Monorepo Architecture
 
-This repository is organized as a production-ready monorepo separating the user-facing web portal from the administrative dashboard for seamless dual-domain deployment on Vercel.
+This repository is organized as a production-ready monorepo containing:
+1. **`apps/web`** — Main Customer Website (Next.js App Router, deployed at `tourtripholidays.com`)
+2. **`apps/admin`** — Admin Management Portal (Next.js App Router, deployed at `admin.tourtripholidays.com`)
+3. **`app`** — Independent React Native Mobile Application (Expo + TypeScript + Supabase JWT Auth)
+4. **`supabase`** — Shared PostgreSQL schemas, RLS policies, and SQL migrations
 
 ---
 
 ## 📁 Monorepo Folder Structure
 
-```
+```text
 Tour-travelling/
 ├── apps/
-│   ├── web/                     # 🌐 Main Customer Website (Domain: tourtripholidays.com)
-│   │   ├── app/                 # Next.js App Router (Homepage, /about, /blog, /packages, /my-enquiries)
-│   │   ├── components/          # Web UI components (home, blog, shared, ui)
-│   │   ├── features/            # Authentication & State
-│   │   ├── lib/                 # Supabase client, helpers & default datasets
+│   ├── web/                     # 🌐 Main Customer Website (Vercel Root: apps/web)
+│   │   ├── app/                 # Next.js App Router (Homepage, /about, /blog, /packages, /destinations, /tours)
+│   │   ├── components/          # Web UI components (home, blog, seo, shared)
+│   │   ├── features/            # Web Authentication & State
+│   │   ├── lib/                 # Supabase client, search index, helpers & default datasets
 │   │   ├── public/              # Static media, hero banners & destination photography
 │   │   ├── types/               # TypeScript definitions
 │   │   ├── package.json         # Web dependencies & scripts
 │   │   └── next.config.ts       # Web config with automatic /admin redirect
 │   │
-│   └── admin/                   # ⚙️ Admin Management Portal (Subdomain: admin.tourtripholidays.com)
+│   └── admin/                   # ⚙️ Admin Management Portal (Vercel Root: apps/admin)
 │       ├── app/                 # Admin App Router (Dashboard, /tours, /bookings, /leads, /blogs, /about, /users)
 │       ├── components/          # Admin UI components (AdminSidebar, AdminHeader, TourForm, BlogForm)
 │       ├── features/            # Admin AuthGuard & Session
@@ -29,78 +33,86 @@ Tour-travelling/
 │       ├── package.json         # Admin dependencies & scripts
 │       └── next.config.ts       # Admin config with subdomain rewrites
 │
+├── app/                         # 📱 React Native Mobile App (Expo + TypeScript)
+│   ├── src/
+│   │   ├── components/          # Reusable native UI controls & branded widgets
+│   │   ├── screens/             # Login, Signup, Forgot Password & Protected Home screens
+│   │   ├── navigation/          # AuthStack, AppStack & RootNavigator with deep linking
+│   │   ├── services/            # Supabase client, SecureStore adapter & Auth/Profile services
+│   │   ├── hooks/               # Custom mobile hooks (useAuth, form validation)
+│   │   ├── context/             # Central AuthContext & JWT session restoration
+│   │   ├── constants/           # TourTripHolidays brand palette, typography & spacing tokens
+│   │   └── types/               # Auth, Profile & Navigation TypeScript definitions
+│   ├── assets/                  # App icon, adaptive icon, splash screen & brand logo
+│   ├── app.json                 # Expo config (scheme, Android package, plugins)
+│   ├── eas.json                 # EAS Build configuration (development, preview APK, production)
+│   ├── package.json             # Independent Expo & React Native dependencies
+│   └── tsconfig.json            # Expo TypeScript configuration
+│
 ├── packages/                    # 📦 Shared workspace utilities & packages
 ├── scripts/                     # 🛠️ Database seeding & maintenance scripts
-│   └── seed-kashmir.mjs
 ├── supabase/                    # 🗄️ Database schemas & SQL migrations
 │   ├── migrations/
 │   ├── register_user.sql
 │   └── schema.sql
-├── .env.example                 # Example environment variables
-├── .gitignore                   # Monorepo ignore rules
-├── package.json                 # Root monorepo workspace configuration
+├── database_migration_phase_1.txt # Phase 1 non-destructive SQL migration for mobile RLS & profile sync
+├── .env.example                 # Web/Admin example environment variables
+├── .gitignore                   # Monorepo ignore rules (Next.js + Expo + env secrets)
+├── package.json                 # Root monorepo scripts & Next.js workspaces
 ├── tsconfig.json                # Root TypeScript configuration
-└── README.md                    # Documentation & Vercel deployment guide
+└── README.md                    # Documentation, local dev & deployment guide
 ```
 
 ---
 
-## 🚀 Local Development
+## 🚀 Local Development Commands
 
-Both applications can be run independently or together via root npm workspace commands:
+Run each application independently from the repository root (or inside its own directory):
 
-| Command | Action | Local URL |
+| Command | Application | Action |
 | :--- | :--- | :--- |
-| `npm run dev:web` | Starts customer web application | `http://localhost:3000` |
-| `npm run dev:admin` | Starts admin portal application | `http://localhost:3001` |
-| `npm run build:web` | Builds customer web app for production | - |
-| `npm run build:admin` | Builds admin app for production | - |
-| `npm run build` | Builds both apps | - |
+| `npm run dev:web` | Customer Website (`apps/web`) | Starts Next.js website at `http://localhost:3000` |
+| `npm run dev:admin` | Admin Portal (`apps/admin`) | Starts Admin Portal at `http://localhost:3001` |
+| `npm run dev:app` | Mobile App (`app/`) | Starts Expo development server (Expo Go / Dev Build) |
+| `npm run android:app` | Mobile App (`app/`) | Opens mobile app on connected Android device / emulator |
+| `npm run build:web` | Customer Website (`apps/web`) | Production build check for website |
+| `npm run build:admin` | Admin Portal (`apps/admin`) | Production build check for admin portal |
+| `npm run typecheck:app` | Mobile App (`app/`) | Runs TypeScript check on Expo mobile app |
 
 ---
 
-## ☁️ Vercel Deployment Guide
+## 📱 Mobile App (Expo + Android Preview APK)
 
-Deploying this architecture to Vercel with your main domain and admin subdomain is simple and requires zero complex build pipelines because each app is completely self-contained.
+### 1. Environment Variables (`app/.env`)
+Copy `app/.env.example` to `app/.env` and provide ONLY public Supabase credentials (never put `SUPABASE_SERVICE_ROLE_KEY` in the mobile app):
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-public-anon-key
+EXPO_PUBLIC_APP_SCHEME=tourtripholidays
+```
 
-### 1. Deploying the Customer Website (`web`)
-- **Step 1**: In Vercel, click **Add New...** > **Project** and import your `Tour-travelling` repository.
-- **Step 2**: In the **Configure Project** screen:
-  - **Project Name**: `tour-web` (or any name you prefer)
-  - **Framework Preset**: `Next.js`
-  - **Root Directory**: Click *Edit* and select **`apps/web`**
-- **Step 3**: Under **Environment Variables**, add:
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-  NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-  SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-  NEXT_PUBLIC_ADMIN_URL=https://admin.tourtripholidays.com
-  ```
-- **Step 4**: Click **Deploy**.
-- **Step 5**: Once deployed, navigate to **Settings** > **Domains** and assign your root domain (e.g. `tourtripholidays.com` and `www.tourtripholidays.com`).
+### 2. Testing on a Physical Android Device
+1. Install **Expo Go** from Google Play Store on your Android phone.
+2. Connect your computer and phone to the same Wi-Fi network (or use tunnel mode `npx expo start --tunnel`).
+3. Run:
+   ```bash
+   cd app
+   npx expo start
+   ```
+4. Scan the terminal QR code from Expo Go to launch the app immediately.
 
----
-
-### 2. Deploying the Admin Portal (`admin`)
-- **Step 1**: In Vercel, click **Add New...** > **Project** and import the same `Tour-travelling` repository again.
-- **Step 2**: In the **Configure Project** screen:
-  - **Project Name**: `tour-admin`
-  - **Framework Preset**: `Next.js`
-  - **Root Directory**: Click *Edit* and select **`apps/admin`**
-- **Step 3**: Under **Environment Variables**, add:
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-  NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-  SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-  ```
-- **Step 4**: Click **Deploy**.
-- **Step 5**: Once deployed, navigate to **Settings** > **Domains** and assign your subdomain:
-  - Domain: **`admin.tourtripholidays.com`**
-  - Add the CNAME record generated by Vercel in your DNS manager (e.g. Cloudflare, GoDaddy, Namecheap).
+### 3. Building an Android Preview APK via EAS Build
+`app/eas.json` includes a `preview` profile preconfigured with `"buildType": "apk"` for direct Android installation:
+```bash
+cd app
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
 
 ---
 
-## 🔒 Security & Subdomain Architecture
-- **Admin Isolation**: The administrative codebase, edit capabilities, and dashboards are completely decoupled from customer-facing bundle sizes.
-- **Search Engine Protection**: The admin portal layout includes `robots: { index: false, follow: false }` to prevent search engines from indexing administrative management pages.
-- **Automatic Redirects**: If a user attempts to access `/admin` on the primary web domain, `apps/web/next.config.ts` automatically redirects them to the dedicated admin subdomain.
+## ☁️ Vercel Deployment Guide (Preserved)
+
+Both existing Next.js Vercel deployments remain unchanged:
+- **Customer Website**: Vercel Root Directory -> **`apps/web`** (`tourtripholidays.com`)
+- **Admin Portal**: Vercel Root Directory -> **`apps/admin`** (`admin.tourtripholidays.com`)

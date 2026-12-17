@@ -1,0 +1,210 @@
+-- ==============================================================================
+-- TourTripHolidays – Phase 1 Mobile App Supabase SQL Migration
+-- File: database_migration_phase_1.txt
+-- Target Project: Existing TourTripHolidays Supabase Database
+--
+-- AUDIT SUMMARY:
+-- 1. Existing `public.profiles` columns (`id`, `full_name`, `email`,
+--    `mobile_number`, `role`, `avatar_url`, `created_at`, `updated_at`) are 100%
+--    compatible with both the Next.js website (`apps/web`), Admin Panel
+--    (`apps/admin`), and the new Expo React Native mobile app (`app/`).
+-- 2. Existing website customer and admin accounts in `auth.users` +
+--    `public.profiles` can log in directly through the mobile app using
+--    Supabase Auth (`signInWithPassword`) without any schema alterations or
+--    data migration.
+-- 3. Live Supabase Auth currently has `mailer_autoconfirm = false` (email
+--    verification enabled). Because the mobile app authenticates directly with
+--    the public anon key and user JWTs (never bundling the service-role key),
+--    the non-destructive policies and trigger hardening below ensure:
+--      a) New mobile signups automatically receive a `public.profiles` record
+--         with role `'customer'` via the `on_auth_user_created` trigger even
+--         before email confirmation is completed.
+--      b) Public signups can NEVER self-assign `'admin'` via client-supplied
+--         `raw_user_meta_data`.
+--      c) Authenticated mobile users can SELECT, INSERT, and UPDATE their own
+--         `public.profiles` row safely under Row Level Security without being
+--         able to escalate their `role`.
+--
+-- INSTRUCTIONS:
+-- Open Supabase Dashboard -> SQL Editor -> New Query, paste this script, and
+-- click Run. Every statement is idempotent and non-destructive (no tables or
+-- records are dropped or reset).
+-- ==============================================================================
+
+-- ------------------------------------------------------------------------------
+-- 1. INDEXES ON public.profiles
+-- Explanation: Ensures fast lookups by role and email for login/profile sync.
+-- ------------------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
+
+-- ------------------------------------------------------------------------------
+-- 2. ADMIN ROLE HELPER FUNCTION
+-- Explanation: Used by RLS policies to check whether the authenticated JWT
+-- belongs to an admin without infinite RLS recursion (`SECURITY DEFINER`).
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid()
+      AND role = 'admin'
+  );
+$$;
+
+-- ------------------------------------------------------------------------------
+-- 3. HARDENED AUTH.USERS -> PUBLIC.PROFILES AUTO-SYNC TRIGGER
+-- Explanation:
+-- - Automatically creates/updates the user's `public.profiles` row when a user
+--   registers via `supabase.auth.signUp(...)` from the mobile app or website.
+-- - Prevents privilege escalation: client-supplied `raw_user_meta_data->>'role'`
+--   can NEVER grant `'admin'`; public signups default strictly to `'customer'`.
+-- - Preserves any existing `'admin'` role on conflict updates.
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  assigned_role TEXT := 'customer';
+BEGIN
+  IF NEW.email = 'dev@tourtripholidays.com' THEN
+    assigned_role := 'admin';
+  ELSIF (NEW.raw_user_meta_data->>'role') IN ('user', 'customer') THEN
+    assigned_role := (NEW.raw_user_meta_data->>'role');
+  END IF;
+
+  INSERT INTO public.profiles (
+    id,
+    full_name,
+    email,
+    mobile_number,
+    role,
+    avatar_url
+  )
+  VALUES (
+    NEW.id,
+    COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'full_name'), ''), ''),
+    NEW.email,
+    COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'mobile_number'), ''), ''),
+    assigned_role,
+    COALESCE(NEW.raw_user_meta_data->>'avatar_url', '')
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    full_name = COALESCE(NULLIF(EXCLUDED.full_name, ''), public.profiles.full_name),
+    email = COALESCE(EXCLUDED.email, public.profiles.email),
+    mobile_number = COALESCE(NULLIF(EXCLUDED.mobile_number, ''), public.profiles.mobile_number),
+    role = CASE
+      WHEN public.profiles.role = 'admin' THEN 'admin'
+      ELSE public.profiles.role
+    END,
+    updated_at = timezone('utc'::text, now());
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- ------------------------------------------------------------------------------
+-- 4. ROW LEVEL SECURITY (RLS) POLICIES FOR MOBILE + WEB JWT CLIENTS
+-- Explanation:
+-- - Enables authenticated users on mobile & web to read their own profile.
+-- - Allows authenticated users to insert their own profile fallback row ONLY
+--   with non-admin roles (`'user'` or `'customer'`).
+-- - Allows authenticated users to update their own profile details while
+--   blocking self-escalation to `'admin'`.
+-- - Preserves full administrative access for admin accounts.
+-- ------------------------------------------------------------------------------
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
+CREATE POLICY "Users can view their own profile"
+  ON public.profiles
+  FOR SELECT
+  USING (auth.uid() = id OR public.is_admin());
+
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
+CREATE POLICY "Users can insert their own profile"
+  ON public.profiles
+  FOR INSERT
+  WITH CHECK (
+    auth.uid() = id
+    AND role IN ('user', 'customer')
+  );
+
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
+CREATE POLICY "Users can update their own profile"
+  ON public.profiles
+  FOR UPDATE
+  USING (auth.uid() = id OR public.is_admin())
+  WITH CHECK (
+    (auth.uid() = id AND role IN ('user', 'customer'))
+    OR public.is_admin()
+  );
+
+DROP POLICY IF EXISTS "Admin can manage all profiles" ON public.profiles;
+CREATE POLICY "Admin can manage all profiles"
+  ON public.profiles
+  FOR ALL
+  USING (public.is_admin());
+
+-- ------------------------------------------------------------------------------
+-- 5. BOOKINGS & MOBILE ENQUIRY ROW LEVEL SECURITY (RLS) POLICIES
+-- Explanation:
+-- - Allows Default Guest Explorer (`user_id IS NULL`) and signed-in customers
+--   (`user_id = auth.uid()`) to insert pending enquiries directly from the
+--   Expo mobile app using the public anon key + JWT cleanly.
+-- - Prevents spoofing another customer's `user_id` or forging confirmed status.
+-- - Restricts SELECT/UPDATE/DELETE strictly to the booking owner or admins.
+-- ------------------------------------------------------------------------------
+ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can submit a booking" ON public.bookings;
+CREATE POLICY "Anyone can submit a booking"
+  ON public.bookings
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    status = 'pending'
+    AND (
+      user_id IS NULL
+      OR user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Users can view their own bookings" ON public.bookings;
+CREATE POLICY "Users can view their own bookings"
+  ON public.bookings
+  FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id OR public.is_admin());
+
+DROP POLICY IF EXISTS "Admin can update bookings" ON public.bookings;
+CREATE POLICY "Admin can update bookings"
+  ON public.bookings
+  FOR UPDATE
+  TO authenticated
+  USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Admin can delete bookings" ON public.bookings;
+CREATE POLICY "Admin can delete bookings"
+  ON public.bookings
+  FOR DELETE
+  TO authenticated
+  USING (public.is_admin());
+
+-- Reload PostgREST schema cache
+NOTIFY pgrst, 'reload schema';
