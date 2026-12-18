@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   X,
   Mail,
@@ -14,10 +13,9 @@ import {
   AlertCircle,
   CheckCircle2,
   Shield,
-  Sparkles,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured, DEV_ADMIN_CREDENTIALS } from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useAuth } from "@/features/auth/AuthContext";
 
 interface AuthModalProps {
@@ -31,8 +29,7 @@ export default function AuthModal({
   onClose,
   defaultMode = "login",
 }: AuthModalProps) {
-  const router = useRouter();
-  const { login, register, devLogin } = useAuth();
+  const { login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">(defaultMode);
 
   // Form states
@@ -331,26 +328,6 @@ export default function AuthModal({
                   </>
                 )}
               </button>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(DEV_ADMIN_CREDENTIALS.email);
-                    setPassword(DEV_ADMIN_CREDENTIALS.password);
-                    devLogin();
-                    setSuccessMsg("Dev Administrator verified! Loading /admin...");
-                    setTimeout(() => {
-                      onClose();
-                      router.push("/admin");
-                    }, 500);
-                  }}
-                  className="w-full py-2 px-3 bg-[#EAF6FC] hover:bg-[#d5edfa] text-[#082B50] text-xs font-bold rounded-xl border border-[#082B50]/15 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#F15A24]" />
-                  <span>Fill with Dev & Direct Login</span>
-                </button>
-              </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-3.5">

@@ -12,10 +12,8 @@ import {
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   ArrowLeft,
   KeyRound,
-  LogIn,
 } from "lucide-react";
 import Logo from "@/components/shared/Logo";
 import { createClient } from "@/lib/supabase/client";
@@ -41,12 +39,6 @@ export default function AdminLoginPage() {
       router.push("/admin");
     }
   }, [user, isAdmin, isLoading, router]);
-
-  const handleFillDev = () => {
-    setEmail(DEV_ADMIN_CREDENTIALS.email);
-    setPassword(DEV_ADMIN_CREDENTIALS.password);
-    setErrorMsg(null);
-  };
 
   const handleDirectDevLogin = async () => {
     setErrorMsg(null);
@@ -93,7 +85,7 @@ export default function AdminLoginPage() {
 
     if (!isConfigured) {
       setErrorMsg(
-        "Supabase credentials not configured in .env.local yet. Please click 'Direct Dev Login' above to access the dashboard."
+        "Supabase credentials not configured in .env.local yet."
       );
       return;
     }
@@ -176,42 +168,6 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="p-6 sm:p-8 space-y-5">
-          {/* Quick Dev Access Callout */}
-          <div className="p-3.5 bg-[#FFF4EE] border border-[#FCD9A5] rounded-xl space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#082B50]">
-                <Sparkles className="w-3.5 h-3.5 text-[#F04B16]" />
-                <span>Developer Demo Mode</span>
-              </div>
-              <span className="text-[10px] font-semibold text-[#64748B] bg-white px-2 py-0.5 rounded border border-[#E5EAF1]">
-                One-Click
-              </span>
-            </div>
-
-            <p className="text-[11px] text-[#64748B]">
-              Quickly test the dashboard using demo administrator credentials:
-            </p>
-
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={handleFillDev}
-                className="flex-1 bg-white hover:bg-slate-50 text-[#082B50] text-xs font-semibold py-2 px-3 rounded-lg border border-[#E5EAF1] shadow-2xs transition-all cursor-pointer text-center"
-              >
-                Fill with Dev
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDirectDevLogin}
-                className="flex-1 bg-[#F04B16] hover:bg-[#d94012] text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Direct Dev Login</span>
-              </button>
-            </div>
-          </div>
-
           {/* Feedback Alerts */}
           {errorMsg && (
             <div className="p-3 rounded-lg bg-[#FEECEC] border border-[#F8B4B4] text-xs text-[#DC4444] flex items-start gap-2">
