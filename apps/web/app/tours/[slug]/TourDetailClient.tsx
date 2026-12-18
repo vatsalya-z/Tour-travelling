@@ -978,7 +978,7 @@ export default function TourDetailClient({
 
                 {/* Button 2: "Inquire on WhatsApp" */}
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/919124155539?text=${encodeURIComponent(
                     `Hi TourTripHolidays, I want to inquire about: ${tour.name}`
                   )}`}
                   target="_blank"

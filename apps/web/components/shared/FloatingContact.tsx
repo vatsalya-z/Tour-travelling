@@ -12,14 +12,14 @@ export default function FloatingContact() {
     >
       {/* Floating Call Button */}
       <a
-        href="tel:+919876543210"
+        href="tel:+919124155539"
         onClick={() =>
           trackSeoConversion("contact_phone_click", {
             source_cta: "Floating Call Button",
           })
         }
         title="Call Our Travel Expert"
-        aria-label="Call +91 98765 43210"
+        aria-label="Call +91 91241 55539"
         className="pointer-events-auto flex items-center gap-2 group cursor-pointer focus:outline-none"
       >
         <div className="w-12 h-12 rounded-full bg-[#082B50] hover:bg-[#F15A24] text-white flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all duration-300">
@@ -29,7 +29,7 @@ export default function FloatingContact() {
 
       {/* Floating WhatsApp Button */}
       <a
-        href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+        href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
         target="_blank"
         rel="noopener noreferrer"
         onClick={() =>

@@ -310,7 +310,7 @@ export default function AdminProfilePage() {
                     type="tel"
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 91241 55539"
                     className="w-full h-11 pl-9 pr-3 bg-[#F5F8FC] border border-[#E5EAF1] rounded-lg text-[#172B4D] focus:bg-white focus:outline-hidden"
                   />
                 </div>

@@ -711,7 +711,7 @@ export default function Header() {
                 </button>
 
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+                  href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
@@ -724,11 +724,11 @@ export default function Header() {
             )}
 
             <a
-              href="tel:+919876543210"
+              href="tel:+919124155539"
               className="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white pt-1.5 pb-1 transition-colors"
             >
               <Phone className="w-4 h-4 text-[#F15A24]" />
-              <span>Call +91 98765 43210</span>
+              <span>Call +91 91241 55539</span>
             </a>
           </div>
         </div>

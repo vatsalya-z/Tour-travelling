@@ -71,11 +71,11 @@ export function ProfileScreen({ onSwitchTab }: ProfileScreenProps) {
     const text = encodeURIComponent(
       `Hi TourTripHolidays, I need assistance planning a domestic trip (Account: ${displayEmail}).`
     );
-    Linking.openURL(`https://wa.me/919876543210?text=${text}`).catch(() => {});
+    Linking.openURL(`https://wa.me/919124155539?text=${text}`).catch(() => {});
   };
 
   const handlePhoneSupport = () => {
-    Linking.openURL("tel:+919876543210").catch(() => {});
+    Linking.openURL("tel:+919124155539").catch(() => {});
   };
 
   return (

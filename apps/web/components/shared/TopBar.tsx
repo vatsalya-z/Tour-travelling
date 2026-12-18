@@ -26,15 +26,15 @@ export default function TopBar() {
         {/* Right Side: Phone, Email, WhatsApp, Social Icons */}
         <div className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center">
           <a
-            href="tel:+919876543210"
+            href="tel:+919124155539"
             className="flex items-center gap-1.5 hover:text-[#F15A24] transition-colors"
           >
             <FaPhone className="w-3 h-3 text-[#F15A24] flex-shrink-0" />
-            <span>+91 98765 43210</span>
+            <span>+91 91241 55539</span>
           </a>
 
           {/* <a
-            href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+            href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 hover:text-[#25D366] transition-colors"

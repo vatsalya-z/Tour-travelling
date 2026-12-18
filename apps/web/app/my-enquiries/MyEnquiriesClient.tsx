@@ -288,7 +288,7 @@ export default function MyEnquiriesPage() {
                   const tourSlug = (b as any).tour?.slug;
 
                   const cleanPhone = b.customer_phone?.replace(/[^\d+]/g, "") || "";
-                  const waNumber = "919876543210"; // TourTripHolidays official expert contact
+                  const waNumber = "919124155539"; // TourTripHolidays official expert contact
                   const waText = encodeURIComponent(
                     `Hi TourTripHolidays! I have an inquiry for "${displayTourName}" (Reference ID: #${b.id.slice(0, 8)}). Please share the latest update.`
                   );
@@ -416,7 +416,7 @@ export default function MyEnquiriesPage() {
                           </a>
 
                           <a
-                            href="tel:+919876543210"
+                            href="tel:+919124155539"
                             className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#082B50] hover:bg-[#123F68] text-white text-xs sm:text-sm font-bold shadow-xs active:scale-95 transition-all min-h-[44px]"
                           >
                             <Phone className="w-4 h-4" />

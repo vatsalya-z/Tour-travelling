@@ -21,8 +21,8 @@ export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps)
         <div className="flex items-center justify-between px-6 h-14 max-w-md mx-auto relative">
           {/* 1. Left: CALL NOW */}
           <a
-            href="tel:+919876543210"
-            aria-label="Call +91 98765 43210"
+            href="tel:+919124155539"
+            aria-label="Call +91 91241 55539"
             className="flex-1 flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform"
           >
             <IoCallOutline className="w-5 h-5 text-white" />
@@ -34,7 +34,7 @@ export default function MobileBottomBar({ onOpenEnquiry }: MobileBottomBarProps)
           {/* 2. Center: Floating Elevated WhatsApp Button */}
           <div className="flex-1 flex justify-center">
             <a
-              href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+              href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"

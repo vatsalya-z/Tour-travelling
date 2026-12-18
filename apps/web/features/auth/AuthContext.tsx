@@ -115,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       id: "95c73591-fd17-49ea-837f-6aedaaa8be7b",
       full_name: "Dev Administrator",
       email: DEV_ADMIN_CREDENTIALS.email,
-      mobile_number: "+91 98765 43210",
+      mobile_number: "+91 91241 55539",
       role: "admin",
       avatar_url: "",
       created_at: new Date().toISOString(),

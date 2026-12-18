@@ -99,10 +99,10 @@ export default function Footer() {
                   <FaPhone className="w-3.5 h-3.5" />
                 </div>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+919124155539"
                   className="hover:text-[#F15A24] transition-colors font-medium"
                 >
-                  +91 98765 43210
+                  +91 91241 55539
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -110,12 +110,12 @@ export default function Footer() {
                   <FaWhatsapp className="w-3.5 h-3.5" />
                 </div>
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+                  href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#25D366] transition-colors font-medium"
                 >
-                  +91 98765 43210 (WhatsApp)
+                  +91 91241 55539 (WhatsApp)
                 </a>
               </li>
               <li className="flex items-center gap-3">
@@ -141,7 +141,7 @@ export default function Footer() {
             <div className="flex items-center gap-2.5 mt-5">
               {/* WhatsApp */}
               <a
-                href="https://wa.me/919876543210"
+                href="https://wa.me/919124155539"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"

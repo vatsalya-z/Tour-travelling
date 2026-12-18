@@ -220,7 +220,7 @@ export default function ClusterDetailClient({
     (c) => c.clusterSlug !== cluster.clusterSlug
   );
 
-  const whatsappClusterUrl = `https://wa.me/919876543210?text=${encodeURIComponent(
+  const whatsappClusterUrl = `https://wa.me/919124155539?text=${encodeURIComponent(
     `Hello TourTripHolidays, I would like to enquire about ${cluster.title}.`
   )}`;
 

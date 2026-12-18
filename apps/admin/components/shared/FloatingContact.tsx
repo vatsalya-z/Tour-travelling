@@ -11,9 +11,9 @@ export default function FloatingContact() {
     >
       {/* Floating Call Button */}
       <a
-        href="tel:+919876543210"
+        href="tel:+919124155539"
         title="Call Our Travel Expert"
-        aria-label="Call +91 98765 43210"
+        aria-label="Call +91 91241 55539"
         className="pointer-events-auto flex items-center gap-2 group cursor-pointer focus:outline-none"
       >
         
@@ -24,7 +24,7 @@ export default function FloatingContact() {
 
       {/* Floating WhatsApp Button */}
       <a
-        href="https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
+        href="https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package."
         target="_blank"
         rel="noopener noreferrer"
         title="Chat with us on WhatsApp"

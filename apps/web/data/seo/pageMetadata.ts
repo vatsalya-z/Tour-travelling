@@ -8,10 +8,10 @@ export const SITE_CONFIG = {
   description:
     "Explore Incredible India with TourTripHolidays. Handcrafted, customizable domestic tour packages across all 28 states with verified stays, private transfers, transparent pricing, and 24/7 on-trip support.",
   industry: "Travel Agency & Domestic Tour Operator",
-  phone: "+91 98765 43210",
-  phoneRaw: "+919876543210",
+  phone: "+91 91241 55539",
+  phoneRaw: "+919124155539",
   whatsappUrl:
-    "https://wa.me/919876543210?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package.",
+    "https://wa.me/919124155539?text=Hello%20TourTripHolidays%2C%20I%20would%20like%20to%20enquire%20about%20a%20tour%20package.",
   email: "info@tourtripholidays.com",
   address: {
     addressLocality: "New Delhi",
@@ -25,7 +25,7 @@ export const SITE_CONFIG = {
   themeColor: "#082B50",
   defaultOgImage: "/images/hero/hero-desktop.webp",
   socialProfiles: [
-    "https://wa.me/919876543210",
+    "https://wa.me/919124155539",
   ],
 } as const;
 
@@ -162,7 +162,7 @@ export const HOMEPAGE_FAQS = [
   {
     question: "How do I request a custom quote or book a tour package?",
     answer:
-      "Click 'Plan Your Trip' or 'Get Best Quote' on any page, call +91 98765 43210, or message us on WhatsApp. Our destination specialists share a tailored day-by-day itinerary and transparent quote with zero hidden charges.",
+      "Click 'Plan Your Trip' or 'Get Best Quote' on any page, call +91 91241 55539, or message us on WhatsApp. Our destination specialists share a tailored day-by-day itinerary and transparent quote with zero hidden charges.",
   },
 ] as const;
 

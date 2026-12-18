@@ -19,7 +19,7 @@ export default function AdminSettingsPage() {
   const [siteUrl, setSiteUrl] = useState(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
   );
-  const [agencyPhone, setAgencyPhone] = useState("+91 98765 43210");
+  const [agencyPhone, setAgencyPhone] = useState("+91 91241 55539");
   const [agencyEmail, setAgencyEmail] = useState("info@tourtripholidays.com");
   const [savedMsg, setSavedMsg] = useState(false);
 

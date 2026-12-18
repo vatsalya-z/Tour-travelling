@@ -142,7 +142,7 @@ export default function DestinationDetailClient({
     destination.slug
   )}`;
 
-  const whatsappUrl = `https://wa.me/919876543210?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/919124155539?text=${encodeURIComponent(
     `Hello TourTripHolidays, I would like to plan a trip to ${destination.name}.`
   )}`;
 
