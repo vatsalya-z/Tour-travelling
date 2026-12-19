@@ -36,7 +36,10 @@ export const viewport: Viewport = {
   themeColor: SITE_CONFIG.themeColor,
 };
 
-const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const DEFAULT_GOOGLE_SITE_VERIFICATION = "ky6H1ZzIp2yac5UPZ4EMagPlXPiW3_X-QNNT--0gZCo";
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+  DEFAULT_GOOGLE_SITE_VERIFICATION;
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
